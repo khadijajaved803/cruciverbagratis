@@ -1,0 +1,234 @@
+import React, { useCallback, useState } from 'react';
+import { Dices, Printer, Shuffle, Sparkles } from 'lucide-react';
+import { CrosswordGame } from './CrosswordGame';
+import { buildPuzzle, parseWordList } from '../lib/crosswordBuilder';
+import type { BuildResult } from '../lib/crosswordBuilder';
+
+const EXAMPLE_TITLE = 'Cruciverba di laurea';
+const EXAMPLE_TEXT = [
+  'TESI: Il documento più salvato del computer',
+  'RELATORE: Chi segue la tesi',
+  'PIZZA: Con pomodoro e mozzarella',
+  'CAFFE: La bevanda scura delle lunghe notti di studio',
+  'TRENO: Viaggia sui binari',
+  'AULA: Quella giusta era al piano di sopra',
+].join('\n');
+const EXAMPLE_HIDDEN = 'LAUREATO';
+
+const SIZES = [
+  { value: 11, label: 'Piccola · 11×11' },
+  { value: 15, label: 'Media · 15×15' },
+  { value: 21, label: 'Grande · 21×21' },
+];
+
+export const CrosswordCreator: React.FC = () => {
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [hidden, setHidden] = useState('');
+  const [size, setSize] = useState(15);
+  const [result, setResult] = useState<BuildResult | null>(null);
+  const [notice, setNotice] = useState('');
+
+  const build = useCallback((wordsText: string, hiddenWord: string, gridSize: number) => {
+    const { entries, skipped } = parseWordList(wordsText);
+    if (entries.length < 2) {
+      setResult(null);
+      setNotice(
+        'Scrivi almeno due parole, una per riga, con la definizione dopo i due punti o il trattino. Per esempio: LUNA - Il satellite della Terra',
+      );
+      return;
+    }
+    const built = buildPuzzle(entries, gridSize, hiddenWord);
+    if (!built) {
+      setResult(null);
+      setNotice(
+        'Non si riesce a incrociare queste parole: aggiungi una parola che condivida una lettera con le altre, oppure premi Rimescola per un’altra disposizione.',
+      );
+      return;
+    }
+    setResult(built);
+    if (built.unplaced.length > 0) {
+      setNotice(
+        `Parole non inserite: ${built.unplaced.map((u) => u.answer).join(', ')}. Aggiungi una parola che condivida una lettera con loro, oppure premi Rimescola.`,
+      );
+    } else if (skipped > 0) {
+      setNotice(`${skipped} riga saltata: troppo corta o già presente.`);
+    } else {
+      setNotice('');
+    }
+  }, []);
+
+  const create = useCallback(() => build(text, hidden, size), [build, text, hidden, size]);
+
+  const loadExample = useCallback(() => {
+    setTitle(EXAMPLE_TITLE);
+    setText(EXAMPLE_TEXT);
+    setHidden(EXAMPLE_HIDDEN);
+    setSize(15);
+    build(EXAMPLE_TEXT, EXAMPLE_HIDDEN, 15);
+  }, [build]);
+
+  const reshuffle = useCallback(() => build(text, hidden, size), [build, text, hidden, size]);
+
+  return (
+    <div>
+      <div className="no-print">
+        <label className="block text-sm font-medium text-ink" htmlFor="crea-titolo">
+          Titolo
+        </label>
+        <input
+          id="crea-titolo"
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Per esempio: Cruciverba di laurea"
+          className="mt-1 w-full rounded-lg border border-ink/15 bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+        />
+
+        <label className="mt-4 block text-sm font-medium text-ink" htmlFor="crea-parole">
+          Parole e definizioni, una per riga
+        </label>
+        <p className="mt-1 text-xs leading-relaxed text-ink-3">
+          Scrivi la parola, poi un trattino o i due punti e la definizione. Per esempio: Luna - Il
+          satellite della Terra. Vanno bene anche due colonne incollate da Excel.
+        </p>
+        <textarea
+          id="crea-parole"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={8}
+          placeholder={'LUNA - Il satellite della Terra\nMARE - Bagna le spiagge\nROMA - La capitale d’Italia'}
+          className="mt-2 w-full rounded-lg border border-ink/15 bg-surface px-3 py-2 font-mono text-sm leading-relaxed text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+        />
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-sm font-medium text-ink" htmlFor="crea-nascosta">
+              Parola nascosta <span className="font-normal text-ink-3">(facoltativa)</span>
+            </label>
+            <input
+              id="crea-nascosta"
+              type="text"
+              value={hidden}
+              onChange={(e) => setHidden(e.target.value)}
+              placeholder="Per esempio: LAUREATO"
+              className="mt-1 w-full rounded-lg border border-ink/15 bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            />
+            <p className="mt-1 text-xs leading-relaxed text-ink-3">
+              Le caselle cerchiate compongono il messaggio finale.
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-ink" htmlFor="crea-misura">
+              Dimensione della griglia
+            </label>
+            <select
+              id="crea-misura"
+              value={size}
+              onChange={(e) => setSize(Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border border-ink/15 bg-surface px-3 py-2 text-[15px] text-ink focus:border-accent focus:outline-none"
+            >
+              {SIZES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs leading-relaxed text-ink-3">
+              Deve stare larga almeno quanto la parola più lunga.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={create}
+            className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+          >
+            <Sparkles size={16} /> Crea il cruciverba
+          </button>
+          <button
+            type="button"
+            onClick={loadExample}
+            className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+          >
+            <Dices size={16} /> Prova l’esempio
+          </button>
+          {result && (
+            <button
+              type="button"
+              onClick={reshuffle}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+            >
+              <Shuffle size={16} /> Rimescola
+            </button>
+          )}
+        </div>
+
+        {notice && (
+          <p className="mt-3 text-sm leading-relaxed text-ink-2" role="status">
+            {notice}
+          </p>
+        )}
+      </div>
+
+      {result && (
+        <div className="mt-8">
+          <p className="text-sm text-ink-2">
+            {title.trim() || 'Il tuo cruciverba'} — {result.puzzle.words.length} parole
+            {result.unplaced.length > 0 && ` · ${result.unplaced.length} non inserite`}
+          </p>
+          <div className="mt-4">
+            <CrosswordGame
+              puzzle={result.puzzle}
+              dateLabel={title.trim() || 'Il tuo cruciverba'}
+              puzzleDate={new Date()}
+              onPlayTomorrow={reshuffle}
+              trackStreak={false}
+              nextLabel="Crea un altro schema"
+              hiddenCells={result.hiddenCells}
+            />
+          </div>
+          {result.hiddenCells.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm font-medium text-ink">Parola nascosta</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-3">
+                Completa la griglia, poi ricopia qui le lettere delle caselle cerchiate, in ordine.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {result.hiddenCells.map((cell) => (
+                  <span
+                    key={cell.index}
+                    className="tnum flex h-9 w-9 items-center justify-center rounded-lg border border-ink/20 bg-surface text-sm text-ink"
+                  >
+                    <span className="sr-only">Lettera {cell.index}</span>
+                    <span aria-hidden="true" className="text-[10px] text-ink-3">
+                      {cell.index}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              {result.hiddenMissing.length > 0 && (
+                <p className="mt-2 text-xs leading-relaxed text-ink-3">
+                  Queste lettere non ci sono nella griglia e non si possono segnare:{' '}
+                  {result.hiddenMissing.join(', ')}. Aggiungi una parola che le contenga, oppure
+                  scegli un’altra parola nascosta.
+                </p>
+              )}
+            </div>
+          )}
+          <div className="no-print mt-4">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+            >
+              <Printer size={16} /> Stampa il cruciverba
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

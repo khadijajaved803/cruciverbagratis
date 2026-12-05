@@ -1,0 +1,93 @@
+import React, { useState, useEffect } from 'react';
+import { Header } from './components/Header';
+import { Footer } from './components/Footer';
+import { HomePage } from './pages/HomePage';
+import { BambiniPage } from './pages/BambiniPage';
+import { AnzianiPage } from './pages/AnzianiPage';
+import { StamparePage } from './pages/StamparePage';
+import { SoluzioniPage } from './pages/SoluzioniPage';
+import { CreaPage } from './pages/CreaPage';
+import { CrucipuzzlePage } from './pages/CrucipuzzlePage';
+import { FormatiPage } from './pages/FormatiPage';
+import { InglesePage } from './pages/InglesePage';
+
+// Small site, nine pages: pages are imported directly, one bundle, no
+// lazy loading and no loading flash. The prerender step writes static HTML
+// per route, so the first paint is real content.
+function normalizePath(path: string): string {
+  if (!path || path === '/') return '/';
+  let clean = path.trim();
+  if (!clean.startsWith('/')) clean = `/${clean}`;
+  if (!clean.endsWith('/')) clean = `${clean}/`;
+  return clean;
+}
+
+export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    normalizePath(window.location.pathname),
+  );
+
+  useEffect(() => {
+    const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname));
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleNavigate = (path: string) => {
+    const normalized = normalizePath(path);
+    if (normalized !== currentPath) {
+      window.history.pushState({}, '', normalized);
+      setCurrentPath(normalized);
+      window.scrollTo({ top: 0 });
+    }
+  };
+
+  const renderPage = () => {
+    switch (currentPath) {
+      case '/':
+        return <HomePage onNavigate={handleNavigate} />;
+      case '/cruciverba-per-bambini/':
+        return <BambiniPage onNavigate={handleNavigate} />;
+      case '/cruciverba-per-anziani/':
+        return <AnzianiPage onNavigate={handleNavigate} />;
+      case '/cruciverba-da-stampare/':
+        return <StamparePage onNavigate={handleNavigate} />;
+      case '/soluzioni-cruciverba/':
+        return <SoluzioniPage onNavigate={handleNavigate} />;
+      case '/crea-cruciverba-online/':
+        return <CreaPage onNavigate={handleNavigate} />;
+      case '/crucipuzzle/':
+        return <CrucipuzzlePage onNavigate={handleNavigate} />;
+      case '/cruciverba-schema-libero/':
+        return <FormatiPage onNavigate={handleNavigate} />;
+      case '/cruciverba-in-inglese/':
+        return <InglesePage onNavigate={handleNavigate} />;
+      default:
+        return (
+          <div className="mx-auto max-w-md px-4 py-24 text-center">
+            <h1 className="mb-3 font-display text-3xl font-semibold text-ink">
+              Pagina non trovata
+            </h1>
+            <p className="mb-6 text-sm leading-relaxed text-ink-2">
+              Non abbiamo trovato la pagina a questo indirizzo.
+            </p>
+            <button
+              type="button"
+              onClick={() => handleNavigate('/')}
+              className="rounded-lg bg-accent px-6 py-3 text-sm font-medium text-white hover:bg-accent-dark"
+            >
+              Torna alla home
+            </button>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
+      <Header currentPath={currentPath} onNavigate={handleNavigate} />
+      <main className="flex-1">{renderPage()}</main>
+      <Footer onNavigate={handleNavigate} />
+    </div>
+  );
+}
