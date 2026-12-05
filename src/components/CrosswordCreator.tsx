@@ -176,7 +176,7 @@ export const CrosswordCreator: React.FC = () => {
       {result && (
         <div className="mt-8">
           <p className="text-sm text-ink-2">
-            {title.trim() || 'Il tuo cruciverba'} — {result.puzzle.words.length} parole
+            {`${title.trim() || 'Il tuo cruciverba'} — ${result.puzzle.words.length} parole`}
             {result.unplaced.length > 0 && ` · ${result.unplaced.length} non inserite`}
           </p>
           <div className="mt-4">

@@ -160,7 +160,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
           {mm}:{ss}
         </span>
         <span className="tnum text-ink-2">
-          {found.size} / {hidden.length} parole trovate
+          {`${found.size} / ${hidden.length} parole trovate`}
         </span>
       </div>
 

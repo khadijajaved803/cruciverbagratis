@@ -71,7 +71,8 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({ puzzle, title })
         <ol className="mt-2 space-y-1">
           {across.map((w) => (
             <li key={w.number}>
-              <span className="tnum font-medium">{w.number}.</span> {w.clue}
+              <span className="tnum font-medium">{w.number}.</span> {w.clue}{' '}
+              <span className="tnum">({w.answer.length})</span>
             </li>
           ))}
         </ol>
@@ -81,7 +82,8 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({ puzzle, title })
         <ol className="mt-2 space-y-1">
           {down.map((w) => (
             <li key={w.number}>
-              <span className="tnum font-medium">{w.number}.</span> {w.clue}
+              <span className="tnum font-medium">{w.number}.</span> {w.clue}{' '}
+              <span className="tnum">({w.answer.length})</span>
             </li>
           ))}
         </ol>
@@ -93,14 +95,13 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({ puzzle, title })
     <div className="mx-auto max-w-[720px]">
       <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
       <p className="mt-1 text-sm text-ink-2">
-        {size} × {size} · {puzzle.words.length} definizioni · Griglia vuota e definizioni qui
-        sotto, soluzione alla pagina dopo.
+        {`${size} × ${size} · ${puzzle.words.length} definizioni · Griglia vuota e definizioni qui sotto, soluzione alla pagina dopo.`}
       </p>
       <div className="mt-4">{renderGrid(false)}</div>
       {renderClues()}
 
       <div className="print-sheet-solution mt-8">
-        <h2 className="font-display text-xl font-semibold text-ink">Soluzione — {title}</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">{`Soluzione — ${title}`}</h2>
         <div className="mt-4">{renderGrid(true)}</div>
         <div className="mt-4 grid grid-cols-1 gap-6 text-[13px] leading-relaxed sm:grid-cols-2">
           <div>

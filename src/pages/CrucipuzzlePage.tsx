@@ -73,7 +73,7 @@ export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mx-auto mt-6 max-w-[640px]">
+      <div className="mx-auto mt-6 max-w-[440px]">
         <WordSearchGame
           words={theme.words}
           size={levelCfg.size}

@@ -6,8 +6,10 @@ import {
   Check,
   Delete,
   Eraser,
+  Eye,
   Lightbulb,
   Printer,
+  RotateCcw,
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
 
@@ -420,6 +422,29 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     });
   };
 
+  const revealAll = () => {
+    setLetters((prev) => {
+      const next = { ...prev };
+      for (const word of puzzle.words) {
+        for (let i = 0; i < word.answer.length; i++) {
+          const r = word.direction === 'across' ? word.row : word.row + i;
+          const c = word.direction === 'across' ? word.col + i : word.col;
+          next[`${r},${c}`] = word.answer[i];
+        }
+      }
+      return next;
+    });
+    setWrong(new Set());
+  };
+
+  const restart = () => {
+    setLetters({});
+    setWrong(new Set());
+    setElapsed(0);
+    setCompleted(false);
+    startedAtRef.current = Date.now();
+  };
+
   const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const ss = String(elapsed % 60).padStart(2, '0');
 
@@ -437,12 +462,12 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   const acrossWords = puzzle.words.filter((w) => w.direction === 'across');
   const downWords = puzzle.words.filter((w) => w.direction === 'down');
 
-  const clueList = (words: PuzzleWord[], dir: Dir) => (
+  const clueList = (words: PuzzleWord[], dir: Dir, scrollable = false) => (
     <div>
       <h3 className="mb-2 font-display text-base font-semibold text-ink">
         {dir === 'across' ? 'Orizzontali' : 'Verticali'}
       </h3>
-      <ul className="space-y-0.5">
+      <ul className={`space-y-0.5 ${scrollable ? 'lg:max-h-[216px] lg:overflow-y-auto lg:pr-2' : ''}`}>
         {words.map((w) => {
           const done = (() => {
             for (let i = 0; i < w.answer.length; i++) {
@@ -474,7 +499,11 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                 >
                   {w.number}
                 </span>
-                <span className="flex-1">{w.clue}</span>
+                <span className="flex-1">
+                  {w.clue}
+                  {' '}
+                  <span className="tnum text-ink-3">({w.answer.length})</span>
+                </span>
                 {done && <Check size={16} className="mt-0.5 shrink-0 text-ink-3" aria-label="Risolto" />}
               </button>
             </li>
@@ -487,7 +516,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   return (
     <div>
       <div className="flex flex-col gap-8 lg:flex-row">
-        <div className="w-full lg:w-[640px] lg:shrink-0">
+        <div className="w-full lg:w-[440px] lg:shrink-0">
           <div
             ref={gridRef}
             tabIndex={0}
@@ -550,7 +579,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
               {mm}:{ss}
             </span>
             <span className="tnum text-ink-2">
-              {wordsDone} / {puzzle.words.length} parole
+              {`${wordsDone} / ${puzzle.words.length} parole`}
             </span>
           </div>
 
@@ -578,6 +607,13 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
             </button>
             <button
               type="button"
+              onClick={revealAll}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+            >
+              <Eye size={16} /> Rivela tutto
+            </button>
+            <button
+              type="button"
               onClick={() => window.print()}
               className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
             >
@@ -589,6 +625,13 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
               className="rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
             >
               Cancella parola
+            </button>
+            <button
+              type="button"
+              onClick={restart}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+            >
+              <RotateCcw size={16} /> Ricomincia
             </button>
           </div>
 
@@ -634,7 +677,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
               {currentWord ? (
                 <>
                   <span className="tnum mr-2 text-ink-3">{currentWord.number}</span>
-                  {currentWord.direction === 'across' ? 'Orizzontale' : 'Verticale'}: {currentWord.clue}
+                  {`${currentWord.direction === 'across' ? 'Orizzontale' : 'Verticale'}: ${currentWord.clue} (${currentWord.answer.length})`}
                 </>
               ) : (
                 'Tocca una casella per cominciare'
@@ -679,9 +722,9 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
           </div>
         </div>
 
-        <div className="hidden w-full flex-1 space-y-8 lg:block">
-          {clueList(acrossWords, 'across')}
-          {clueList(downWords, 'down')}
+        <div className="hidden w-full flex-1 space-y-6 lg:block lg:max-w-[420px]">
+          {clueList(acrossWords, 'across', true)}
+          {clueList(downWords, 'down', true)}
         </div>
       </div>
 

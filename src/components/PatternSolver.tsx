@@ -110,7 +110,7 @@ export const PatternSolver: React.FC = () => {
           ) : (
             <>
               <p className="text-sm text-ink-2">
-                {total.toLocaleString('it-IT')} {total === 1 ? 'parola' : 'parole'} trovate
+                {`${total.toLocaleString('it-IT')} ${total === 1 ? 'parola' : 'parole'} trovate`}
                 {total > MAX_SHOWN ? `, mostro le prime ${MAX_SHOWN}` : ''}.
               </p>
               <ul className="mt-2 flex flex-wrap gap-2">

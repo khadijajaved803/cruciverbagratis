@@ -49,7 +49,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   }, [today]);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
       <SEOHead
         title="Cruciverba online gratis: parole crociate del giorno facili"
         description="Cruciverba online gratis: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
@@ -57,11 +57,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         type="website"
       />
 
-      <p className="font-display text-[28px] font-semibold leading-tight text-ink sm:text-[32px]">
-        Cruciverba del giorno — {dateLabel}
+      <p className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
+        {`Cruciverba del giorno — ${dateLabel}`}
       </p>
       <p className="tnum mt-2 text-[13px] text-ink-2">
-        Difficoltà: {level} · {puzzle.size} × {puzzle.size} · {puzzle.words.length} definizioni
+        {`Difficoltà: ${level} · ${puzzle.size} × ${puzzle.size} · ${puzzle.words.length} definizioni`}
       </p>
 
       <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
@@ -80,7 +80,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
@@ -110,7 +110,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 aria-pressed={offset === off}
                 className={`tnum rounded-lg border px-3 py-2 text-sm ${
                   offset === off
-                    ? 'border-accent bg-accent text-white'
+                    ? 'border-ink bg-ink text-paper'
                     : 'border-ink/15 bg-surface text-ink hover:bg-raised'
                 }`}
               >
