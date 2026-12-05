@@ -8,7 +8,7 @@ interface PageProps {
 
 export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-10 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Soluzioni cruciverba: parole crociate online gratis con soluzioni"
         description="Soluzioni cruciverba: cerca la risposta per definizione o per lettere, con esempi veri e il risolutore gratis."

@@ -1,30 +1,92 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { CrosswordGame } from '../components/CrosswordGame';
+import { ANZIANI_ARTICLE_HTML } from '../data/anzianiArticle';
+import { SENIOR_PUZZLES } from '../data/seniorPuzzles';
+
+type Level = 'facile' | 'medio' | 'difficile';
+
+const LEVELS: { id: Level; label: string }[] = [
+  { id: 'facile', label: 'Facile' },
+  { id: 'medio', label: 'Medio' },
+  { id: 'difficile', label: 'Difficile' },
+];
 
 interface PageProps {
   onNavigate: (path: string) => void;
 }
 
 export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
+  const [level, setLevel] = useState<Level>('facile');
+  const puzzle = useMemo(
+    () => SENIOR_PUZZLES.find((p) => p.level === level)!,
+    [level],
+  );
+  const dateLabel = new Date().toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const nextLevel = () => {
+    const idx = LEVELS.findIndex((l) => l.id === level);
+    setLevel(LEVELS[(idx + 1) % LEVELS.length].id);
+  };
+
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-10 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Cruciverba anziani: schemi facili con lettere grandi"
-        description="Cruciverba anziani: schemi facili con parole familiari, definizioni brevi e lettere grandi, gratis online."
+        title="Cruciverba anziani: facili per anziani, con soluzioni online"
+        description="Cruciverba anziani: gioca online gratis, schemi facili e soluzioni complete, da stampare in PDF."
         canonicalPath="/cruciverba-per-anziani/"
       />
-      <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">
-        Cruciverba per anziani
-      </h1>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Cruciverba facilitati per anziani: parole semplici e familiari, definizioni brevi e
-        immediate, lettere grandi e facilmente leggibili, con le soluzioni complete incluse.
+      <p className="leading-relaxed text-ink-2">
+        Parole familiari, definizioni corte e caratteri grandi: uno schema facile ogni giorno,
+        gratis e senza registrazione. La partita si salva in questo browser.
       </p>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Questa pagina è in costruzione: gli schemi per anziani arrivano presto. Intanto puoi
-        giocare al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
-          cruciverba del giorno
+
+      <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
+        {LEVELS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => setLevel(l.id)}
+            aria-pressed={level === l.id}
+            className={`rounded-md px-4 py-1.5 text-sm ${
+              level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        <CrosswordGame
+          puzzle={puzzle}
+          dateLabel={dateLabel}
+          puzzleDate={new Date()}
+          onPlayTomorrow={nextLevel}
+          trackStreak={false}
+          nextLabel="Un altro schema"
+          largeText
+        />
+      </div>
+
+      <div
+        className="article-content mt-12"
+        dangerouslySetInnerHTML={{ __html: ANZIANI_ARTICLE_HTML }}
+      />
+
+      <p className="mt-12 leading-relaxed text-ink-2">
+        Vuoi stamparlo? Vai alla pagina dei{' '}
+        <button
+          type="button"
+          onClick={() => onNavigate('/cruciverba-da-stampare/')}
+          className="text-accent underline"
+        >
+          cruciverba da stampare
         </button>
         .
       </p>

@@ -158,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       <div
-        className="article-content mx-auto mt-12 max-w-[720px]"
+        className="article-content mt-12"
         dangerouslySetInnerHTML={{ __html: HOME_ARTICLE_HTML }}
       />
 

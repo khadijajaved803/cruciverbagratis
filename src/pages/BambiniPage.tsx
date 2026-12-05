@@ -53,11 +53,11 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
       </div>
 
       <div
-        className="article-content mx-auto mt-12 max-w-[720px]"
+        className="article-content mt-12"
         dangerouslySetInnerHTML={{ __html: BAMBINI_ARTICLE_HTML }}
       />
 
-      <p className="mx-auto mt-12 max-w-[720px] leading-relaxed text-ink-2">
+      <p className="mt-12 leading-relaxed text-ink-2">
         Vuoi un cruciverba più difficile? Gioca al{' '}
         <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno

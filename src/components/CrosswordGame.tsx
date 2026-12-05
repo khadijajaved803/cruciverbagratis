@@ -42,6 +42,8 @@ interface CrosswordGameProps {
   nextLabel?: string;
   /** Cells of a hidden word: a small circled number is drawn on each. */
   hiddenCells?: { row: number; col: number; index: number }[];
+  /** Larger letters and clues, for the seniors page. */
+  largeText?: boolean;
 }
 
 export const CrosswordGame: React.FC<CrosswordGameProps> = ({
@@ -52,6 +54,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   trackStreak = true,
   nextLabel,
   hiddenCells,
+  largeText = false,
 }) => {
   const size = puzzle.size;
   const [letters, setLetters] = useState<Record<string, string>>({});
@@ -458,11 +461,17 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                   setSelected({ row: w.row, col: w.col, dir: w.direction });
                   setMobileTab(w.direction);
                 }}
-                className={`flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[15px] leading-snug ${
+                className={`flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left leading-snug ${
+                  largeText ? 'text-[17px]' : 'text-[15px]'
+                } ${
                   active ? 'bg-raised font-medium text-ink' : 'text-ink-2 hover:bg-raised'
                 }`}
               >
-                <span className="tnum w-6 shrink-0 pt-0.5 text-right text-[13px] text-ink-3">
+                <span
+                  className={`tnum w-6 shrink-0 pt-0.5 text-right text-ink-3 ${
+                    largeText ? 'text-[15px]' : 'text-[13px]'
+                  }`}
+                >
                   {w.number}
                 </span>
                 <span className="flex-1">{w.clue}</span>
@@ -506,7 +515,13 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                     aria-label={`Riga ${r + 1}, colonna ${c + 1}${num ? `, definizione ${num}` : ''}`}
                     onClick={() => selectCell(r, c)}
                     className={`relative aspect-square w-full bg-surface text-center font-sans font-medium uppercase leading-none ${
-                      size >= 13 ? 'text-base sm:text-xl' : 'text-lg sm:text-2xl'
+                      largeText
+                        ? size >= 13
+                          ? 'text-xl sm:text-2xl'
+                          : 'text-2xl sm:text-3xl'
+                        : size >= 13
+                          ? 'text-base sm:text-xl'
+                          : 'text-lg sm:text-2xl'
                     } ${
                       inWord ? 'bg-highlight' : ''
                     } ${
@@ -611,7 +626,11 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
             >
               <ArrowLeft size={18} />
             </button>
-            <p className="min-h-[44px] flex-1 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-[15px] leading-snug text-ink">
+            <p
+              className={`min-h-[44px] flex-1 rounded-lg border border-ink/15 bg-surface px-3 py-2 leading-snug text-ink ${
+                largeText ? 'text-[17px]' : 'text-[15px]'
+              }`}
+            >
               {currentWord ? (
                 <>
                   <span className="tnum mr-2 text-ink-3">{currentWord.number}</span>

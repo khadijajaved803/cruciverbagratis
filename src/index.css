@@ -64,6 +64,13 @@ html {
   line-height: 1.65;
   margin-bottom: 16px;
   color: #1C1A17;
+  text-align: justify;
+  hyphens: auto;
+}
+.article-content li {
+  margin-bottom: 8px;
+  text-align: justify;
+  hyphens: auto;
 }
 .article-content a {
   color: #B3272D;
@@ -106,6 +113,15 @@ html {
 }
 .article-content strong {
   font-weight: 600;
+}
+
+/* On phones, wide article tables scroll sideways instead of breaking the page. */
+@media (max-width: 640px) {
+  .article-content table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
 }
 
 /* Printing a puzzle: only the grid and clues, no chrome. */

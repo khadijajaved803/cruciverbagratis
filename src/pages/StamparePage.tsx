@@ -120,11 +120,11 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
       </div>
 
       <div
-        className="article-content no-print mx-auto mt-12 max-w-[720px]"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: STAMPARE_ARTICLE_HTML }}
       />
 
-      <p className="no-print mx-auto mt-12 max-w-[720px] leading-relaxed text-ink-2">
+      <p className="no-print mt-12 leading-relaxed text-ink-2">
         Preferisci giocare sullo schermo? Gioca al{' '}
         <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno

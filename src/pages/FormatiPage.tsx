@@ -1,31 +1,92 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { CrosswordGame } from '../components/CrosswordGame';
+import { FORMATI_ARTICLE_HTML } from '../data/formatiArticle';
+import { LIBERO_PUZZLES } from '../data/liberoPuzzles';
+
+type Level = 'facile' | 'medio' | 'difficile';
+
+const LEVELS: { id: Level; label: string }[] = [
+  { id: 'facile', label: 'Facile' },
+  { id: 'medio', label: 'Medio' },
+  { id: 'difficile', label: 'Difficile' },
+];
 
 interface PageProps {
   onNavigate: (path: string) => void;
 }
 
 export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
+  const [level, setLevel] = useState<Level>('facile');
+  const puzzle = useMemo(
+    () => LIBERO_PUZZLES.find((p) => p.level === level)!,
+    [level],
+  );
+  const dateLabel = new Date().toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const nextLevel = () => {
+    const idx = LEVELS.findIndex((l) => l.id === level);
+    setLevel(LEVELS[(idx + 1) % LEVELS.length].id);
+  };
+
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-10 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Parole crociate a schema libero: schemi senza simmetria"
-        description="Parole crociate a schema libero: schemi con caselle nere disposte liberamente, da giocare online gratis."
+        title="Parole crociate a schema libero: crittografate, autodefiniti online"
+        description="Parole crociate a schema libero: gioca gratis online, con senza schema, crittografate, sillabico e autodefiniti."
         canonicalPath="/cruciverba-schema-libero/"
       />
-      <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">
-        Parole crociate a schema libero
-      </h1>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Nello schema libero le caselle nere sono visibili, ma l'autore le ha disposte senza uno
-        schema fisso o simmetrico. Qui trovi anche i cruciverba senza schema, i crittografati e
-        gli autodefiniti.
+      <p className="leading-relaxed text-ink-2">
+        Lo schema libero non ha simmetria fissa: le caselle nere sono dove le ha messe
+        l'autore, e le parole si incrociano in modi nuovi. Gratis, senza registrazione, la
+        partita si salva in questo browser.
       </p>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Questa pagina è in costruzione: gli schemi speciali arrivano presto. Intanto puoi giocare
-        al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
-          cruciverba del giorno
+
+      <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
+        {LEVELS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => setLevel(l.id)}
+            aria-pressed={level === l.id}
+            className={`rounded-md px-4 py-1.5 text-sm ${
+              level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        <CrosswordGame
+          puzzle={puzzle}
+          dateLabel={dateLabel}
+          puzzleDate={new Date()}
+          onPlayTomorrow={nextLevel}
+          trackStreak={false}
+          nextLabel="Un altro schema"
+        />
+      </div>
+
+      <div
+        className="article-content mt-12"
+        dangerouslySetInnerHTML={{ __html: FORMATI_ARTICLE_HTML }}
+      />
+
+      <p className="mt-12 leading-relaxed text-ink-2">
+        Vuoi creare uno schema tutto tuo? Vai alla pagina{' '}
+        <button
+          type="button"
+          onClick={() => onNavigate('/crea-cruciverba-online/')}
+          className="text-accent underline"
+        >
+          crea cruciverba online
         </button>
         .
       </p>

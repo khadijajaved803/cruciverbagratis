@@ -65,7 +65,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({ puzzle, title })
   );
 
   const renderClues = () => (
-    <div className="mt-4 grid grid-cols-2 gap-6 text-[13px] leading-relaxed">
+    <div className="mt-4 grid grid-cols-1 gap-6 text-[13px] leading-relaxed sm:grid-cols-2">
       <div>
         <h3 className="font-display text-base font-semibold text-ink">Orizzontali</h3>
         <ol className="mt-2 space-y-1">
@@ -102,7 +102,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({ puzzle, title })
       <div className="print-sheet-solution mt-8">
         <h2 className="font-display text-xl font-semibold text-ink">Soluzione — {title}</h2>
         <div className="mt-4">{renderGrid(true)}</div>
-        <div className="mt-4 grid grid-cols-2 gap-6 text-[13px] leading-relaxed">
+        <div className="mt-4 grid grid-cols-1 gap-6 text-[13px] leading-relaxed sm:grid-cols-2">
           <div>
             <h3 className="font-display text-base font-semibold text-ink">Orizzontali</h3>
             <ol className="mt-2 space-y-1">

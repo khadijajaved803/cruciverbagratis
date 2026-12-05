@@ -15,7 +15,7 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         description="Crea cruciverba online: scrivi parole e definizioni, la griglia si crea da sola, da giocare e da stampare gratis."
         canonicalPath="/crea-cruciverba-online/"
       />
-      <div className="mx-auto max-w-[720px]">
+      <div>
         <p className="leading-relaxed text-ink-2">
           Scrivi le tue parole e le definizioni, una per riga, e il generatore crea la griglia da
           solo. Giocalo nel browser, condividilo con un link o stampalo: è gratis e non serve
@@ -26,10 +26,10 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         </div>
       </div>
       <div
-        className="article-content mx-auto mt-12 max-w-[720px]"
+        className="article-content mt-12"
         dangerouslySetInnerHTML={{ __html: CREA_ARTICLE_HTML }}
       />
-      <p className="mx-auto mt-10 max-w-[720px] text-sm leading-relaxed text-ink-3">
+      <p className="mt-10 text-sm leading-relaxed text-ink-3">
         Non hai ancora giocato? Torna al{' '}
         <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno

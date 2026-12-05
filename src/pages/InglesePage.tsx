@@ -1,28 +1,85 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { CrosswordGame } from '../components/CrosswordGame';
+import { INGLESE_ARTICLE_HTML } from '../data/ingleseArticle';
+import { ENGLISH_PUZZLES } from '../data/englishPuzzles';
+
+type Level = 'facile' | 'medio' | 'difficile';
+
+const LEVELS: { id: Level; label: string }[] = [
+  { id: 'facile', label: 'Facile' },
+  { id: 'medio', label: 'Medio' },
+  { id: 'difficile', label: 'Difficile' },
+];
 
 interface PageProps {
   onNavigate: (path: string) => void;
 }
 
 export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
+  const [level, setLevel] = useState<Level>('facile');
+  const puzzle = useMemo(
+    () => ENGLISH_PUZZLES.find((p) => p.level === level)!,
+    [level],
+  );
+  const dateLabel = new Date().toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const nextLevel = () => {
+    const idx = LEVELS.findIndex((l) => l.id === level);
+    setLevel(LEVELS[(idx + 1) % LEVELS.length].id);
+  };
+
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-10 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Cruciverba inglese facile: impara l'inglese giocando"
-        description="Cruciverba inglese facile: schemi semplici in inglese per imparare le parole giocando, gratis online."
+        title="Cruciverba inglese facile: parole crociate online in inglese gratis"
+        description="Cruciverba inglese facile: gioca gratis ogni giorno, con definizioni in italiano e risposte in inglese."
         canonicalPath="/cruciverba-in-inglese/"
       />
-      <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">
-        Cruciverba in inglese
-      </h1>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Cruciverba in inglese facile: schemi semplici con parole inglesi di tutti i giorni e
-        definizioni chiare, per imparare l'inglese giocando.
+      <p className="leading-relaxed text-ink-2">
+        Le definizioni sono in italiano, le risposte in inglese: impari le parole giocando.
+        Gratis, senza registrazione, la partita si salva in questo browser.
       </p>
-      <p className="mt-4 leading-relaxed text-ink-2">
-        Questa pagina è in costruzione: gli schemi in inglese arrivano presto. Intanto puoi
-        giocare al{' '}
+
+      <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
+        {LEVELS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => setLevel(l.id)}
+            aria-pressed={level === l.id}
+            className={`rounded-md px-4 py-1.5 text-sm ${
+              level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        <CrosswordGame
+          puzzle={puzzle}
+          dateLabel={dateLabel}
+          puzzleDate={new Date()}
+          onPlayTomorrow={nextLevel}
+          trackStreak={false}
+          nextLabel="Un altro schema"
+        />
+      </div>
+
+      <div
+        className="article-content mt-12"
+        dangerouslySetInnerHTML={{ __html: INGLESE_ARTICLE_HTML }}
+      />
+
+      <p className="mt-12 leading-relaxed text-ink-2">
+        Preferisci giocare in italiano? Gioca al{' '}
         <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
