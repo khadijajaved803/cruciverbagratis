@@ -1,5 +1,6 @@
 import React from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { PatternSolver } from '../components/PatternSolver';
 import { SOLUZIONI_ARTICLE_HTML } from '../data/soluzioniArticle';
 
 interface PageProps {
@@ -15,15 +16,18 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/soluzioni-cruciverba/"
       />
       <p className="leading-relaxed text-ink-2">
-        Il risolutore di schemi arriva presto. Intanto la guida qui sotto spiega come trovare
-        ogni soluzione, e puoi giocare al{' '}
+        Hai una parola a metà? Il risolutore qui sotto trova tutte le parole che entrano nello
+        schema. La guida più giù spiega anche come cercare per definizione, e puoi giocare al{' '}
         <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .
       </p>
+      <div className="mt-6">
+        <PatternSolver />
+      </div>
       <div
-        className="article-content mt-8"
+        className="article-content mt-12"
         dangerouslySetInnerHTML={{ __html: SOLUZIONI_ARTICLE_HTML }}
       />
     </div>
