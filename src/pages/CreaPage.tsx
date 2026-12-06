@@ -2,10 +2,16 @@ import React from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordCreator } from '../components/CrosswordCreator';
 import { CREA_ARTICLE_HTML } from '../data/creaArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: CREA_H1, rest: CREA_REST } = splitArticleH1(CREA_ARTICLE_HTML);
+const { items: CREA_FAQ, rest: CREA_BODY, sectionId: CREA_FAQ_ID } = splitArticleFaq(CREA_REST);
 
 export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
@@ -14,7 +20,9 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Crea cruciverba online: generatore di cruciverba da stampare"
         description="Crea cruciverba online: scrivi parole e definizioni, la griglia si crea da sola, da giocare e da stampare gratis."
         canonicalPath="/crea-cruciverba-online/"
+      schemaJson={faqSchema(CREA_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: CREA_H1 }} />
       <div>
         <p className="leading-relaxed text-ink-2">
           Scrivi le tue parole e le definizioni, una per riga, e il generatore crea la griglia da
@@ -27,11 +35,13 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
       </div>
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: CREA_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: CREA_BODY }}
       />
+
+      <FaqAccordion items={CREA_FAQ} sectionId={CREA_FAQ_ID} />
       <p className="mt-10 text-sm leading-relaxed text-ink-3">
         Non hai ancora giocato? Torna al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
+import { FaqAccordion } from '../components/FaqAccordion';
+import { HOME_ARTICLE_HTML } from '../data/homeArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import {
   LEVELS,
   addDays,
@@ -12,6 +16,11 @@ import {
 interface CruciverbaPageProps {
   onNavigate: (path: string) => void;
 }
+
+// The game page has no article of its own; it shares the homepage's general FAQ.
+const { items: HOME_FAQ, sectionId: HOME_FAQ_ID } = splitArticleFaq(
+  splitArticleH1(HOME_ARTICLE_HTML).rest,
+);
 
 export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
   const [level, setLevel] = useState<Level>(() => storedLevel() ?? 'medio');
@@ -39,11 +48,12 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         description="Cruciverba gratis online: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
         canonicalPath="/cruciverba/"
         type="website"
+        schemaJson={faqSchema(HOME_FAQ)}
       />
 
-      <p className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
+      <h1 className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
         {`Cruciverba del giorno — ${dateLabel}`}
-      </p>
+      </h1>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.
@@ -109,6 +119,8 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
           })}
         </div>
       </section>
+
+      <FaqAccordion items={HOME_FAQ} sectionId={HOME_FAQ_ID} />
 
       <div aria-hidden="true" className="h-64 lg:hidden" />
     </div>

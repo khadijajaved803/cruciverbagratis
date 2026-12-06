@@ -2,7 +2,15 @@ import React, { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { HOME_ARTICLE_HTML } from '../data/homeArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { LEVELS, puzzleFor, storeLevel, type Level } from '../lib/dailyPuzzle';
+
+const { h1: HOME_H1, rest: HOME_REST } = splitArticleH1(HOME_ARTICLE_HTML);
+const { items: HOME_FAQ, rest: HOME_BODY, sectionId: HOME_FAQ_ID } = splitArticleFaq(HOME_REST);
+// The hero headline IS the article H1: same text, single source.
+const HOME_H1_TEXT = HOME_H1.replace(/<[^>]+>/g, '');
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -33,18 +41,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         description="Cruciverba online gratis: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
         canonicalPath="/"
         type="website"
+      schemaJson={faqSchema(HOME_FAQ)}
       />
 
       <section aria-label="Cruciverba del giorno" className="pb-2 pt-4 sm:pt-8">
         <p className="tnum text-[13px] font-medium tracking-wide text-accent">
           {`Cruciverba del giorno — ${dateLabel}`}
         </p>
-        <p className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
-          Il cruciverba del giorno ti aspetta.
-        </p>
+        <h1 className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
+          {HOME_H1_TEXT}
+        </h1>
         <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
-          Ogni mattina un nuovo schema in italiano: facile, medio e difficile. Gratis, senza app
-          e senza registrazione, sul computer e sul telefono.
+          Il cruciverba del giorno ti aspetta. Ogni mattina un nuovo schema in italiano,
+          facile, medio e difficile. Gratis, senza app e senza registrazione, sul computer e
+          sul telefono.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
@@ -137,8 +147,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: HOME_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: HOME_BODY }}
       />
+
+      <FaqAccordion items={HOME_FAQ} sectionId={HOME_FAQ_ID} />
     </div>
   );
 };

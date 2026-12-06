@@ -3,10 +3,16 @@ import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { KIDS_PUZZLES } from '../data/kidsPuzzles';
 import { BAMBINI_ARTICLE_HTML } from '../data/bambiniArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: BAMBINI_H1, rest: BAMBINI_REST } = splitArticleH1(BAMBINI_ARTICLE_HTML);
+const { items: BAMBINI_FAQ, rest: BAMBINI_BODY, sectionId: BAMBINI_FAQ_ID } = splitArticleFaq(BAMBINI_REST);
 
 export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [themeIdx, setThemeIdx] = useState(0);
@@ -18,7 +24,9 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba per bambini: giochi facili da stampare online gratis"
         description="Cruciverba per bambini: parole corte e familiari, griglia piccola e definizioni semplici, online gratis."
         canonicalPath="/cruciverba-per-bambini/"
+      schemaJson={faqSchema(BAMBINI_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: BAMBINI_H1 }} />
       <p className="text-sm text-ink-2">
         Parole corte e familiari, definizioni semplici, griglia piccola: tre schemi gratis, uno
         per tema, da giocare qui o da stampare.
@@ -54,12 +62,14 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: BAMBINI_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: BAMBINI_BODY }}
       />
+
+      <FaqAccordion items={BAMBINI_FAQ} sectionId={BAMBINI_FAQ_ID} />
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Vuoi un cruciverba più difficile? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

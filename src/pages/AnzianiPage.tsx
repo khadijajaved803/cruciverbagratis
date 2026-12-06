@@ -2,6 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { ANZIANI_ARTICLE_HTML } from '../data/anzianiArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { SENIOR_PUZZLES } from '../data/seniorPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -15,6 +18,9 @@ const LEVELS: { id: Level; label: string }[] = [
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: ANZIANI_H1, rest: ANZIANI_REST } = splitArticleH1(ANZIANI_ARTICLE_HTML);
+const { items: ANZIANI_FAQ, rest: ANZIANI_BODY, sectionId: ANZIANI_FAQ_ID } = splitArticleFaq(ANZIANI_REST);
 
 export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('facile');
@@ -40,7 +46,9 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba anziani: facili per anziani, con soluzioni online"
         description="Cruciverba anziani: gioca online gratis, schemi facili e soluzioni complete, da stampare in PDF."
         canonicalPath="/cruciverba-per-anziani/"
+      schemaJson={faqSchema(ANZIANI_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: ANZIANI_H1 }} />
       <p className="leading-relaxed text-ink-2">
         Parole familiari, definizioni corte e caratteri grandi: uno schema facile ogni giorno,
         gratis e senza registrazione. La partita si salva in questo browser.
@@ -76,8 +84,10 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: ANZIANI_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: ANZIANI_BODY }}
       />
+
+      <FaqAccordion items={ANZIANI_FAQ} sectionId={ANZIANI_FAQ_ID} />
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Vuoi stamparlo? Vai alla pagina dei{' '}

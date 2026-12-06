@@ -3,6 +3,9 @@ import { Printer } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { PrintableSheet } from '../components/PrintableSheet';
 import { STAMPARE_ARTICLE_HTML } from '../data/stampareArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { PUZZLES, type Puzzle } from '../data/puzzles';
 import { KIDS_PUZZLES } from '../data/kidsPuzzles';
 
@@ -28,6 +31,9 @@ interface PageProps {
 type SheetChoice =
   | { kind: 'giorno'; level: Level }
   | { kind: 'bambini'; theme: number };
+
+const { h1: STAMPARE_H1, rest: STAMPARE_REST } = splitArticleH1(STAMPARE_ARTICLE_HTML);
+const { items: STAMPARE_FAQ, rest: STAMPARE_BODY, sectionId: STAMPARE_FAQ_ID } = splitArticleFaq(STAMPARE_REST);
 
 export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
   const [choice, setChoice] = useState<SheetChoice>({ kind: 'giorno', level: 'medio' });
@@ -60,7 +66,9 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba da stampare: PDF gratis con soluzioni facili"
         description="Cruciverba da stampare: scarica il PDF gratis, stampa schemi facili con le definizioni, soluzione a parte."
         canonicalPath="/cruciverba-da-stampare/"
+      schemaJson={faqSchema(STAMPARE_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: STAMPARE_H1 }} />
       <div className="no-print">
         <p className="text-sm text-ink-2">
           Scegli uno schema e stampalo: la prima pagina ha la griglia vuota e le definizioni, la
@@ -121,12 +129,14 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content no-print mt-12"
-        dangerouslySetInnerHTML={{ __html: STAMPARE_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: STAMPARE_BODY }}
       />
+
+      <FaqAccordion items={STAMPARE_FAQ} sectionId={STAMPARE_FAQ_ID} />
 
       <p className="no-print mt-12 leading-relaxed text-ink-2">
         Preferisci giocare sullo schermo? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

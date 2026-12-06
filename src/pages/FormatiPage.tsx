@@ -2,6 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { FORMATI_ARTICLE_HTML } from '../data/formatiArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { LIBERO_PUZZLES } from '../data/liberoPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -15,6 +18,9 @@ const LEVELS: { id: Level; label: string }[] = [
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: FORMATI_H1, rest: FORMATI_REST } = splitArticleH1(FORMATI_ARTICLE_HTML);
+const { items: FORMATI_FAQ, rest: FORMATI_BODY, sectionId: FORMATI_FAQ_ID } = splitArticleFaq(FORMATI_REST);
 
 export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('facile');
@@ -40,7 +46,9 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Parole crociate a schema libero: crittografate, autodefiniti online"
         description="Parole crociate a schema libero: gioca gratis online, con senza schema, crittografate, sillabico e autodefiniti."
         canonicalPath="/cruciverba-schema-libero/"
+      schemaJson={faqSchema(FORMATI_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: FORMATI_H1 }} />
       <p className="leading-relaxed text-ink-2">
         Lo schema libero non ha simmetria fissa: le caselle nere sono dove le ha messe
         l'autore, e le parole si incrociano in modi nuovi. Gratis, senza registrazione, la
@@ -76,8 +84,10 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: FORMATI_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: FORMATI_BODY }}
       />
+
+      <FaqAccordion items={FORMATI_FAQ} sectionId={FORMATI_FAQ_ID} />
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Vuoi creare uno schema tutto tuo? Vai alla pagina{' '}

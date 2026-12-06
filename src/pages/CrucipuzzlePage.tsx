@@ -2,6 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { WordSearchGame } from '../components/WordSearchGame';
 import { CRUCIPUZZLE_ARTICLE_HTML } from '../data/crucipuzzleArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { WORD_THEMES } from '../data/wordSearchWords';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -15,6 +18,9 @@ const LEVELS: { id: Level; label: string; size: number; words: number }[] = [
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: CRUCIPUZZLE_H1, rest: CRUCIPUZZLE_REST } = splitArticleH1(CRUCIPUZZLE_ARTICLE_HTML);
+const { items: CRUCIPUZZLE_FAQ, rest: CRUCIPUZZLE_BODY, sectionId: CRUCIPUZZLE_FAQ_ID } = splitArticleFaq(CRUCIPUZZLE_REST);
 
 export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('medio');
@@ -31,7 +37,9 @@ export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruci puzzle: crucipuzzle online gratis e parole intrecciate"
         description="Cruci puzzle: cerca le parole nascoste nella griglia, online gratis e da stampare, per adulti e bambini."
         canonicalPath="/crucipuzzle/"
+      schemaJson={faqSchema(CRUCIPUZZLE_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: CRUCIPUZZLE_H1 }} />
       <p className="leading-relaxed text-ink-2">
         Trova le parole nascoste nella griglia: trascina il dito o il mouse dalla prima
         all'ultima lettera, in orizzontale, in verticale o in diagonale. Gratis, senza
@@ -85,12 +93,14 @@ export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: CRUCIPUZZLE_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: CRUCIPUZZLE_BODY }}
       />
+
+      <FaqAccordion items={CRUCIPUZZLE_FAQ} sectionId={CRUCIPUZZLE_FAQ_ID} />
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Preferisci le definizioni? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

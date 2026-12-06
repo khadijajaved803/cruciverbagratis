@@ -2,6 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { INGLESE_ARTICLE_HTML } from '../data/ingleseArticle';
+import { splitArticleH1 } from '../lib/articleH1';
+import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { ENGLISH_PUZZLES } from '../data/englishPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -15,6 +18,9 @@ const LEVELS: { id: Level; label: string }[] = [
 interface PageProps {
   onNavigate: (path: string) => void;
 }
+
+const { h1: INGLESE_H1, rest: INGLESE_REST } = splitArticleH1(INGLESE_ARTICLE_HTML);
+const { items: INGLESE_FAQ, rest: INGLESE_BODY, sectionId: INGLESE_FAQ_ID } = splitArticleFaq(INGLESE_REST);
 
 export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('facile');
@@ -40,7 +46,9 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba inglese facile: parole crociate online in inglese gratis"
         description="Cruciverba inglese facile: gioca gratis ogni giorno, con definizioni in italiano e risposte in inglese."
         canonicalPath="/cruciverba-in-inglese/"
+      schemaJson={faqSchema(INGLESE_FAQ)}
       />
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: INGLESE_H1 }} />
       <p className="leading-relaxed text-ink-2">
         Le definizioni sono in italiano, le risposte in inglese: impari le parole giocando.
         Gratis, senza registrazione, la partita si salva in questo browser.
@@ -75,12 +83,14 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <div
         className="article-content mt-12"
-        dangerouslySetInnerHTML={{ __html: INGLESE_ARTICLE_HTML }}
+        dangerouslySetInnerHTML={{ __html: INGLESE_BODY }}
       />
+
+      <FaqAccordion items={INGLESE_FAQ} sectionId={INGLESE_FAQ_ID} />
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Preferisci giocare in italiano? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .
