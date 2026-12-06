@@ -5,6 +5,7 @@ import { HOME_ARTICLE_HTML } from '../data/homeArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { HeroCrossword } from '../components/HeroCrossword';
 import { LEVELS, puzzleFor, storeLevel, type Level } from '../lib/dailyPuzzle';
 
 const { h1: HOME_H1, rest: HOME_REST } = splitArticleH1(HOME_ARTICLE_HTML);
@@ -45,32 +46,37 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       />
 
       <section aria-label="Cruciverba del giorno" className="pb-2 pt-4 sm:pt-8">
-        <p className="tnum text-[13px] font-medium tracking-wide text-accent">
-          {`Cruciverba del giorno — ${dateLabel}`}
-        </p>
-        <h1 className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
-          {HOME_H1_TEXT}
-        </h1>
-        <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
-          Il cruciverba del giorno ti aspetta. Ogni mattina un nuovo schema in italiano,
-          facile, medio e difficile. Gratis, senza app e senza registrazione, sul computer e
-          sul telefono.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('/cruciverba/')}
-            className="flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-white hover:bg-accent-dark"
-          >
-            Gioca ora <ArrowRight size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={scrollToHowTo}
-            className="rounded-lg border border-ink/15 bg-surface px-5 py-3 text-base text-ink hover:bg-raised"
-          >
-            Come si gioca
-          </button>
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="tnum text-[13px] font-medium tracking-wide text-accent">
+              {`Cruciverba del giorno — ${dateLabel}`}
+            </p>
+            <h1 className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
+              {HOME_H1_TEXT}
+            </h1>
+            <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
+              Il cruciverba del giorno ti aspetta. Ogni mattina un nuovo schema in italiano,
+              facile, medio e difficile. Gratis, senza app e senza registrazione, sul computer e
+              sul telefono.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('/cruciverba/')}
+                className="flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-white hover:bg-accent-dark"
+              >
+                Gioca ora <ArrowRight size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={scrollToHowTo}
+                className="rounded-lg border border-ink/15 bg-surface px-5 py-3 text-base text-ink hover:bg-raised"
+              >
+                Come si gioca
+              </button>
+            </div>
+          </div>
+          <HeroCrossword onPlay={() => onNavigate('/cruciverba/')} />
         </div>
       </section>
 
