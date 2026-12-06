@@ -8,6 +8,10 @@ interface SEOHeadProps {
   canonicalPath: string;
   schemaJson?: object;
   type?: 'website' | 'article';
+  /** True per le pagine che non si devono indicizzare (es. i cruciverba
+   *  condivisi). Il tag è separato dal meta globale di anteprima e viene
+   *  rimosso quando si va su un'altra pagina. */
+  noindex?: boolean;
 }
 
 // Sets the per-page head tags. Runs in the browser and in the prerender,
@@ -18,6 +22,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   canonicalPath,
   schemaJson,
   type = 'website',
+  noindex = false,
 }) => {
   const canonical = `${SITE_URL}${canonicalPath}`;
 
@@ -50,6 +55,25 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     }
     link.setAttribute('href', canonical);
 
+    // Noindex solo per questa pagina: un tag separato (data-page-robots),
+    // così il meta globale di anteprima non si tocca mai. Quando si va su
+    // un'altra pagina il tag si rimuove.
+    const pageRobots = document.querySelector(
+      'meta[data-page-robots="true"]',
+    ) as HTMLMetaElement | null;
+    if (noindex) {
+      let el = pageRobots;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('name', 'robots');
+        el.setAttribute('data-page-robots', 'true');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', 'noindex');
+    } else if (pageRobots) {
+      pageRobots.remove();
+    }
+
     let scriptTag = document.getElementById('page-structured-data');
     if (schemaJson) {
       if (!scriptTag) {
@@ -62,7 +86,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     } else if (scriptTag) {
       scriptTag.remove();
     }
-  }, [title, description, canonical, schemaJson, type]);
+  }, [title, description, canonical, schemaJson, type, noindex]);
 
   return null;
 };

@@ -54,6 +54,9 @@ async function main() {
   const shellHtml = readFileSync(shellPath, 'utf8');
   const bundle = bundleFromShell(shellHtml);
   const routes = routesFromSitemap();
+  // /condividi/ non è nella mappa del sito (i cruciverba condivisi non si
+  // indicizzano), ma va comunque prerenderizzata per la prima pittura.
+  if (!routes.includes('/condividi/')) routes.push('/condividi/');
   const tmp = mkdtempSync(join(tmpdir(), 'cruciverbagratis-prerender-'));
   void tmp;
 

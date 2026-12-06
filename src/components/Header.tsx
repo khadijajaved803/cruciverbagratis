@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { setSoundEnabled, soundEnabled } from '../lib/sound';
 import { PointsBadge } from './PointsBadge';
 
@@ -86,8 +86,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <PointsBadge onNavigate={go} />
             <button
               type="button"
+              onClick={() => go('/classifica/')}
+              className={`rounded-full p-2.5 hover:bg-raised ${
+                currentPath === '/classifica/' ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'
+              }`}
+              aria-label="Classifica di tutti i giocatori"
+              title="Classifica"
+            >
+              <Trophy size={20} />
+            </button>
+            <button
+              type="button"
               onClick={toggleSound}
-              className="rounded-full p-2.5 text-ink-2 hover:bg-raised hover:text-ink"
+              className="hidden rounded-full p-2.5 text-ink-2 hover:bg-raised hover:text-ink lg:block"
               aria-label={soundOn ? 'Disattiva i suoni' : 'Attiva i suoni'}
               aria-pressed={soundOn}
               title={soundOn ? 'Suoni attivi' : 'Suoni disattivati'}
@@ -134,6 +145,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               className="mt-1 block w-full rounded-full bg-accent px-3 py-2.5 text-left text-sm font-semibold text-white"
             >
               Gioca gratis
+            </button>
+            <button
+              type="button"
+              onClick={toggleSound}
+              className="mt-1 flex w-full items-center justify-between rounded-full px-3.5 py-2 text-left text-sm text-ink-2 hover:bg-raised hover:text-ink"
+              aria-label={soundOn ? 'Disattiva i suoni' : 'Attiva i suoni'}
+              aria-pressed={soundOn}
+            >
+              <span>{soundOn ? 'Suoni attivi' : 'Suoni disattivati'}</span>
+              {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
             </button>
           </nav>
         )}

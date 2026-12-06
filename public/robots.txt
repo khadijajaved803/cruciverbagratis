@@ -1,3 +1,5 @@
 # Preview build: do not index until the domain is connected.
 User-agent: *
 Disallow: /
+# I cruciverba condivisi non si indicizzano, nemmeno dopo il lancio.
+Disallow: /condividi/

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CalendarDays, Gift, Printer, Star, UserX } from 'lucide-react';
+import { ArrowRight, CalendarDays, Gift, Printer, Star, Trophy, UserX } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { HOME_ARTICLE_HTML } from '../data/homeArticle';
 import { splitArticleH1 } from '../lib/articleH1';
@@ -257,6 +257,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 className="rounded-lg border border-ink/15 bg-surface px-5 py-3 text-base text-ink hover:bg-raised"
               >
                 Come si gioca
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/classifica/')}
+                className="flex items-center gap-2 rounded-lg border border-ink/15 bg-surface px-5 py-3 text-base text-ink hover:bg-raised"
+              >
+                <Trophy size={18} /> Classifica
               </button>
             </div>
           </div>

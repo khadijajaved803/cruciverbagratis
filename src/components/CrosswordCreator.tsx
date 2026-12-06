@@ -1,10 +1,21 @@
-import React, { useCallback, useState } from 'react';
-import { Dices, Download, Printer, Shuffle, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Copy, Dices, Download, Link2, Printer, Shuffle, Sparkles } from 'lucide-react';
+import QRCode from 'qrcode';
 import { CrosswordGame } from './CrosswordGame';
 import { PrintableSheet } from './PrintableSheet';
 import { downloadPuzzlePdf } from '../lib/puzzlePdf';
-import { buildPuzzle, parseWordList } from '../lib/crosswordBuilder';
+import { buildPuzzle, normalizeAnswer, parseWordList } from '../lib/crosswordBuilder';
 import type { BuildResult } from '../lib/crosswordBuilder';
+import {
+  buildShareUrl,
+  buildShortPuzzleUrl,
+  copyText,
+  createShortPuzzleLink,
+  encodeSharedPuzzle,
+  readEditShared,
+  validateSharedPuzzle,
+  type SharedPuzzleData,
+} from '../lib/sharePuzzle';
 
 const EXAMPLE_TITLE = 'Cruciverba di laurea';
 const EXAMPLE_TEXT = [
@@ -31,6 +42,10 @@ export const CrosswordCreator: React.FC = () => {
   const [result, setResult] = useState<BuildResult | null>(null);
   const [notice, setNotice] = useState('');
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [shortLink, setShortLink] = useState('');
+  const [shortBusy, setShortBusy] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [shareNotice, setShareNotice] = useState('');
 
   const build = useCallback((wordsText: string, hiddenWord: string, gridSize: number) => {
     const { entries, skipped } = parseWordList(wordsText);
@@ -62,6 +77,83 @@ export const CrosswordCreator: React.FC = () => {
   }, []);
 
   const create = useCallback(() => build(text, hidden, size), [build, text, hidden, size]);
+
+  // "Copia e modifica": un cruciverba aperto da un link si rimanda qui già
+  // compilato, così chiunque lo può copiare e cambiare.
+  useEffect(() => {
+    const edit = readEditShared();
+    if (!edit) return;
+    setTitle(edit.title);
+    setText(edit.text);
+    setHidden(edit.hidden);
+    setSize(edit.size);
+    build(edit.text, edit.hidden, edit.size);
+  }, [build]);
+
+  // Il cruciverba da condividere: le parole inserite nella griglia, con il
+  // titolo e la parola nascosta. La griglia si ricostruisce da queste parole.
+  const shareData = useMemo<SharedPuzzleData | null>(() => {
+    if (!result) return null;
+    const data: SharedPuzzleData = {
+      t: title.trim() || 'Il tuo cruciverba',
+      s: result.puzzle.size,
+      w: result.puzzle.words.map((w) => [w.answer, w.clue] as [string, string]),
+      h: normalizeAnswer(hidden).slice(0, 20),
+    };
+    return validateSharedPuzzle(data) ? data : null;
+  }, [result, title, hidden]);
+
+  const shareLink = useMemo(
+    () => (shareData ? buildShareUrl(encodeSharedPuzzle(shareData)) : null),
+    [shareData],
+  );
+
+  // Il codice QR del link, generato qui nel browser, senza server.
+  useEffect(() => {
+    if (!shareLink) {
+      setQrDataUrl('');
+      return;
+    }
+    let cancelled = false;
+    void QRCode.toDataURL(shareLink, { width: 160, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shareLink]);
+
+  const copyLink = useCallback(() => {
+    if (!shareLink) return;
+    void copyText(shareLink).then((done) => {
+      setShareNotice(done ? 'Link copiato.' : 'Non si riesce a copiare il link. Selezionalo e copialo a mano.');
+    });
+  }, [shareLink]);
+
+  const copyShortLink = useCallback(() => {
+    if (!shareData || shortBusy) return;
+    setShortBusy(true);
+    setShareNotice('');
+    void createShortPuzzleLink(shareData)
+      .then((res) => {
+        if (!res.ok || !res.id) {
+          setShareNotice(res.error ?? 'Non si riesce a creare il link corto. Usa il link completo.');
+          return;
+        }
+        const url = buildShortPuzzleUrl(res.id);
+        setShortLink(url);
+        return copyText(url).then((done) => {
+          setShareNotice(done ? 'Link corto copiato.' : 'Link corto creato. Copialo qui sotto.');
+        });
+      })
+      .finally(() => {
+        setShortBusy(false);
+      });
+  }, [shareData, shortBusy]);
 
   const loadExample = useCallback(() => {
     setTitle(EXAMPLE_TITLE);
@@ -261,6 +353,61 @@ export const CrosswordCreator: React.FC = () => {
               <Download size={16} /> {pdfBusy ? 'Scaricamento...' : 'Scarica PDF'}
             </button>
           </div>
+
+          {shareData && shareLink && (
+            <div className="no-print mt-4 rounded-xl border border-ink/15 bg-surface p-4">
+              <p className="font-display text-base font-semibold text-ink">
+                Condividi questo cruciverba
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-3">
+                Chiunque abbia il link può giocarlo: si apre nel browser e si gioca subito.
+              </p>
+              <div className="mt-3 flex flex-wrap items-start gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={copyLink}
+                      className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+                    >
+                      <Link2 size={16} /> Copia link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={copyShortLink}
+                      disabled={shortBusy}
+                      className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised disabled:opacity-60"
+                    >
+                      <Copy size={16} /> {shortBusy ? 'Creazione...' : 'Link corto'}
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-ink-3">Link di {shareLink.length} caratteri.</p>
+                  {shortLink && (
+                    <p className="mt-1 break-all text-xs text-ink-2">
+                      Link corto: {shortLink}
+                    </p>
+                  )}
+                  {shareNotice && (
+                    <p className="mt-1 text-xs text-ink-2" role="status">
+                      {shareNotice}
+                    </p>
+                  )}
+                  <p className="mt-2 text-xs font-medium text-ink">
+                    Gratis, senza account, senza limiti.
+                  </p>
+                </div>
+                {qrDataUrl && (
+                  <img
+                    src={qrDataUrl}
+                    alt="Codice QR: inquadralo per aprire il cruciverba"
+                    width={160}
+                    height={160}
+                    className="h-32 w-32 shrink-0 rounded-lg border border-ink/10 bg-white p-1"
+                  />
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

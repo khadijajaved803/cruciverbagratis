@@ -3,6 +3,10 @@
 // nessun account, nessuna email, nessuna password.
 // KV binding: LEADERBOARD. Nessun build: si pubblica con wrangler o dal
 // pannello Cloudflare (vedi README.md in questa cartella).
+//
+// Salva anche i cruciverba condivisi: POST /puzzle crea un link corto
+// (codice di 6 caratteri), GET /puzzle?id=... lo rilegge. I cruciverba
+// condivisi non hanno account e non scadono.
 
 const GAME_IDS = new Set([
   'cruciverba',
@@ -222,6 +226,114 @@ async function handleLeaderboard(request, env, origin) {
   );
 }
 
+// --- Cruciverba condivisi (link corto) ---
+
+const PUZZLE_MAX_BYTES = 10240; // 10 KB per cruciverba
+const PUZZLE_RATE_LIMIT_MAX = 20; // creazioni all'ora per IP
+const PUZZLE_ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const PUZZLE_ID_LENGTH = 6;
+
+function hasBadCharsPuzzle(s) {
+  return /[<>\u0000-\u001F\u007F]/.test(s);
+}
+
+// Le stesse regole del sito (src/lib/sharePuzzle.ts): un link non può mai
+// iniettare HTML o parole fuori formato.
+function validatePuzzle(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (typeof data.t !== 'string' || data.t.trim().length < 1 || data.t.length > 100) return false;
+  if (hasBadCharsPuzzle(data.t)) return false;
+  if (typeof data.s !== 'number' || (data.s !== 11 && data.s !== 15 && data.s !== 21)) return false;
+  if (!Array.isArray(data.w) || data.w.length < 2 || data.w.length > 30) return false;
+  const seen = new Set();
+  for (const entry of data.w) {
+    if (!Array.isArray(entry) || entry.length !== 2) return false;
+    const [answer, clue] = entry;
+    if (typeof answer !== 'string' || !/^[A-Z]{2,21}$/.test(answer)) return false;
+    if (seen.has(answer)) return false;
+    seen.add(answer);
+    if (typeof clue !== 'string' || clue.length > 200) return false;
+    if (hasBadCharsPuzzle(clue)) return false;
+  }
+  if (typeof data.h !== 'string' || data.h.length > 20) return false;
+  if (data.h !== '' && !/^[A-Z]+$/.test(data.h)) return false;
+  return true;
+}
+
+function randomPuzzleId() {
+  const bytes = new Uint8Array(PUZZLE_ID_LENGTH);
+  crypto.getRandomValues(bytes);
+  let id = '';
+  for (const b of bytes) id += PUZZLE_ID_CHARS[b % PUZZLE_ID_CHARS.length];
+  return id;
+}
+
+async function handleCreatePuzzle(request, env, origin) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return errorResponse('Dati non validi.', 400, origin);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return errorResponse('Dati non validi.', 400, origin);
+  }
+  if (JSON.stringify(body).length > PUZZLE_MAX_BYTES) {
+    return errorResponse('Cruciverba troppo grande.', 400, origin);
+  }
+  if (!validatePuzzle(body.puzzle)) {
+    return errorResponse('Cruciverba non valido.', 400, origin);
+  }
+
+  // Limite: al massimo 20 creazioni all'ora per IP (chiave separata da
+  // quella dei punteggi, così un limite non blocca l'altro).
+  const ip = clientIp(request);
+  const rlKey = `rlp:${ip}`;
+  const rlRaw = await env.LEADERBOARD.get(rlKey);
+  const rlCount = rlRaw ? parseInt(rlRaw, 10) || 0 : 0;
+  if (rlCount >= PUZZLE_RATE_LIMIT_MAX) {
+    return errorResponse("Troppi cruciverba creati. Riprova tra un'ora.", 429, origin);
+  }
+  await env.LEADERBOARD.put(rlKey, String(rlCount + 1), { expirationTtl: RATE_LIMIT_TTL });
+
+  // Codice corto unico: se esiste già, si riprova con un altro.
+  let id = '';
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = randomPuzzleId();
+    const existing = await env.LEADERBOARD.get(`x:${candidate}`);
+    if (existing === null) {
+      id = candidate;
+      break;
+    }
+  }
+  if (!id) return errorResponse('Riprova tra un momento.', 500, origin);
+  await env.LEADERBOARD.put(`x:${id}`, JSON.stringify(body.puzzle));
+  return jsonResponse({ id }, 200, origin);
+}
+
+async function handleGetPuzzle(request, env, origin) {
+  const url = new URL(request.url);
+  const id = url.searchParams.get('id') || '';
+  if (!/^[A-Za-z0-9]{6}$/.test(id)) {
+    return errorResponse('Codice non valido.', 400, origin);
+  }
+  const raw = await env.LEADERBOARD.get(`x:${id}`);
+  if (raw === null) {
+    return errorResponse('Cruciverba non trovato.', 404, origin);
+  }
+  let puzzle;
+  try {
+    puzzle = JSON.parse(raw);
+  } catch {
+    return errorResponse('Cruciverba non trovato.', 404, origin);
+  }
+  if (!validatePuzzle(puzzle)) {
+    return errorResponse('Cruciverba non trovato.', 404, origin);
+  }
+  // I cruciverba condivisi non cambiano mai: si possono tenere in cache.
+  return jsonResponse(puzzle, 200, origin, { 'Cache-Control': 'public, max-age=3600' });
+}
+
 export default {
   async fetch(request, env, _ctx) {
     const origin = request.headers.get('Origin');
@@ -235,7 +347,13 @@ export default {
     if (url.pathname === '/leaderboard' && request.method === 'GET') {
       return handleLeaderboard(request, env, origin);
     }
-    if (url.pathname === '/submit' || url.pathname === '/leaderboard') {
+    if (url.pathname === '/puzzle' && request.method === 'POST') {
+      return handleCreatePuzzle(request, env, origin);
+    }
+    if (url.pathname === '/puzzle' && request.method === 'GET') {
+      return handleGetPuzzle(request, env, origin);
+    }
+    if (url.pathname === '/submit' || url.pathname === '/leaderboard' || url.pathname === '/puzzle') {
       return errorResponse('Metodo non consentito.', 405, origin);
     }
     return errorResponse('Pagina non trovata.', 404, origin);

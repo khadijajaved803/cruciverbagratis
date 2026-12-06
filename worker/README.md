@@ -3,6 +3,10 @@
 Il backend della classifica di Cruciverba Gratis. Salva solo soprannome,
 gioco, punti e data. Nessun dato personale, nessun account.
 
+Salva anche i cruciverba condivisi (link corto): `POST /puzzle` crea un
+codice di 6 caratteri, `GET /puzzle?id=...` lo rilegge. I cruciverba
+condivisi non hanno account e non scadono.
+
 ## Cosa fa
 
 - `POST /submit` — salva un punteggio. Corpo JSON:
@@ -15,6 +19,13 @@ gioco, punti e data. Nessun dato personale, nessun account.
 - `GET /leaderboard?scope=all&game=impiccato` — i migliori 20 di un gioco.
 - Chiavi KV: `s:<gameId>:<date>:<nickname>` (valore = punti).
   Limite IP: `rl:<ip>` (contatore, scade dopo 1 ora).
+- `POST /puzzle` — salva un cruciverba condiviso. Corpo JSON:
+  `{ "puzzle": { "t": "Titolo", "s": 15, "w": [["TESI", "Definizione"]], "h": "LAUREATO" } }`.
+  Risponde `{ "id": "Ab3x9k" }`. Regole: 2-30 parole, risposte `A-Z` da 2 a 21
+  lettere, definizioni fino a 200 caratteri, niente tag HTML, cruciverba
+  fino a 10 KB. Limite: 20 creazioni all'ora per IP (chiave `rlp:<ip>`).
+- `GET /puzzle?id=Ab3x9k` — rilegge il cruciverba salvato (404 se non esiste).
+  Chiavi KV: `x:<id>` (valore = cruciverba JSON).
 
 ## Pubblicazione
 
@@ -43,6 +54,11 @@ L'URL sarà `https://cruciverba-leaderboard.<sottodominio>.workers.dev`.
 3. Nel Worker: Impostazioni → Variabili → Associazione KV → Aggiungi:
    nome variabile `LEADERBOARD`, namespace appena creato → Salva e
    ridistribuisci.
+
+Quando il codice del Worker cambia (per esempio per i nuovi endpoint
+`/puzzle`), si ripubblica incollando di nuovo l'intero `leaderboard.js`
+nel Worker già esistente e si ridistribuisce. Il namespace KV e
+l'associazione restano quelli già creati: non si toccano.
 
 ## Dopo la pubblicazione
 

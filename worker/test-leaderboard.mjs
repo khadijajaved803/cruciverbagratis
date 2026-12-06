@@ -141,5 +141,56 @@ check('GET /submit -> 405', r.status === 405, JSON.stringify(r.data));
 r = await call('GET', '/sconosciuto', undefined, '1.1.1.1');
 check('percorso sconosciuto -> 404', r.status === 404, JSON.stringify(r.data));
 
+console.log('Cruciverba condivisi (link corto)');
+const goodPuzzle = {
+  t: 'Cruciverba di laurea',
+  s: 15,
+  w: [
+    ['TESI', 'Il documento più salvato del computer'],
+    ['PIZZA', 'Con pomodoro e mozzarella'],
+    ['TRENO', 'Viaggia sui binari'],
+  ],
+  h: 'LAUREATO',
+};
+r = await call('POST', '/puzzle', { puzzle: goodPuzzle }, '3.3.3.3');
+check('creazione valida -> 200 con id di 6 caratteri', r.status === 200 && typeof r.data.id === 'string' && /^[A-Za-z0-9]{6}$/.test(r.data.id), JSON.stringify(r.data));
+const puzzleId = r.data.id;
+r = await call('GET', `/puzzle?id=${puzzleId}`, undefined, '1.1.1.1');
+check('lettura del codice -> 200 con lo stesso cruciverba', r.status === 200 && r.data.t === goodPuzzle.t && r.data.w.length === 3 && r.data.h === 'LAUREATO', JSON.stringify(r.data));
+check('cache di 1 ora', (r.headers.get('Cache-Control') || '').includes('max-age=3600'), r.headers.get('Cache-Control'));
+r = await call('GET', '/puzzle?id=Zz9z9z', undefined, '1.1.1.1');
+check('codice inesistente -> 404', r.status === 404, JSON.stringify(r.data));
+r = await call('GET', '/puzzle?id=troppo-lungo', undefined, '1.1.1.1');
+check('codice non valido -> 400', r.status === 400, JSON.stringify(r.data));
+r = await call('GET', '/puzzle', undefined, '1.1.1.1');
+check('codice assente -> 400', r.status === 400, JSON.stringify(r.data));
+const badPuzzles = [
+  ['parola con minuscole', { t: 'X', s: 15, w: [['Tesi', 'Clue'], ['PIZZA', 'Clue']], h: '' }],
+  ['parola troppo corta', { t: 'X', s: 15, w: [['A', 'Clue'], ['PIZZA', 'Clue']], h: '' }],
+  ['parola duplicata', { t: 'X', s: 15, w: [['PIZZA', 'Clue'], ['PIZZA', 'Clue']], h: '' }],
+  ['definizione con tag', { t: 'X', s: 15, w: [['PIZZA', 'Clue<script>'], ['TRENO', 'Clue']], h: '' }],
+  ['una sola parola', { t: 'X', s: 15, w: [['PIZZA', 'Clue']], h: '' }],
+  ['dimensione non valida', { t: 'X', s: 13, w: [['PIZZA', 'Clue'], ['TRENO', 'Clue']], h: '' }],
+  ['titolo vuoto', { t: '   ', s: 15, w: [['PIZZA', 'Clue'], ['TRENO', 'Clue']], h: '' }],
+  ['parola nascosta con minuscole', { t: 'X', s: 15, w: [['PIZZA', 'Clue'], ['TRENO', 'Clue']], h: 'Laureato' }],
+  ['cruciverba assente', {}],
+];
+for (const [name, body] of badPuzzles) {
+  const res = await call('POST', '/puzzle', body, '4.4.4.4');
+  check(`${name} -> 400`, res.status === 400, JSON.stringify(res.data));
+}
+r = await call('POST', '/puzzle', { puzzle: { ...goodPuzzle, w: Array.from({ length: 31 }, (_, i) => [`PAROLA${i}`, 'Clue']) } }, '4.4.4.4');
+check('31 parole -> 400', r.status === 400, JSON.stringify(r.data));
+console.log('Limite di creazioni');
+for (let i = 0; i < 20; i++) {
+  await call('POST', '/puzzle', { puzzle: { ...goodPuzzle, t: `Test ${i}` } }, '8.8.8.8');
+}
+r = await call('POST', '/puzzle', { puzzle: goodPuzzle }, '8.8.8.8');
+check('21esima creazione dallo stesso IP -> 429', r.status === 429, JSON.stringify(r.data));
+r = await call('GET', '/puzzle', undefined, '1.1.1.1', 'https://cattivo.example');
+check('GET /puzzle senza id, origine non consentita: nessun eco', r.headers.get('Access-Control-Allow-Origin') === null, r.headers.get('Access-Control-Allow-Origin'));
+r = await call('DELETE', '/puzzle', undefined, '1.1.1.1');
+check('DELETE /puzzle -> 405', r.status === 405, JSON.stringify(r.data));
+
 console.log(`\n${passed} superati, ${failed} falliti`);
 process.exit(failed === 0 ? 0 : 1);
