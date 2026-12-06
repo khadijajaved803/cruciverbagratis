@@ -63,7 +63,7 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Cruciverba da stampare: PDF gratis con soluzioni facili"
+        title="Cruciverba da stampare: scarica PDF gratis con soluzioni facili"
         description="Cruciverba da stampare: scarica il PDF gratis, stampa schemi facili con le definizioni, soluzione a parte."
         canonicalPath="/cruciverba-da-stampare/"
       schemaJson={faqSchema(STAMPARE_FAQ)}

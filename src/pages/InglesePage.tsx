@@ -44,7 +44,7 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Cruciverba inglese facile: parole crociate online in inglese gratis"
-        description="Cruciverba inglese facile: gioca gratis ogni giorno, con definizioni in italiano e risposte in inglese."
+        description="Cruciverba inglese facile: gioca gratis ogni giorno online, con definizioni in italiano e risposte in inglese."
         canonicalPath="/cruciverba-in-inglese/"
       schemaJson={faqSchema(INGLESE_FAQ)}
       />

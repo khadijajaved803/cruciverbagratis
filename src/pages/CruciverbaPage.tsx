@@ -44,15 +44,18 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
       <SEOHead
-        title="Cruciverba: gioca gratis online, ogni giorno un nuovo schema"
-        description="Cruciverba gratis online: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
+        title="Cruciverba online: gioca gratis ogni giorno, facile, medio, difficile"
+        description="Cruciverba online gratis: gioca online al cruciverba del giorno, facile, medio e difficile, senza registrazione."
         canonicalPath="/cruciverba/"
         type="website"
         schemaJson={faqSchema(HOME_FAQ)}
       />
 
-      <h1 className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
-        {`Cruciverba del giorno — ${dateLabel}`}
+      <p className="tnum text-[13px] font-medium tracking-wide text-accent">
+        {dateLabel}
+      </p>
+      <h1 className="mt-1 font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
+        Cruciverba online del giorno
       </h1>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza

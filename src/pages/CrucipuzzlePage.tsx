@@ -34,7 +34,7 @@ export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Cruci puzzle: crucipuzzle online gratis e parole intrecciate"
+        title="Cruci puzzle: crucipuzzle gratis e parole intrecciate per adulti"
         description="Cruci puzzle: cerca le parole nascoste nella griglia, online gratis e da stampare, per adulti e bambini."
         canonicalPath="/crucipuzzle/"
       schemaJson={faqSchema(CRUCIPUZZLE_FAQ)}

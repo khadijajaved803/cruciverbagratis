@@ -22,7 +22,7 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Cruciverba per bambini: giochi facili da stampare online gratis"
-        description="Cruciverba per bambini: parole corte e familiari, griglia piccola e definizioni semplici, online gratis."
+        description="Cruciverba per bambini: parole corte e familiari, griglia piccola e definizioni semplici, online gratis, in PDF."
         canonicalPath="/cruciverba-per-bambini/"
       schemaJson={faqSchema(BAMBINI_FAQ)}
       />

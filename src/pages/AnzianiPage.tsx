@@ -43,8 +43,8 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Cruciverba anziani: facili per anziani, con soluzioni online"
-        description="Cruciverba anziani: gioca online gratis, schemi facili e soluzioni complete, da stampare in PDF."
+        title="Cruciverba anziani: facilitati per anziani, con soluzioni online"
+        description="Cruciverba anziani: gioca online gratis ogni giorno, schemi facili e soluzioni complete, da stampare in PDF."
         canonicalPath="/cruciverba-per-anziani/"
       schemaJson={faqSchema(ANZIANI_FAQ)}
       />
