@@ -24,9 +24,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="flex flex-col gap-8 md:flex-row md:justify-between">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <span className="block h-4 w-4 bg-accent" aria-hidden="true" />
+              <img
+                src="/favicon.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 rounded-lg shadow-sm ring-1 ring-ink/10"
+              />
               <span className="font-display text-lg font-semibold text-ink">
-                Cruciverba Gratis
+                Cruciverba <span className="text-accent">Gratis</span>
               </span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ink-2">

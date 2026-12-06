@@ -53,9 +53,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             className="flex items-center gap-2.5"
             aria-label="Cruciverba Gratis — home"
           >
-            <span className="block h-4 w-4 bg-accent" aria-hidden="true" />
+            <img
+              src="/favicon.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 rounded-xl shadow-sm ring-1 ring-ink/10"
+            />
             <span className="font-display text-[22px] font-semibold leading-none text-ink">
-              Cruciverba Gratis
+              Cruciverba <span className="text-accent">Gratis</span>
             </span>
           </button>
 
@@ -65,9 +70,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 key={link.path}
                 type="button"
                 onClick={() => go(link.path)}
-                className={`rounded-lg px-3 py-2 text-sm ${
+                className={`rounded-full px-3.5 py-2 text-sm ${
                   currentPath === link.path
-                    ? 'bg-raised font-medium text-ink'
+                    ? 'bg-ink font-medium text-paper'
                     : 'text-ink-2 hover:bg-raised hover:text-ink'
                 }`}
               >
@@ -80,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <button
               type="button"
               onClick={toggleSound}
-              className="rounded-lg p-2 text-ink-2 hover:bg-raised hover:text-ink"
+              className="rounded-full p-2.5 text-ink-2 hover:bg-raised hover:text-ink"
               aria-label={soundOn ? 'Disattiva i suoni' : 'Attiva i suoni'}
               aria-pressed={soundOn}
               title={soundOn ? 'Suoni attivi' : 'Suoni disattivati'}
@@ -90,14 +95,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <button
               type="button"
               onClick={() => go('/cruciverba/')}
-              className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark sm:block"
+              className="hidden rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-dark sm:block"
             >
               Gioca gratis
             </button>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="rounded-lg p-2 text-ink hover:bg-raised lg:hidden"
+              className="rounded-full p-2 text-ink hover:bg-raised lg:hidden"
               aria-label={menuOpen ? 'Chiudi menu' : 'Apri menu'}
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -112,9 +117,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 key={link.path}
                 type="button"
                 onClick={() => go(link.path)}
-                className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${
+                className={`block w-full rounded-full px-3.5 py-2 text-left text-sm ${
                   currentPath === link.path
-                    ? 'bg-raised font-medium text-ink'
+                    ? 'bg-ink font-medium text-paper'
                     : 'text-ink-2 hover:bg-raised hover:text-ink'
                 }`}
               >
@@ -124,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <button
               type="button"
               onClick={() => go('/cruciverba/')}
-              className="mt-1 block w-full rounded-lg bg-accent px-3 py-2 text-left text-sm font-medium text-white"
+              className="mt-1 block w-full rounded-full bg-accent px-3 py-2.5 text-left text-sm font-semibold text-white"
             >
               Gioca gratis
             </button>
