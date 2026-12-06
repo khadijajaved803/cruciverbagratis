@@ -30,6 +30,7 @@ export const CrosswordCreator: React.FC = () => {
   const [size, setSize] = useState(15);
   const [result, setResult] = useState<BuildResult | null>(null);
   const [notice, setNotice] = useState('');
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const build = useCallback((wordsText: string, hiddenWord: string, gridSize: number) => {
     const { entries, skipped } = parseWordList(wordsText);
@@ -73,11 +74,19 @@ export const CrosswordCreator: React.FC = () => {
   const reshuffle = useCallback(() => build(text, hidden, size), [build, text, hidden, size]);
 
   const downloadPdf = useCallback(() => {
-    if (!result) return;
-    void downloadPuzzlePdf(result.puzzle, title.trim() || 'Il tuo cruciverba', result.hiddenCells).catch(
-      () => setNotice('Non si riesce a scaricare il PDF. Riprova.'),
-    );
-  }, [result, title]);
+    if (!result || pdfBusy) return;
+    setPdfBusy(true);
+    void downloadPuzzlePdf(result.puzzle, title.trim() || 'Il tuo cruciverba', result.hiddenCells)
+      .then(() => {
+        setNotice('PDF scaricato. Controlla la cartella Download.');
+      })
+      .catch(() => {
+        setNotice('Non si riesce a scaricare il PDF. Riprova.');
+      })
+      .finally(() => {
+        setPdfBusy(false);
+      });
+  }, [result, title, pdfBusy]);
 
   return (
     <div>
@@ -246,9 +255,10 @@ export const CrosswordCreator: React.FC = () => {
             <button
               type="button"
               onClick={downloadPdf}
-              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+              disabled={pdfBusy}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised disabled:opacity-60"
             >
-              <Download size={16} /> Scarica PDF
+              <Download size={16} /> {pdfBusy ? 'Scaricamento...' : 'Scarica PDF'}
             </button>
           </div>
         </div>
