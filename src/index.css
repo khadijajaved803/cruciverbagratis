@@ -124,12 +124,20 @@ html {
   }
 }
 
+/* Shown only when printing (the printable puzzle sheet). */
+.print-only {
+  display: none;
+}
+
 /* Printing a puzzle: only the grid and clues, no chrome. */
 @media print {
   header,
   footer,
   .no-print {
     display: none !important;
+  }
+  .print-only {
+    display: block;
   }
   body {
     background: #FFFFFF;

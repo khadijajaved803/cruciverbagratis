@@ -5,6 +5,7 @@ import { INGLESE_ARTICLE_HTML } from '../data/ingleseArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PrintableSheet } from '../components/PrintableSheet';
 import { ENGLISH_PUZZLES } from '../data/englishPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -48,8 +49,8 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/cruciverba-in-inglese/"
       schemaJson={faqSchema(INGLESE_FAQ)}
       />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: INGLESE_H1 }} />
-      <p className="leading-relaxed text-ink-2">
+      <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: INGLESE_H1 }} />
+      <p className="no-print leading-relaxed text-ink-2">
         Le definizioni sono in italiano, le risposte in inglese: impari le parole giocando.
         Gratis, senza registrazione, la partita si salva in questo browser.
       </p>
@@ -70,7 +71,7 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="no-print mt-6">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
@@ -81,14 +82,23 @@ export const InglesePage: React.FC<PageProps> = ({ onNavigate }) => {
         />
       </div>
 
+      <div className="print-only">
+        <PrintableSheet
+          puzzle={puzzle}
+          title={`Cruciverba inglese facile — ${dateLabel} — ${LEVELS.find((l) => l.id === level)?.label ?? level}`}
+        />
+      </div>
+
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: INGLESE_BODY }}
       />
 
-      <FaqAccordion items={INGLESE_FAQ} sectionId={INGLESE_FAQ_ID} />
+      <div className="no-print">
+        <FaqAccordion items={INGLESE_FAQ} sectionId={INGLESE_FAQ_ID} />
+      </div>
 
-      <p className="mt-12 leading-relaxed text-ink-2">
+      <p className="no-print mt-12 leading-relaxed text-ink-2">
         Preferisci giocare in italiano? Gioca al{' '}
         <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno

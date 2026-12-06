@@ -5,6 +5,7 @@ import { ANZIANI_ARTICLE_HTML } from '../data/anzianiArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PrintableSheet } from '../components/PrintableSheet';
 import { SENIOR_PUZZLES } from '../data/seniorPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -48,8 +49,8 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/cruciverba-per-anziani/"
       schemaJson={faqSchema(ANZIANI_FAQ)}
       />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: ANZIANI_H1 }} />
-      <p className="leading-relaxed text-ink-2">
+      <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: ANZIANI_H1 }} />
+      <p className="no-print leading-relaxed text-ink-2">
         Parole familiari, definizioni corte e caratteri grandi: uno schema facile ogni giorno,
         gratis e senza registrazione. La partita si salva in questo browser.
       </p>
@@ -70,7 +71,7 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="no-print mt-6">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
@@ -82,14 +83,23 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         />
       </div>
 
+      <div className="print-only">
+        <PrintableSheet
+          puzzle={puzzle}
+          title={`Cruciverba per anziani — ${dateLabel} — ${LEVELS.find((l) => l.id === level)?.label ?? level}`}
+        />
+      </div>
+
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: ANZIANI_BODY }}
       />
 
-      <FaqAccordion items={ANZIANI_FAQ} sectionId={ANZIANI_FAQ_ID} />
+      <div className="no-print">
+        <FaqAccordion items={ANZIANI_FAQ} sectionId={ANZIANI_FAQ_ID} />
+      </div>
 
-      <p className="mt-12 leading-relaxed text-ink-2">
+      <p className="no-print mt-12 leading-relaxed text-ink-2">
         Vuoi stamparlo? Vai alla pagina dei{' '}
         <button
           type="button"

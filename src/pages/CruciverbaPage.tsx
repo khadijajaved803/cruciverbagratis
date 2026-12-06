@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PrintableSheet } from '../components/PrintableSheet';
 import { CRUCIVERBA_ARTICLE_HTML } from '../data/cruciverbaArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
@@ -55,14 +56,14 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         schemaJson={faqSchema(CRUCIVERBA_FAQ)}
       />
 
-      <div className="article-content">
+      <div className="article-content no-print">
         <h1>{`${CRUCIVERBA_H1_TEXT} — ${dateLabel}`}</h1>
       </div>
-      <p className="mt-1 text-sm leading-relaxed text-ink-2">
+      <p className="no-print mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.
       </p>
-      <p className="tnum mt-2 text-[13px] text-ink-2">
+      <p className="no-print tnum mt-2 text-[13px] text-ink-2">
         {`Difficoltà: ${level} · ${puzzle.size} × ${puzzle.size} · ${puzzle.words.length} definizioni`}
       </p>
 
@@ -82,13 +83,20 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         ))}
       </div>
 
-      <div className="mt-4">
+      <div className="no-print mt-4">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
           puzzleDate={puzzleDate}
           onPlayTomorrow={() => setOffset(1)}
           threeColumn
+        />
+      </div>
+
+      <div className="print-only">
+        <PrintableSheet
+          puzzle={puzzle}
+          title={`Cruciverba del giorno — ${dateLabel} — ${LEVELS.find((l) => l.id === level)?.label ?? level}`}
         />
       </div>
 
@@ -125,13 +133,15 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
       </section>
 
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: CRUCIVERBA_BODY }}
       />
 
-      <FaqAccordion items={CRUCIVERBA_FAQ} sectionId={CRUCIVERBA_FAQ_ID} />
+      <div className="no-print">
+        <FaqAccordion items={CRUCIVERBA_FAQ} sectionId={CRUCIVERBA_FAQ_ID} />
+      </div>
 
-      <div aria-hidden="true" className="h-64 lg:hidden" />
+      <div aria-hidden="true" className="no-print h-64 lg:hidden" />
     </div>
   );
 };

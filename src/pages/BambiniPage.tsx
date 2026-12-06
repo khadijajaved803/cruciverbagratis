@@ -6,6 +6,7 @@ import { BAMBINI_ARTICLE_HTML } from '../data/bambiniArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PrintableSheet } from '../components/PrintableSheet';
 
 interface PageProps {
   onNavigate: (path: string) => void;
@@ -26,13 +27,13 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/cruciverba-per-bambini/"
       schemaJson={faqSchema(BAMBINI_FAQ)}
       />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: BAMBINI_H1 }} />
-      <p className="text-sm text-ink-2">
+      <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: BAMBINI_H1 }} />
+      <p className="no-print text-sm text-ink-2">
         Parole corte e familiari, definizioni semplici, griglia piccola: tre schemi gratis, uno
         per tema, da giocare qui o da stampare.
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Tema">
+      <div className="no-print mt-4 flex flex-wrap gap-2" role="group" aria-label="Tema">
         {KIDS_PUZZLES.map((p, i) => (
           <button
             key={p.id}
@@ -49,7 +50,7 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="no-print mt-6">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={puzzle.theme}
@@ -60,14 +61,23 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         />
       </div>
 
+      <div className="print-only">
+        <PrintableSheet
+          puzzle={puzzle}
+          title={`Cruciverba per bambini — ${puzzle.theme}`}
+        />
+      </div>
+
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: BAMBINI_BODY }}
       />
 
-      <FaqAccordion items={BAMBINI_FAQ} sectionId={BAMBINI_FAQ_ID} />
+      <div className="no-print">
+        <FaqAccordion items={BAMBINI_FAQ} sectionId={BAMBINI_FAQ_ID} />
+      </div>
 
-      <p className="mt-12 leading-relaxed text-ink-2">
+      <p className="no-print mt-12 leading-relaxed text-ink-2">
         Vuoi un cruciverba più difficile? Gioca al{' '}
         <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno

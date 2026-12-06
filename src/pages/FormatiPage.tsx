@@ -5,6 +5,7 @@ import { FORMATI_ARTICLE_HTML } from '../data/formatiArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PrintableSheet } from '../components/PrintableSheet';
 import { LIBERO_PUZZLES } from '../data/liberoPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
@@ -48,8 +49,8 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/cruciverba-schema-libero/"
       schemaJson={faqSchema(FORMATI_FAQ)}
       />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: FORMATI_H1 }} />
-      <p className="leading-relaxed text-ink-2">
+      <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: FORMATI_H1 }} />
+      <p className="no-print leading-relaxed text-ink-2">
         Lo schema libero non ha simmetria fissa: le caselle nere sono dove le ha messe
         l'autore, e le parole si incrociano in modi nuovi. Gratis, senza registrazione, la
         partita si salva in questo browser.
@@ -71,7 +72,7 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="no-print mt-6">
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
@@ -82,14 +83,23 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         />
       </div>
 
+      <div className="print-only">
+        <PrintableSheet
+          puzzle={puzzle}
+          title={`Parole crociate a schema libero — ${dateLabel} — ${LEVELS.find((l) => l.id === level)?.label ?? level}`}
+        />
+      </div>
+
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: FORMATI_BODY }}
       />
 
-      <FaqAccordion items={FORMATI_FAQ} sectionId={FORMATI_FAQ_ID} />
+      <div className="no-print">
+        <FaqAccordion items={FORMATI_FAQ} sectionId={FORMATI_FAQ_ID} />
+      </div>
 
-      <p className="mt-12 leading-relaxed text-ink-2">
+      <p className="no-print mt-12 leading-relaxed text-ink-2">
         Vuoi creare uno schema tutto tuo? Vai alla pagina{' '}
         <button
           type="button"
