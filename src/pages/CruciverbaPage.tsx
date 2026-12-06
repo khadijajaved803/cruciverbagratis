@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { FaqAccordion } from '../components/FaqAccordion';
-import { HOME_ARTICLE_HTML } from '../data/homeArticle';
+import { CRUCIVERBA_ARTICLE_HTML } from '../data/cruciverbaArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import {
@@ -17,10 +17,11 @@ interface CruciverbaPageProps {
   onNavigate: (path: string) => void;
 }
 
-// The game page has no article of its own; it shares the homepage's general FAQ.
-const { items: HOME_FAQ, sectionId: HOME_FAQ_ID } = splitArticleFaq(
-  splitArticleH1(HOME_ARTICLE_HTML).rest,
-);
+// The game page has its own article now (content writer, main keyword
+// "cruciverba online"); its H1 goes at the top, the rest below the game.
+const { h1: CRUCIVERBA_H1, rest: CRUCIVERBA_REST } = splitArticleH1(CRUCIVERBA_ARTICLE_HTML);
+const { items: CRUCIVERBA_FAQ, rest: CRUCIVERBA_BODY, sectionId: CRUCIVERBA_FAQ_ID } =
+  splitArticleFaq(CRUCIVERBA_REST);
 
 export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
   const [level, setLevel] = useState<Level>(() => storedLevel() ?? 'medio');
@@ -44,19 +45,17 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
       <SEOHead
-        title="Cruciverba online: gioca gratis ogni giorno, facile, medio, difficile"
+        title="Cruciverba online del giorno: parole crociate facili per adulti"
         description="Cruciverba online gratis: gioca online al cruciverba del giorno, facile, medio e difficile, senza registrazione."
         canonicalPath="/cruciverba/"
         type="website"
-        schemaJson={faqSchema(HOME_FAQ)}
+        schemaJson={faqSchema(CRUCIVERBA_FAQ)}
       />
 
       <p className="tnum text-[13px] font-medium tracking-wide text-accent">
         {dateLabel}
       </p>
-      <h1 className="mt-1 font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
-        Cruciverba online del giorno
-      </h1>
+      <div className="article-content" dangerouslySetInnerHTML={{ __html: CRUCIVERBA_H1 }} />
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.
@@ -123,7 +122,12 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         </div>
       </section>
 
-      <FaqAccordion items={HOME_FAQ} sectionId={HOME_FAQ_ID} />
+      <div
+        className="article-content mt-12"
+        dangerouslySetInnerHTML={{ __html: CRUCIVERBA_BODY }}
+      />
+
+      <FaqAccordion items={CRUCIVERBA_FAQ} sectionId={CRUCIVERBA_FAQ_ID} />
 
       <div aria-hidden="true" className="h-64 lg:hidden" />
     </div>
