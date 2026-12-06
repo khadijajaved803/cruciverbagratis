@@ -20,6 +20,9 @@ interface CruciverbaPageProps {
 // The game page has its own article now (content writer, main keyword
 // "cruciverba online"); its H1 goes at the top, the rest below the game.
 const { h1: CRUCIVERBA_H1, rest: CRUCIVERBA_REST } = splitArticleH1(CRUCIVERBA_ARTICLE_HTML);
+// The H1 text (without tags) — the page heading adds today's date after it,
+// so date searches find the daily puzzle.
+const CRUCIVERBA_H1_TEXT = CRUCIVERBA_H1.replace(/<[^>]+>/g, '');
 const { items: CRUCIVERBA_FAQ, rest: CRUCIVERBA_BODY, sectionId: CRUCIVERBA_FAQ_ID } =
   splitArticleFaq(CRUCIVERBA_REST);
 
@@ -52,10 +55,9 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         schemaJson={faqSchema(CRUCIVERBA_FAQ)}
       />
 
-      <p className="tnum text-[13px] font-medium tracking-wide text-accent">
-        {dateLabel}
-      </p>
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: CRUCIVERBA_H1 }} />
+      <div className="article-content">
+        <h1>{`${CRUCIVERBA_H1_TEXT} — ${dateLabel}`}</h1>
+      </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.
