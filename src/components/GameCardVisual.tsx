@@ -4,10 +4,23 @@ import { Check } from 'lucide-react';
 // Piccole anteprime animate per le carte dei giochi in home: ogni gioco ha
 // la sua animazione (le lettere che si compilano, la parola che si trova,
 // le caselle che si rivelano, le tessere che si riordinano, la risposta che
-// viene scelta). Leggere (solo temporizzatori, niente immagini) e con
+// viene scelta, la parola indovinata, la parola che si forma, i numeri che
+// si decifrano). Leggere (solo temporizzatori, niente immagini) e con
 // prefers-reduced-motion rispettato: in quel caso si mostra lo stato finale.
+// Ogni carta mostra parole diverse: nessuna parola si ripete tra le carte.
 
-export type GameVisualKind = 'crossword' | 'wordsearch' | 'hangman' | 'anagram' | 'quiz';
+export type GameVisualKind =
+  | 'crossword'
+  | 'wordsearch'
+  | 'hangman'
+  | 'anagram'
+  | 'quiz'
+  | 'wordle'
+  | 'spelling'
+  | 'cryptogram'
+  | 'chain'
+  | 'clues'
+  | 'groups';
 
 /** Ciclo di passi: avanza di un passo ogni stepMs, resta fermo holdMs alla
  *  fine e ricomincia. Con movimento ridotto resta sempre all'ultimo passo. */
@@ -71,13 +84,14 @@ function CrosswordVisual() {
   );
 }
 
-// Crucipuzzle: la parola SOLE si illumina nella griglia.
+// Crucipuzzle: la parola MARE si illumina nella griglia. La griglia è
+// costruita così che SOLE non compaia in nessuna riga, colonna o diagonale.
 const SEARCH_GRID = [
   ['C', 'A', 'S', 'A', 'T'],
-  ['S', 'O', 'L', 'E', 'R'],
-  ['M', 'E', 'L', 'A', 'N'],
-  ['P', 'E', 'R', 'A', 'O'],
-  ['N', 'O', 'T', 'T', 'E'],
+  ['M', 'A', 'R', 'E', 'P'],
+  ['L', 'I', 'O', 'N', 'E'],
+  ['P', 'E', 'R', 'A', 'L'],
+  ['N', 'O', 'T', 'T', 'A'],
 ];
 
 function WordSearchVisual() {
@@ -107,12 +121,12 @@ function WordSearchVisual() {
   );
 }
 
-// Impiccato: le caselle della parola SOLE si rivelano una alla volta.
+// Impiccato: le caselle della parola FIORE si rivelano una alla volta.
 function HangmanVisual() {
-  const step = useLoop(4, 380, 2400);
+  const step = useLoop(5, 380, 2400);
   return (
     <div className="flex gap-1.5" aria-hidden="true">
-      {'SOLE'.split('').map((letter, i) => (
+      {'FIORE'.split('').map((letter, i) => (
         <span
           key={i}
           className="flex h-11 w-9 items-center justify-center rounded-lg bg-white font-display text-xl font-medium text-ink"
@@ -150,18 +164,18 @@ function AnagramVisual() {
   );
 }
 
-// Quiz: la domanda e la risposta giusta che viene scelta.
+// Quiz: la domanda e la risposta giusta che viene scelta (GATTO).
 function QuizVisual() {
   const step = useLoop(1, 900, 2600);
-  const options = ['SOL', 'LUNA', 'MARE'];
+  const options = ['GATTO', 'LUPO', 'ORSO'];
   return (
-    <div className="w-full max-w-[220px] px-3" aria-hidden="true">
+    <div className="w-full max-w-[260px] px-3" aria-hidden="true">
       <p className="text-center text-[13px] font-medium leading-snug text-white">
-        La stella che ci scalda
+        L'animale che miagola
       </p>
       <div className="mt-2.5 flex justify-center gap-1.5">
         {options.map((opt) => {
-          const picked = step >= 1 && opt === 'SOL';
+          const picked = step >= 1 && opt === 'GATTO';
           return (
             <span
               key={opt}
@@ -179,6 +193,195 @@ function QuizVisual() {
   );
 }
 
+// Parola del giorno: la parola PIANO si indovina, tessera per tessera, con
+// i colori verde (giusta al posto giusto), ocra (presente altrove) e grigio
+// (assente). P verde, I grigio, A ocra, N grigio, O verde.
+const WORDLE_TILES: { letter: string; bg: string }[] = [
+  { letter: 'P', bg: '#2E7D32' },
+  { letter: 'I', bg: '#787C7E' },
+  { letter: 'A', bg: '#C9B458' },
+  { letter: 'N', bg: '#787C7E' },
+  { letter: 'O', bg: '#2E7D32' },
+];
+
+function WordleVisual() {
+  const step = useLoop(WORDLE_TILES.length, 300, 2400);
+  return (
+    <div className="flex gap-1.5" aria-hidden="true">
+      {WORDLE_TILES.map((tile, i) => {
+        const shown = i < step;
+        return (
+          <span
+            key={i}
+            className="flex h-11 w-11 items-center justify-center rounded-lg border font-display text-xl font-semibold text-white transition-all duration-200"
+            style={
+              shown
+                ? { backgroundColor: tile.bg, borderColor: tile.bg, opacity: 1 }
+                : { backgroundColor: 'rgba(255,255,255,0.25)', borderColor: 'rgba(255,255,255,0.4)', opacity: 1 }
+            }
+          >
+            <span className={shown ? 'opacity-100' : 'opacity-0'}>{tile.letter}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// Sette lettere: dalle 7 lettere si forma la parola PESCA, una lettera
+// alla volta.
+const SPELLING_SET = ['P', 'E', 'S', 'C', 'A', 'T', 'R'];
+
+function SpellingVisual() {
+  const step = useLoop(5, 380, 2400);
+  return (
+    <div className="flex flex-col items-center gap-2.5" aria-hidden="true">
+      <div className="flex gap-1">
+        {SPELLING_SET.map((ch, i) => (
+          <span
+            key={i}
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-white/25 font-display text-sm font-medium text-white"
+          >
+            {ch}
+          </span>
+        ))}
+      </div>
+      <div className="flex gap-1.5">
+        {'PESCA'.split('').map((letter, i) => (
+          <span
+            key={i}
+            className="flex h-11 w-9 items-center justify-center rounded-lg bg-white font-display text-xl font-medium text-ink"
+          >
+            <span className={`transition-opacity duration-200 ${i < step ? 'opacity-100' : 'opacity-0'}`}>
+              {letter}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Cruciverba crittografato: le caselle con i numeri si decifrano e la
+// parola LIBRO appare, lettera per lettera. I numeri seguono la prima
+// apparizione: L=1, I=2, B=3, R=4, O=5.
+const CRYPTO_LETTERS = ['L', 'I', 'B', 'R', 'O'];
+
+function CryptogramVisual() {
+  const step = useLoop(CRYPTO_LETTERS.length, 380, 2400);
+  return (
+    <div className="flex gap-1.5" aria-hidden="true">
+      {CRYPTO_LETTERS.map((letter, i) => {
+        const shown = i < step;
+        return (
+          <span
+            key={i}
+            className="relative flex h-12 w-10 items-center justify-center rounded-lg bg-white"
+          >
+            <span className="tnum absolute left-[3px] top-[2px] text-[9px] leading-none text-ink-2">
+              {i + 1}
+            </span>
+            <span
+              className={`pt-1 font-display text-xl font-semibold text-ink transition-opacity duration-200 ${
+                shown ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              {letter}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// Catena di parole: le parole MONTE, VERDE e PRATO si legano una
+// all'altra e si rivelano una alla volta, dall'alto in basso.
+const CHAIN_WORDS = ['MONTE', 'VERDE', 'PRATO'];
+
+function ChainVisual() {
+  const step = useLoop(CHAIN_WORDS.length, 380, 2400);
+  return (
+    <div className="flex flex-col items-center gap-1.5" aria-hidden="true">
+      {CHAIN_WORDS.map((word, i) => (
+        <span
+          key={word}
+          className="flex h-9 w-28 items-center justify-center rounded-lg bg-white font-display text-base font-medium text-ink"
+        >
+          <span className={`transition-opacity duration-200 ${i < step ? 'opacity-100' : 'opacity-0'}`}>
+            {word}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// Cinque indizi: la domanda e la parola giusta che viene scelta (CORSA).
+function CluesVisual() {
+  const step = useLoop(1, 900, 2600);
+  const options = ['CORSA', 'GARA'];
+  return (
+    <div className="w-full max-w-[260px] px-3" aria-hidden="true">
+      <p className="text-center text-[13px] font-medium leading-snug text-white">
+        Si lega a TEMPO
+      </p>
+      <div className="mt-2.5 flex justify-center gap-1.5">
+        {options.map((opt) => {
+          const picked = step >= 1 && opt === 'CORSA';
+          return (
+            <span
+              key={opt}
+              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium ${
+                picked ? 'bg-white text-ink' : 'bg-white/20 text-white'
+              }`}
+            >
+              {picked && <Check size={13} className="text-correct" />}
+              {opt}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Quattro gruppi: la griglia di 16 lettere con il gruppo dei frutti
+// (MELA, PERA, KIWI, FICO) che si illumina riga per riga.
+const GROUPS_GRID = [
+  ['M', 'E', 'L', 'A'],
+  ['P', 'E', 'R', 'A'],
+  ['K', 'I', 'W', 'I'],
+  ['F', 'I', 'C', 'O'],
+];
+
+function GroupsVisual() {
+  const step = useLoop(GROUPS_GRID.length, 380, 2400);
+  return (
+    <div
+      className="grid w-[120px] gap-px"
+      style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+      aria-hidden="true"
+    >
+      {GROUPS_GRID.map((row, r) =>
+        row.map((letter, c) => {
+          const found = r < step;
+          return (
+            <div
+              key={`${r}-${c}`}
+              className={`flex aspect-square items-center justify-center rounded-[3px] font-display text-base font-medium ${
+                found ? 'bg-white text-ink' : 'text-white/85'
+              }`}
+            >
+              {letter}
+            </div>
+          );
+        }),
+      )}
+    </div>
+  );
+}
+
 export const GameCardVisual: React.FC<{ kind: GameVisualKind }> = ({ kind }) => {
   switch (kind) {
     case 'crossword':
@@ -191,5 +394,17 @@ export const GameCardVisual: React.FC<{ kind: GameVisualKind }> = ({ kind }) => 
       return <AnagramVisual />;
     case 'quiz':
       return <QuizVisual />;
+    case 'wordle':
+      return <WordleVisual />;
+    case 'spelling':
+      return <SpellingVisual />;
+    case 'cryptogram':
+      return <CryptogramVisual />;
+    case 'chain':
+      return <ChainVisual />;
+    case 'clues':
+      return <CluesVisual />;
+    case 'groups':
+      return <GroupsVisual />;
   }
 };

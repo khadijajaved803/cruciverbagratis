@@ -6,6 +6,7 @@ interface FooterProps {
 
 const LINKS: { label: string; path: string }[] = [
   { label: 'Home', path: '/' },
+  { label: 'Classifica', path: '/classifica/' },
   { label: 'Cruciverba del giorno', path: '/cruciverba/' },
   { label: 'Cruciverba per bambini', path: '/cruciverba-per-bambini/' },
   { label: 'Cruciverba per anziani', path: '/cruciverba-per-anziani/' },
@@ -16,6 +17,12 @@ const LINKS: { label: string; path: string }[] = [
   { label: 'Impiccato online', path: '/impiccato/' },
   { label: 'Anagrammi online', path: '/anagrammi/' },
   { label: 'Quiz di parole', path: '/quiz-di-parole/' },
+  { label: 'Parola del giorno', path: '/parola-del-giorno/' },
+  { label: 'Sette lettere', path: '/sette-lettere/' },
+  { label: 'Cruciverba crittografato', path: '/cruciverba-crittografato/' },
+  { label: 'Catena di parole', path: '/catena-di-parole/' },
+  { label: 'Cinque indizi', path: '/cinque-indizi/' },
+  { label: 'Quattro gruppi', path: '/quattro-gruppi/' },
   { label: 'Parole crociate a schema libero', path: '/cruciverba-schema-libero/' },
   { label: 'Cruciverba in inglese', path: '/cruciverba-in-inglese/' },
 ];
@@ -40,7 +47,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="mt-3 text-sm leading-relaxed text-ink-2">
               Cruciverba online gratis in italiano: il cruciverba del giorno,
               da stampare, per bambini e per anziani, soluzioni e crea cruciverba,
-              impiccato, anagrammi e quiz di parole.
+              impiccato, anagrammi, quiz di parole, parola del giorno, sette
+              lettere e cruciverba crittografato.
             </p>
           </div>
           <nav aria-label="Pagine del sito">

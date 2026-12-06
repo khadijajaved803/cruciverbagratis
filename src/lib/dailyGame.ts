@@ -5,6 +5,7 @@
 // quindi aggiungere parole al dizionario non richiede modifiche qui.
 
 import { DAILY_WORDS, type DailyWord } from '../data/dailyWords';
+import { SEVEN_LETTER_SETS, type SevenLetterSet } from '../data/sevenLetterSets';
 import { mulberry32 } from './wordSearch';
 
 /** Data locale in formato YYYY-MM-DD. */
@@ -47,6 +48,16 @@ export function pickDailyWord(
   const list = pool.length > 0 ? pool : DAILY_WORDS;
   const rng = mulberry32(dateSeed(todayStr(date), salt));
   return seededShuffle(list, rng)[0];
+}
+
+/** L'insieme di 7 lettere del giorno per Sette lettere: uno dei 366,
+ *  ruota con il giorno dell'anno, così tutti vedono lo stesso insieme
+ *  nello stesso giorno. */
+export function pickDailySevenLetterSet(date: Date): SevenLetterSet {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const doy = Math.floor((date.getTime() - start.getTime()) / 86400000);
+  const list = SEVEN_LETTER_SETS;
+  return list[((doy % list.length) + list.length) % list.length];
 }
 
 /** Una parola a caso (per la pratica): non è la parola del giorno. */

@@ -8,6 +8,7 @@ import {
   touchStreak,
 } from '../lib/dailyGame';
 import { addPoints } from '../lib/points';
+import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
 const MAX_WRONG = 6;
@@ -42,13 +43,16 @@ function loadDaily(key: string): SavedDaily {
  * con la definizione del dizionario come indizio. 6 errori e la partita è
  * persa. La modalità pratica pesca una parola a caso e non dà punti.
  * I punti si guadagnano solo la prima volta che la parola del giorno viene
- * indovinata: 100 punti più 10 per ogni errore rimasto.
+ * indovinata: 100 punti più 10 per ogni errore rimasto. Le partite
+ * dell'archivio (un giorno passato) non assegnano punti e non toccano la serie.
  */
-export const HangmanGame: React.FC = () => {
-  const today = useMemo(() => new Date(), []);
-  const dateKey = todayStr(today);
+export const HangmanGame: React.FC<{ date?: Date }> = ({ date }) => {
+  const gameDate = useMemo(() => date ?? new Date(), [date]);
+  const todayKey = useMemo(() => todayStr(new Date()), []);
+  const dateKey = todayStr(gameDate);
+  const isToday = dateKey === todayKey;
   const storageKey = `cg-impiccato-${dateKey}`;
-  const dailyWord = useMemo(() => pickDailyWord(today, 4, 9, 'impiccato'), [today]);
+  const dailyWord = useMemo(() => pickDailyWord(gameDate, 4, 9, 'impiccato'), [gameDate]);
 
   const [mode, setMode] = useState<Mode>('daily');
   const [word, setWord] = useState<DailyWord>(dailyWord);
@@ -92,13 +96,15 @@ export const HangmanGame: React.FC = () => {
   }, [won, lost, status]);
 
   // Vittoria con la parola del giorno: punti e serie, una sola volta al giorno.
+  // Le partite dell'archivio non assegnano punti e non toccano la serie.
   useEffect(() => {
     if (status !== 'won' || mode !== 'daily' || awardedRef.current) return;
     awardedRef.current = true;
+    if (!isToday) return;
     const earned = addPoints('impiccato', 100 + 10 * remaining, dateKey);
     setPointsEarned(earned);
     setStreak(touchStreak(dateKey));
-  }, [status, mode, remaining, dateKey]);
+  }, [status, mode, remaining, dateKey, isToday]);
 
   const guess = useCallback(
     (raw: string) => {
@@ -238,7 +244,7 @@ export const HangmanGame: React.FC = () => {
             La parola era <strong className="tnum text-ink">{word.answer}</strong> ({word.answer.length}{' '}
             lettere), con {wrong} {wrong === 1 ? 'errore' : 'errori'}.
           </p>
-          {mode === 'daily' && pointsEarned !== null && pointsEarned > 0 && (
+          {mode === 'daily' && isToday && pointsEarned !== null && pointsEarned > 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>
               {streak !== null && streak > 0 && (
@@ -249,9 +255,22 @@ export const HangmanGame: React.FC = () => {
               .
             </p>
           )}
-          {mode === 'daily' && pointsEarned === 0 && (
+          {mode === 'daily' && isToday && pointsEarned === 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Punti già assegnati oggi per l'impiccato.
+            </p>
+          )}
+          {mode === 'daily' && isToday && pointsEarned !== null && pointsEarned > 0 && (
+            <PublishScore
+              gameId="impiccato"
+              points={pointsEarned}
+              date={dateKey}
+              isToday={isToday}
+            />
+          )}
+          {mode === 'daily' && !isToday && (
+            <p className="mt-1 text-sm text-ink-2">
+              Questa è una partita dell'archivio: non assegna punti.
             </p>
           )}
           {mode === 'practice' && (
@@ -289,7 +308,9 @@ export const HangmanGame: React.FC = () => {
           </p>
           <p className="mt-1 text-sm text-ink-2">
             {mode === 'daily'
-              ? 'Riprova domani con una nuova parola del giorno.'
+              ? isToday
+                ? 'Riprova domani con una nuova parola del giorno.'
+                : 'Prova un altro giorno dall\'archivio.'
               : 'In pratica puoi riprovare subito con un\'altra parola.'}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

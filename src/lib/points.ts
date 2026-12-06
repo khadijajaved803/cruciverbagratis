@@ -4,7 +4,18 @@
 // nell'header e la sezione "I tuoi punti" in home si aggiornano con
 // l'evento 'cg-points' (ogni assegnazione lo emette).
 
-export type GameId = 'cruciverba' | 'crucipuzzle' | 'impiccato' | 'anagrammi' | 'quiz';
+export type GameId =
+  | 'cruciverba'
+  | 'crucipuzzle'
+  | 'impiccato'
+  | 'anagrammi'
+  | 'quiz'
+  | 'parola-del-giorno'
+  | 'sette-lettere'
+  | 'cruciverba-crittografato'
+  | 'catena-di-parole'
+  | 'cinque-indizi'
+  | 'quattro-gruppi';
 
 export interface GamePoints {
   /** Punti totali guadagnati in questo gioco. */

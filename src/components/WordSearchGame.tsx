@@ -7,6 +7,7 @@ import {
 } from '../lib/wordSearch';
 import { todayStr } from '../lib/dailyGame';
 import { addPoints } from '../lib/points';
+import { PublishScore } from './PublishScore';
 
 interface WordSearchGameProps {
   /** Words to hide in the grid (the game takes the first `wordCount`). */
@@ -259,6 +260,14 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
             <p className="mt-1 text-sm text-ink-2">
               Punti già assegnati oggi per il crucipuzzle.
             </p>
+          )}
+          {done && pointsEarned !== null && pointsEarned > 0 && (
+            <PublishScore
+              gameId="crucipuzzle"
+              points={pointsEarned}
+              date={todayStr()}
+              isToday
+            />
           )}
           <button
             type="button"

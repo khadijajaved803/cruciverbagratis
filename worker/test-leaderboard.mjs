@@ -1,0 +1,145 @@
+// Test del Worker della classifica (KV finto in memoria).
+// Uso: node worker/test-leaderboard.mjs
+import worker from './leaderboard.js';
+
+class MockKV {
+  constructor() {
+    this.store = new Map();
+  }
+  async get(key) {
+    return this.store.has(key) ? this.store.get(key) : null;
+  }
+  async put(key, value, _opts) {
+    this.store.set(key, value);
+  }
+  async list({ prefix = '', limit = 1000, cursor } = {}) {
+    const names = [...this.store.keys()].filter((k) => k.startsWith(prefix)).sort();
+    const start = cursor ? parseInt(cursor, 10) : 0;
+    const page = names.slice(start, start + limit);
+    const next = start + limit;
+    return {
+      keys: page.map((name) => ({ name })),
+      list_complete: next >= names.length,
+      cursor: next >= names.length ? undefined : String(next),
+    };
+  }
+}
+
+const env = { LEADERBOARD: new MockKV() };
+let passed = 0;
+let failed = 0;
+
+function check(name, condition, extra = '') {
+  if (condition) {
+    passed++;
+    console.log(`  OK ${name}`);
+  } else {
+    failed++;
+    console.log(`  NO ${name} ${extra}`);
+  }
+}
+
+function todayUtc() {
+  return new Date().toISOString().slice(0, 10);
+}
+function addDays(dateStr, days) {
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+async function call(method, path, body, ip = '1.2.3.4', origin = 'https://cruciverbagratis.online') {
+  const init = { method, headers: { 'cf-connecting-ip': ip } };
+  if (origin) init.headers.Origin = origin;
+  if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  const res = await worker.fetch(new Request(`https://worker.example${path}`, init), env, {});
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  return { status: res.status, data, headers: res.headers };
+}
+
+const today = todayUtc();
+const yesterday = addDays(today, -1);
+const old = addDays(today, -3);
+
+console.log('Invio valido e miglior punteggio');
+let r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 100, date: today });
+check('invio valido -> 200 ok kept 100', r.status === 200 && r.data.ok === true && r.data.kept === 100, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 80, date: today });
+check('punteggio più basso non sovrascrive (kept 100)', r.status === 200 && r.data.kept === 100, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 150, date: today });
+check('punteggio più alto sovrascrive (kept 150)', r.status === 200 && r.data.kept === 150, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'quiz', points: 80, date: today });
+check('altro gioco, stesso soprannome -> 200', r.status === 200 && r.data.kept === 80, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Anna', gameId: 'impiccato', points: 200, date: today });
+check('altro soprannome -> 200', r.status === 200 && r.data.kept === 200, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 170, date: yesterday });
+check('ieri accettato -> 200', r.status === 200 && r.data.kept === 170, JSON.stringify(r.data));
+
+console.log('Invii non validi rifiutati');
+const bad = [
+  ['soprannome vuoto', { nickname: '   ', gameId: 'impiccato', points: 10, date: today }],
+  ['soprannome troppo lungo', { nickname: 'A'.repeat(21), gameId: 'impiccato', points: 10, date: today }],
+  ['soprannome con tag', { nickname: 'Mario<script>', gameId: 'impiccato', points: 10, date: today }],
+  ['gioco non valido', { nickname: 'Mario', gameId: 'sudoku', points: 10, date: today }],
+  ['punti negativi', { nickname: 'Mario', gameId: 'impiccato', points: -1, date: today }],
+  ['punti oltre 1000', { nickname: 'Mario', gameId: 'impiccato', points: 1001, date: today }],
+  ['punti non interi', { nickname: 'Mario', gameId: 'impiccato', points: 10.5, date: today }],
+  ['punti come stringa', { nickname: 'Mario', gameId: 'impiccato', points: '10', date: today }],
+  ['data vecchia', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: old }],
+  ['data non valida', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: '2026-13-40' }],
+];
+for (const [name, body] of bad) {
+  const res = await call('POST', '/submit', body, '2.2.2.2');
+  check(`${name} -> 400`, res.status === 400 && typeof res.data.error === 'string', JSON.stringify(res.data));
+}
+r = await call('POST', '/submit', undefined, '2.2.2.2');
+check('corpo assente -> 400', r.status === 400, JSON.stringify(r.data));
+
+console.log('Limite di invii');
+for (let i = 0; i < 20; i++) {
+  await call('POST', '/submit', { nickname: `Giocatore${i}`, gameId: 'quiz', points: 10, date: today }, '9.9.9.9');
+}
+r = await call('POST', '/submit', { nickname: 'Giocatore20', gameId: 'quiz', points: 10, date: today }, '9.9.9.9');
+check('21esimo invio dallo stesso IP -> 429', r.status === 429, JSON.stringify(r.data));
+
+console.log('Classifica');
+r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1');
+check('oggi -> 200 con entries', r.status === 200 && Array.isArray(r.data.entries), JSON.stringify(r.data));
+const anna = r.data.entries.find((e) => e.nickname === 'Anna');
+check('Anna oggi: 200 punti, solo impiccato', anna && anna.points === 200 && anna.games.impiccato === 200 && !anna.games.quiz, JSON.stringify(anna));
+const mario = r.data.entries.find((e) => e.nickname === 'Mario');
+check('Mario oggi: 150 + 80 = 230, con dettaglio per gioco', mario && mario.points === 230 && mario.games.impiccato === 150 && mario.games.quiz === 80, JSON.stringify(mario));
+check('Mario 230 primo, Anna 200 seconda', r.data.entries[0].nickname === 'Mario' && r.data.entries[1].nickname === 'Anna', JSON.stringify(r.data.entries.map((e) => e.nickname)));
+check('cache di 60 secondi', (r.headers.get('Cache-Control') || '').includes('max-age=60'), r.headers.get('Cache-Control'));
+
+r = await call('GET', '/leaderboard?scope=all', undefined, '1.1.1.1');
+const marioAll = r.data.entries.find((e) => e.nickname === 'Mario');
+check('sempre: Mario impiccato = miglior tra oggi e ieri (170)', marioAll && marioAll.games.impiccato === 170 && marioAll.points === 250, JSON.stringify(marioAll));
+
+r = await call('GET', '/leaderboard?scope=all&game=impiccato', undefined, '1.1.1.1');
+check('per gioco: solo impiccato, Anna prima (200)', r.status === 200 && r.data.entries[0].nickname === 'Anna' && r.data.entries[0].games.impiccato === 200 && Object.keys(r.data.entries[0].games).length === 1, JSON.stringify(r.data.entries.slice(0, 2)));
+r = await call('GET', '/leaderboard?scope=all&game=sudoku', undefined, '1.1.1.1');
+check('gioco non valido in lettura -> 400', r.status === 400, JSON.stringify(r.data));
+
+console.log('CORS e metodi');
+r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1', 'https://cruciverbagratis.online');
+check('origine consentita eco', r.headers.get('Access-Control-Allow-Origin') === 'https://cruciverbagratis.online', r.headers.get('Access-Control-Allow-Origin'));
+r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1', 'https://cattivo.example');
+check('origine non consentita: nessun eco', r.headers.get('Access-Control-Allow-Origin') === null, r.headers.get('Access-Control-Allow-Origin'));
+const opt = await worker.fetch(new Request('https://worker.example/submit', { method: 'OPTIONS', headers: { Origin: 'https://cruciverbagratis.online' } }), env, {});
+check('preflight OPTIONS -> 204', opt.status === 204, String(opt.status));
+r = await call('GET', '/submit', undefined, '1.1.1.1');
+check('GET /submit -> 405', r.status === 405, JSON.stringify(r.data));
+r = await call('GET', '/sconosciuto', undefined, '1.1.1.1');
+check('percorso sconosciuto -> 404', r.status === 404, JSON.stringify(r.data));
+
+console.log(`\n${passed} superati, ${failed} falliti`);
+process.exit(failed === 0 ? 0 : 1);

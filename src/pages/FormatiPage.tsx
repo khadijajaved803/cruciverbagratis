@@ -6,7 +6,7 @@ import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PrintableSheet } from '../components/PrintableSheet';
-import { LIBERO_PUZZLES } from '../data/liberoPuzzles';
+import { liberoPuzzleFor } from '../lib/dailyPuzzle';
 
 type Level = 'facile' | 'medio' | 'difficile';
 
@@ -25,11 +25,9 @@ const { items: FORMATI_FAQ, rest: FORMATI_BODY, sectionId: FORMATI_FAQ_ID } = sp
 
 export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('facile');
-  const puzzle = useMemo(
-    () => LIBERO_PUZZLES.find((p) => p.level === level)!,
-    [level],
-  );
-  const dateLabel = new Date().toLocaleDateString('it-IT', {
+  const today = useMemo(() => new Date(), []);
+  const puzzle = useMemo(() => liberoPuzzleFor(level, today), [level, today]);
+  const dateLabel = today.toLocaleDateString('it-IT', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -76,7 +74,7 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
-          puzzleDate={new Date()}
+          puzzleDate={today}
           onPlayTomorrow={nextLevel}
           trackStreak={false}
           nextLabel="Un altro schema"

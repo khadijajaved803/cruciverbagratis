@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
-import { KIDS_PUZZLES } from '../data/kidsPuzzles';
+import { KIDS_WORDS, type KidsThemeId } from '../data/kidsPuzzles';
 import { BAMBINI_ARTICLE_HTML } from '../data/bambiniArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PrintableSheet } from '../components/PrintableSheet';
+import { kidsPuzzleFor } from '../lib/dailyPuzzle';
 
 interface PageProps {
   onNavigate: (path: string) => void;
@@ -15,9 +16,14 @@ interface PageProps {
 const { h1: BAMBINI_H1, rest: BAMBINI_REST } = splitArticleH1(BAMBINI_ARTICLE_HTML);
 const { items: BAMBINI_FAQ, rest: BAMBINI_BODY, sectionId: BAMBINI_FAQ_ID } = splitArticleFaq(BAMBINI_REST);
 
+const THEME_IDS = Object.keys(KIDS_WORDS) as KidsThemeId[];
+
 export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [themeIdx, setThemeIdx] = useState(0);
-  const puzzle = KIDS_PUZZLES[themeIdx];
+  const themeId = THEME_IDS[themeIdx];
+  const today = useMemo(() => new Date(), []);
+  // A new puzzle every day for the chosen theme, with the picture clues.
+  const puzzle = useMemo(() => kidsPuzzleFor(themeId, today), [themeId, today]);
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
@@ -30,13 +36,13 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
       <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: BAMBINI_H1 }} />
       <p className="no-print text-sm text-ink-2">
         Parole corte e familiari, definizioni semplici, griglia piccola: tre schemi gratis, uno
-        per tema, da giocare qui o da stampare.
+        per tema, da giocare qui o da stampare. Ogni giorno uno schema nuovo.
       </p>
 
       <div className="no-print mt-4 flex flex-wrap gap-2" role="group" aria-label="Tema">
-        {KIDS_PUZZLES.map((p, i) => (
+        {THEME_IDS.map((id, i) => (
           <button
-            key={p.id}
+            key={id}
             type="button"
             onClick={() => setThemeIdx(i)}
             className={`rounded-full border px-4 py-1.5 text-sm ${
@@ -45,7 +51,7 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
                 : 'border-ink/20 text-ink-2 hover:text-ink'
             }`}
           >
-            {p.theme}
+            {KIDS_WORDS[id].label}
           </button>
         ))}
       </div>
@@ -54,8 +60,8 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={puzzle.theme}
-          puzzleDate={new Date()}
-          onPlayTomorrow={() => setThemeIdx((themeIdx + 1) % KIDS_PUZZLES.length)}
+          puzzleDate={today}
+          onPlayTomorrow={() => setThemeIdx((themeIdx + 1) % THEME_IDS.length)}
           trackStreak={false}
           nextLabel="Un altro tema"
         />

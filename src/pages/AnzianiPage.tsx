@@ -6,7 +6,7 @@ import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PrintableSheet } from '../components/PrintableSheet';
-import { SENIOR_PUZZLES } from '../data/seniorPuzzles';
+import { seniorPuzzleFor } from '../lib/dailyPuzzle';
 
 type Level = 'facile' | 'medio' | 'difficile';
 
@@ -25,11 +25,9 @@ const { items: ANZIANI_FAQ, rest: ANZIANI_BODY, sectionId: ANZIANI_FAQ_ID } = sp
 
 export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [level, setLevel] = useState<Level>('facile');
-  const puzzle = useMemo(
-    () => SENIOR_PUZZLES.find((p) => p.level === level)!,
-    [level],
-  );
-  const dateLabel = new Date().toLocaleDateString('it-IT', {
+  const today = useMemo(() => new Date(), []);
+  const puzzle = useMemo(() => seniorPuzzleFor(level, today), [level, today]);
+  const dateLabel = today.toLocaleDateString('it-IT', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -75,7 +73,7 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         <CrosswordGame
           puzzle={puzzle}
           dateLabel={dateLabel}
-          puzzleDate={new Date()}
+          puzzleDate={today}
           onPlayTomorrow={nextLevel}
           trackStreak={false}
           nextLabel="Un altro schema"

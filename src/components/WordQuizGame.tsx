@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { pickDailyQuiz, todayStr, touchStreak } from '../lib/dailyGame';
 import { addPoints } from '../lib/points';
+import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
 /**
@@ -9,12 +10,15 @@ import { playSuccess, playTick } from '../lib/sound';
  * possibili. Si risponde una domanda alla volta, con la risposta giusta
  * mostrata subito. 20 punti per ogni risposta giusta, più 20 di bonus con
  * 5 risposte giuste su 5, solo la prima volta che il quiz del giorno viene
- * completato.
+ * completato. Le partite dell'archivio (un giorno passato) non assegnano
+ * punti e non toccano la serie.
  */
-export const WordQuizGame: React.FC = () => {
-  const today = useMemo(() => new Date(), []);
-  const dateKey = todayStr(today);
-  const questions = useMemo(() => pickDailyQuiz(today), [today]);
+export const WordQuizGame: React.FC<{ date?: Date }> = ({ date }) => {
+  const gameDate = useMemo(() => date ?? new Date(), [date]);
+  const todayKey = useMemo(() => todayStr(new Date()), []);
+  const dateKey = todayStr(gameDate);
+  const isToday = dateKey === todayKey;
+  const questions = useMemo(() => pickDailyQuiz(gameDate), [gameDate]);
 
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -47,10 +51,17 @@ export const WordQuizGame: React.FC = () => {
   const finish = () => {
     const correct = results.filter(Boolean).length;
     const points = 20 * correct + (correct === questions.length ? 20 : 0);
-    const earned = addPoints('quiz', points, dateKey);
+    // Punti e serie solo per il quiz di oggi; le partite dell'archivio
+    // non assegnano punti e non toccano la serie.
+    if (isToday) {
+      const earned = addPoints('quiz', points, dateKey);
+      setPointsEarned(earned);
+      setStreak(touchStreak(dateKey));
+    } else {
+      setPointsEarned(null);
+      setStreak(null);
+    }
     setScore(correct);
-    setPointsEarned(earned);
-    setStreak(touchStreak(dateKey));
     setFinished(true);
     playSuccess();
   };
@@ -73,7 +84,7 @@ export const WordQuizGame: React.FC = () => {
           <p className="mt-1 text-sm text-ink-2">
             Hai risposto giusto a <span className="tnum font-medium text-ink">{score} su {questions.length}</span>.
           </p>
-          {pointsEarned !== null && pointsEarned > 0 && (
+          {isToday && pointsEarned !== null && pointsEarned > 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>
               {streak !== null && streak > 0 && (
@@ -84,9 +95,22 @@ export const WordQuizGame: React.FC = () => {
               .
             </p>
           )}
-          {pointsEarned === 0 && (
+          {isToday && pointsEarned === 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Punti già assegnati oggi per il quiz. Domani un nuovo quiz, con nuovi punti.
+            </p>
+          )}
+          {isToday && pointsEarned !== null && pointsEarned > 0 && (
+            <PublishScore
+              gameId="quiz"
+              points={pointsEarned}
+              date={dateKey}
+              isToday={isToday}
+            />
+          )}
+          {!isToday && (
+            <p className="mt-1 text-sm text-ink-2">
+              Questa è una partita dell'archivio: non assegna punti.
             </p>
           )}
           <ul className="mt-3 space-y-2">
@@ -111,7 +135,9 @@ export const WordQuizGame: React.FC = () => {
             <RotateCcw size={16} /> Rigioca il quiz
           </button>
           <p className="mt-2 text-xs leading-relaxed text-ink-3">
-            Rigiochi lo stesso quiz di oggi: i punti si guadagnano solo la prima volta.
+            {isToday
+              ? 'Rigiochi lo stesso quiz di oggi: i punti si guadagnano solo la prima volta.'
+              : 'Rigiochi lo stesso quiz: le partite dell\'archivio non assegnano punti.'}
           </p>
         </div>
       </div>

@@ -6,8 +6,8 @@ import { STAMPARE_ARTICLE_HTML } from '../data/stampareArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
-import { PUZZLES, type Puzzle } from '../data/puzzles';
-import { KIDS_PUZZLES } from '../data/kidsPuzzles';
+import { puzzleFor, kidsPuzzleFor } from '../lib/dailyPuzzle';
+import { KIDS_PUZZLES, type KidsThemeId } from '../data/kidsPuzzles';
 
 type Level = 'facile' | 'medio' | 'difficile';
 
@@ -17,12 +17,8 @@ const LEVELS: { id: Level; label: string }[] = [
   { id: 'difficile', label: 'Difficile' },
 ];
 
-function puzzleFor(level: Level, date: Date): Puzzle {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const doy = Math.floor((date.getTime() - start.getTime()) / 86400000);
-  const list = PUZZLES.filter((p) => p.level === level);
-  return list[((doy % list.length) + list.length) % list.length];
-}
+// The theme ids in the same order as KIDS_PUZZLES (animali, cibo, scuola).
+const KIDS_THEME_IDS: KidsThemeId[] = ['animali', 'cibo', 'scuola'];
 
 interface PageProps {
   onNavigate: (path: string) => void;
@@ -56,7 +52,7 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
         }`,
       };
     }
-    const puzzle = KIDS_PUZZLES[choice.theme];
+    const puzzle = kidsPuzzleFor(KIDS_THEME_IDS[choice.theme], today);
     return { puzzle, title: `Cruciverba per bambini — ${puzzle.theme}` };
   }, [choice, today, dateLabel]);
 

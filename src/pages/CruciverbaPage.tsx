@@ -6,6 +6,7 @@ import { PrintableSheet } from '../components/PrintableSheet';
 import { CRUCIVERBA_ARTICLE_HTML } from '../data/cruciverbaArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
+import { DailyArchive, pastArchiveDays } from '../components/DailyArchive';
 import {
   LEVELS,
   addDays,
@@ -42,9 +43,12 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
     year: 'numeric',
   });
 
-  const archiveDays = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => addDays(today, -i));
-  }, [today]);
+  const archiveDays = useMemo(() => pastArchiveDays(today), [today]);
+  // L'archivio mostra gli ultimi 30 giorni passati (oggi escluso); la data
+  // scelta diventa lo spostamento in giorni da oggi.
+  const selectArchiveDay = (d: Date) => {
+    setOffset(Math.round((d.getTime() - today.getTime()) / 86400000));
+  };
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
@@ -59,6 +63,11 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
       <div className="article-content no-print">
         <h1>{`${CRUCIVERBA_H1_TEXT} — ${dateLabel}`}</h1>
       </div>
+      {offset < 0 && (
+        <p className="no-print mt-1 text-sm font-medium text-accent">
+          Partita dell'archivio: non assegna punti.
+        </p>
+      )}
       <p className="no-print mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.
@@ -88,7 +97,10 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
           puzzle={puzzle}
           dateLabel={dateLabel}
           puzzleDate={puzzleDate}
-          onPlayTomorrow={() => setOffset(1)}
+          onPlayTomorrow={() => setOffset(offset === 0 ? 1 : 0)}
+          nextLabel={offset === 0 ? undefined : 'Torna al gioco di oggi'}
+          trackStreak={offset === 0}
+          isArchive={offset < 0}
           threeColumn
         />
       </div>
@@ -100,37 +112,12 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         />
       </div>
 
-      <section className="no-print mt-10" aria-label="Archivio">
-        <h2 className="font-display text-xl font-semibold text-ink">Archivio dei giorni passati</h2>
-        <p className="mt-1 text-sm text-ink-2">
-          Gli ultimi 7 giorni, sempre gratis. Scegli un giorno e gioca il suo cruciverba.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {archiveDays.map((d, i) => {
-            const off = -i;
-            const label = d.toLocaleDateString('it-IT', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-            });
-            return (
-              <button
-                key={d.toISOString()}
-                type="button"
-                onClick={() => setOffset(off)}
-                aria-pressed={offset === off}
-                className={`tnum rounded-lg border px-3 py-2 text-sm ${
-                  offset === off
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-ink/15 bg-surface text-ink hover:bg-raised'
-                }`}
-              >
-                {i === 0 ? `Oggi · ${label}` : label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <DailyArchive
+        days={archiveDays}
+        selectedDate={offset === 0 ? null : puzzleDate}
+        onSelect={selectArchiveDay}
+        onToday={() => setOffset(0)}
+      />
 
       <div
         className="article-content no-print mt-12"

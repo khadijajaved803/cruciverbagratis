@@ -1,5 +1,6 @@
 // The finalized articles (content writer skill) end with a "Domande
-// frequenti" section: bold questions followed by answer paragraphs. This
+// frequenti" section: bold questions (or H3 questions in the batch-3
+// catena/cinque-indizi articles) followed by answer paragraphs. This
 // splits that section out of the article HTML so the page can render it as
 // a proper accordion instead of plain text. The article itself is untouched:
 // the questions and answers are the verified article text, just presented
@@ -29,17 +30,23 @@ export function splitArticleFaq(html: string): {
   const tail = nextH2 === -1 ? '' : after.slice(nextH2);
 
   const items: FaqItem[] = [];
-  // Questions are <p><strong>...?</strong></p>; the answer is the following
-  // <p>...</p> blocks up to the next question.
-  const re = /<p><strong>([\s\S]*?)<\/strong><\/p>|<p>([\s\S]*?)<\/p>/g;
+  // Questions are <p><strong>...?</strong></p> (batch 1/2 articles) or
+  // <h3>...?</h3> (batch 3: catena-di-parole, cinque-indizi); the answer is
+  // the following <p>...</p> blocks up to the next question. Only H3s inside
+  // the FAQ section are treated as questions; H3 subsections in the article
+  // body are outside this section and untouched.
+  const re = /<p><strong>([\s\S]*?)<\/strong><\/p>|<h3[^>]*>([\s\S]*?)<\/h3>|<p>([\s\S]*?)<\/p>/g;
   let match: RegExpExecArray | null;
   let current: FaqItem | null = null;
   while ((match = re.exec(section)) !== null) {
     if (match[1] !== undefined) {
       current = { q: match[1].trim(), a: '' };
       items.push(current);
-    } else if (current && match[2] !== undefined) {
-      current.a += `<p>${match[2]}</p>`;
+    } else if (match[2] !== undefined) {
+      current = { q: stripHtml(match[2]).trim(), a: '' };
+      items.push(current);
+    } else if (current && match[3] !== undefined) {
+      current.a += `<p>${match[3]}</p>`;
     }
   }
 

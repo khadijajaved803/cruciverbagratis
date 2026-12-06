@@ -20,14 +20,14 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
-// I 5 giochi del sito: ognuno ha il suo colore pieno e la sua piccola
-// animazione (nessun gradiente, come chiede il sito).
+// Gli 11 giochi del sito: ognuno ha il suo gradiente a due toni e la sua
+// piccola animazione. Il gradiente è in due toni dello stesso colore.
 const GAMES: {
   id: GameId;
   name: string;
   desc: string;
   path: string;
-  color: string;
+  gradient: string;
   kind: GameVisualKind;
 }[] = [
   {
@@ -35,7 +35,7 @@ const GAMES: {
     name: 'Cruciverba',
     desc: 'Il cruciverba del giorno, facile, medio e difficile.',
     path: '/cruciverba/',
-    color: '#B3272D',
+    gradient: 'linear-gradient(135deg, #B3272D, #8E1F24)',
     kind: 'crossword',
   },
   {
@@ -43,7 +43,7 @@ const GAMES: {
     name: 'Crucipuzzle',
     desc: 'Trova le parole nascoste nella griglia, ogni giorno un nuovo schema.',
     path: '/crucipuzzle/',
-    color: '#0F766E',
+    gradient: 'linear-gradient(135deg, #0F766E, #0B5E57)',
     kind: 'wordsearch',
   },
   {
@@ -51,7 +51,7 @@ const GAMES: {
     name: 'Impiccato',
     desc: 'Indovina la parola del giorno con l\'indizio, prima di finire gli errori.',
     path: '/impiccato/',
-    color: '#6D28D9',
+    gradient: 'linear-gradient(135deg, #6D28D9, #5B21B6)',
     kind: 'hangman',
   },
   {
@@ -59,7 +59,7 @@ const GAMES: {
     name: 'Anagrammi',
     desc: 'Risolvi l\'anagramma del giorno e usa il risolutore di anagrammi.',
     path: '/anagrammi/',
-    color: '#B45309',
+    gradient: 'linear-gradient(135deg, #B45309, #92400E)',
     kind: 'anagram',
   },
   {
@@ -67,8 +67,56 @@ const GAMES: {
     name: 'Quiz di parole',
     desc: 'Cinque domande al giorno: indovina la parola dall\'indizio.',
     path: '/quiz-di-parole/',
-    color: '#2E7D32',
+    gradient: 'linear-gradient(135deg, #2E7D32, #1B5E20)',
     kind: 'quiz',
+  },
+  {
+    id: 'parola-del-giorno',
+    name: 'Parola del giorno',
+    desc: 'Indovina la parola italiana di 5 lettere in 6 tentativi.',
+    path: '/parola-del-giorno/',
+    gradient: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+    kind: 'wordle',
+  },
+  {
+    id: 'sette-lettere',
+    name: 'Sette lettere',
+    desc: 'Con 7 lettere forma parole italiane, sempre con la lettera centrale.',
+    path: '/sette-lettere/',
+    gradient: 'linear-gradient(135deg, #DB2777, #BE185D)',
+    kind: 'spelling',
+  },
+  {
+    id: 'cruciverba-crittografato',
+    name: 'Cruciverba crittografato',
+    desc: 'Decifra lo schema del giorno: ogni numero è una lettera.',
+    path: '/cruciverba-crittografato/',
+    gradient: 'linear-gradient(135deg, #78350F, #451A03)',
+    kind: 'cryptogram',
+  },
+  {
+    id: 'catena-di-parole',
+    name: 'Catena di parole',
+    desc: 'Chiudi la catena di 8 parole: la prima e l\'ultima sono date, le 6 in mezzo tocca a te.',
+    path: '/catena-di-parole/',
+    gradient: 'linear-gradient(135deg, #0891B2, #0E7490)',
+    kind: 'chain',
+  },
+  {
+    id: 'cinque-indizi',
+    name: 'Cinque indizi',
+    desc: 'Cinque coppie di parole e una parola nascosta da indovinare in 3 tentativi.',
+    path: '/cinque-indizi/',
+    gradient: 'linear-gradient(135deg, #EA580C, #C2410C)',
+    kind: 'clues',
+  },
+  {
+    id: 'quattro-gruppi',
+    name: 'Quattro gruppi',
+    desc: 'Sedici parole, quattro gruppi da quattro: trova il legame di ogni gruppo.',
+    path: '/quattro-gruppi/',
+    gradient: 'linear-gradient(135deg, #65A30D, #4D7C0F)',
+    kind: 'groups',
   },
 ];
 
@@ -81,8 +129,9 @@ const TRUST_ITEMS = [
 
 /** I punti del giocatore, salvati in questo browser: punti di oggi, punti
  *  totali e miglior punteggio di ogni gioco. È la classifica locale: solo i
- *  tuoi risultati, nessun account e nessuna classifica pubblica. */
-const PointsSection: React.FC = () => {
+ *  tuoi risultati, senza account. La classifica di tutti i giocatori è
+ *  nella pagina /classifica/. */
+const PointsSection: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
   const [points, setPoints] = useState(() => getPoints());
 
   useEffect(() => {
@@ -141,6 +190,13 @@ const PointsSection: React.FC = () => {
           })}
         </ul>
       )}
+      <button
+        type="button"
+        onClick={() => onNavigate('/classifica/')}
+        className="mt-3 text-sm font-medium text-accent hover:underline"
+      >
+        Vedi la classifica di tutti
+      </button>
     </section>
   );
 };
@@ -263,7 +319,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="no-print mt-10" aria-label="Tutti i giochi">
         <h2 className="font-display text-xl font-semibold text-ink">Tutti i giochi</h2>
         <p className="mt-1 text-sm text-ink-2">
-          Cinque giochi di parole, un nuovo gioco ogni giorno. Tutti gratis, senza account.
+          Undici giochi di parole, un nuovo gioco ogni giorno. Tutti gratis, senza account.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {GAMES.map((game) => (
@@ -274,8 +330,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               className="group overflow-hidden rounded-xl border border-ink/15 bg-surface text-left shadow-sm transition hover:border-ink/30 hover:shadow-md"
             >
               <span
-                className="flex h-32 items-center justify-center"
-                style={{ backgroundColor: game.color }}
+                className="flex h-40 items-center justify-center"
+                style={{ backgroundImage: game.gradient }}
               >
                 <GameCardVisual kind={game.kind} />
               </span>
@@ -295,7 +351,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      <PointsSection />
+      <PointsSection onNavigate={onNavigate} />
 
       <div
         className="article-content mt-12"

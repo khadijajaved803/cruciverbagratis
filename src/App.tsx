@@ -14,9 +14,16 @@ import { InglesePage } from './pages/InglesePage';
 import { ImpiccatoPage } from './pages/ImpiccatoPage';
 import { AnagrammiPage } from './pages/AnagrammiPage';
 import { QuizPage } from './pages/QuizPage';
+import { ParolaDelGiornoPage } from './pages/ParolaDelGiornoPage';
+import { SetteLetterePage } from './pages/SetteLetterePage';
+import { CrittografatoPage } from './pages/CrittografatoPage';
+import { CatenaDiParolePage } from './pages/CatenaDiParolePage';
+import { CinqueIndiziPage } from './pages/CinqueIndiziPage';
+import { QuattroGruppiPage } from './pages/QuattroGruppiPage';
+import { ClassificaPage } from './pages/ClassificaPage';
 import { playClick } from './lib/sound';
 
-// Small site, ten pages: pages are imported directly, one bundle, no
+// Small site, twenty pages: pages are imported directly, one bundle, no
 // lazy loading and no loading flash. The prerender step writes static HTML
 // per route, so the first paint is real content.
 function normalizePath(path: string): string {
@@ -86,6 +93,20 @@ export default function App() {
         return <AnagrammiPage onNavigate={handleNavigate} />;
       case '/quiz-di-parole/':
         return <QuizPage onNavigate={handleNavigate} />;
+      case '/parola-del-giorno/':
+        return <ParolaDelGiornoPage onNavigate={handleNavigate} />;
+      case '/sette-lettere/':
+        return <SetteLetterePage onNavigate={handleNavigate} />;
+      case '/cruciverba-crittografato/':
+        return <CrittografatoPage onNavigate={handleNavigate} />;
+      case '/catena-di-parole/':
+        return <CatenaDiParolePage onNavigate={handleNavigate} />;
+      case '/cinque-indizi/':
+        return <CinqueIndiziPage onNavigate={handleNavigate} />;
+      case '/quattro-gruppi/':
+        return <QuattroGruppiPage onNavigate={handleNavigate} />;
+      case '/classifica/':
+        return <ClassificaPage onNavigate={handleNavigate} />;
       default:
         return (
           <div className="mx-auto max-w-md px-4 py-24 text-center">

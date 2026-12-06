@@ -1,0 +1,7 @@
+name = "cruciverba-leaderboard"
+main = "leaderboard.js"
+compatibility_date = "2026-12-06"
+
+[[kv_namespaces]]
+binding = "LEADERBOARD"
+id = "e0a42067574742b98a0b18a168152818"

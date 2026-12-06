@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
 import { addPoints } from '../lib/points';
+import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
 type Dir = 'across' | 'down';
@@ -42,6 +43,9 @@ interface CrosswordGameProps {
   onPlayTomorrow: () => void;
   /** When false, completing this puzzle does not touch the daily streak. */
   trackStreak?: boolean;
+  /** True when this is a past-day (archive) game: the completion panel says
+   *  plainly that it awards no points. */
+  isArchive?: boolean;
   /** Label for the button shown after completion. Defaults to "Gioca domani". */
   nextLabel?: string;
   /** Cells of a hidden word: a small circled number is drawn on each. */
@@ -59,6 +63,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   puzzleDate,
   onPlayTomorrow,
   trackStreak = true,
+  isArchive = false,
   nextLabel,
   hiddenCells,
   largeText = false,
@@ -687,6 +692,19 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
               {trackStreak && pointsEarned === 0 && (
                 <p className="mt-1 text-sm text-ink-2">
                   Punti già assegnati oggi per questo cruciverba.
+                </p>
+              )}
+              {trackStreak && !isArchive && pointsEarned !== null && pointsEarned > 0 && (
+                <PublishScore
+                  gameId="cruciverba"
+                  points={pointsEarned}
+                  date={dayKey(puzzleDate)}
+                  isToday={!isArchive}
+                />
+              )}
+              {isArchive && (
+                <p className="mt-1 text-sm text-ink-2">
+                  Questa è una partita dell'archivio: non assegna punti.
                 </p>
               )}
               <button

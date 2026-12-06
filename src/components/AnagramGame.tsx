@@ -3,6 +3,7 @@ import { Lightbulb, RotateCcw, Shuffle } from 'lucide-react';
 import { dateSeed, pickDailyWord, scrambleWord, todayStr, touchStreak } from '../lib/dailyGame';
 import { mulberry32 } from '../lib/wordSearch';
 import { addPoints } from '../lib/points';
+import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
 interface Tile {
@@ -17,12 +18,15 @@ const MAX_HINTS = 2;
  * con le lettere mescolate e la definizione del dizionario come indizio.
  * Tocca le tessere per formare la parola, oppure scrivila con la tastiera.
  * Si vince con 100 punti più un bonus fino a 50 in base al tempo, solo la
- * prima volta che l'anagramma del giorno viene risolto.
+ * prima volta che l'anagramma del giorno viene risolto. Le partite
+ * dell'archivio (un giorno passato) non assegnano punti e non toccano la serie.
  */
-export const AnagramGame: React.FC = () => {
-  const today = useMemo(() => new Date(), []);
-  const dateKey = todayStr(today);
-  const word = useMemo(() => pickDailyWord(today, 5, 8, 'anagrammi'), [today]);
+export const AnagramGame: React.FC<{ date?: Date }> = ({ date }) => {
+  const gameDate = useMemo(() => date ?? new Date(), [date]);
+  const todayKey = useMemo(() => todayStr(new Date()), []);
+  const dateKey = todayStr(gameDate);
+  const isToday = dateKey === todayKey;
+  const word = useMemo(() => pickDailyWord(gameDate, 5, 8, 'anagrammi'), [gameDate]);
 
   const [bank, setBank] = useState<Tile[]>(() => {
     const rng = mulberry32(dateSeed(dateKey, 'anagrammi-scramble'));
@@ -71,16 +75,18 @@ export const AnagramGame: React.FC = () => {
     }
   }, [answer, answerIds.length, status, word]);
 
-  // Vittoria: punti e serie, una sola volta al giorno.
+  // Vittoria: punti e serie, una sola volta al giorno. Le partite
+  // dell'archivio non assegnano punti e non toccano la serie.
   useEffect(() => {
     if (status !== 'won' || awardedRef.current) return;
     awardedRef.current = true;
+    playSuccess();
+    if (!isToday) return;
     const bonus = Math.max(0, 50 - Math.floor(elapsed / 6));
     const earned = addPoints('anagrammi', 100 + bonus, dateKey);
     setPointsEarned(earned);
     setStreak(touchStreak(dateKey));
-    playSuccess();
-  }, [status, elapsed, dateKey]);
+  }, [status, elapsed, dateKey, isToday]);
 
   const tapBank = (tile: Tile) => {
     if (status !== 'playing' || usedIds.has(tile.id)) return;
@@ -275,7 +281,7 @@ export const AnagramGame: React.FC = () => {
             lettere), in <span className="tnum">{mm}:{ss}</span> con {attempts}{' '}
             {attempts === 1 ? 'tentativo sbagliato' : 'tentativi sbagliati'}.
           </p>
-          {pointsEarned !== null && pointsEarned > 0 && (
+          {isToday && pointsEarned !== null && pointsEarned > 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>
               {streak !== null && streak > 0 && (
@@ -286,13 +292,28 @@ export const AnagramGame: React.FC = () => {
               .
             </p>
           )}
-          {pointsEarned === 0 && (
+          {isToday && pointsEarned === 0 && (
             <p className="mt-1 text-sm text-ink-2">
               Punti già assegnati oggi per gli anagrammi.
             </p>
           )}
+          {isToday && pointsEarned !== null && pointsEarned > 0 && (
+            <PublishScore
+              gameId="anagrammi"
+              points={pointsEarned}
+              date={dateKey}
+              isToday={isToday}
+            />
+          )}
+          {!isToday && (
+            <p className="mt-1 text-sm text-ink-2">
+              Questa è una partita dell'archivio: non assegna punti.
+            </p>
+          )}
           <p className="mt-2 text-sm text-ink-2">
-            Domani un nuovo anagramma. Intanto prova gli altri giochi.
+            {isToday
+              ? 'Domani un nuovo anagramma. Intanto prova gli altri giochi.'
+              : 'Prova un altro giorno dall\'archivio.'}
           </p>
         </div>
       )}
