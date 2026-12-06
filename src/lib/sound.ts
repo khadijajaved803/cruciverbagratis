@@ -105,14 +105,14 @@ function keyPress(vol: number, when = 0): void {
   }
 }
 
-/** Keyboard key press for buttons, cells and links. */
+/** Keyboard key press for buttons, cells and links. Loud and clear. */
 export function playClick(): void {
-  keyPress(0.12);
+  keyPress(0.35);
 }
 
 /** Lighter key press for a typed letter. */
 export function playTick(): void {
-  keyPress(0.07);
+  keyPress(0.2);
 }
 
 /** Little three-note chime when a puzzle is completed. */
