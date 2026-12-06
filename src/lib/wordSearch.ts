@@ -31,7 +31,7 @@ const DIRS: [number, number][] = [
 // Letters weighted toward common Italian letters, so the filler looks natural.
 const FILLER = 'AAAAAAAAAAAEEEEEEEEEEIIIIIIIIOOOOOOUUUUUUUCCCDDDLLLMMMNNNPPPRRRSSSTTTBBFFGGVVZZ';
 
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a |= 0;

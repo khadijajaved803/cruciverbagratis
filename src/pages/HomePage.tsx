@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CalendarDays, Gift, Printer, Star, UserX } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { HOME_ARTICLE_HTML } from '../data/homeArticle';
 import { splitArticleH1 } from '../lib/articleH1';
@@ -7,6 +7,9 @@ import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { HeroCrossword } from '../components/HeroCrossword';
 import { LEVELS, puzzleFor, storeLevel, type Level } from '../lib/dailyPuzzle';
+import { GameCardVisual, type GameVisualKind } from '../components/GameCardVisual';
+import { getPoints, POINTS_EVENT, type GameId } from '../lib/points';
+import { todayStr } from '../lib/dailyGame';
 
 const { h1: HOME_H1, rest: HOME_REST } = splitArticleH1(HOME_ARTICLE_HTML);
 const { items: HOME_FAQ, rest: HOME_BODY, sectionId: HOME_FAQ_ID } = splitArticleFaq(HOME_REST);
@@ -16,6 +19,131 @@ const HOME_H1_TEXT = HOME_H1.replace(/<[^>]+>/g, '');
 interface HomePageProps {
   onNavigate: (path: string) => void;
 }
+
+// I 5 giochi del sito: ognuno ha il suo colore pieno e la sua piccola
+// animazione (nessun gradiente, come chiede il sito).
+const GAMES: {
+  id: GameId;
+  name: string;
+  desc: string;
+  path: string;
+  color: string;
+  kind: GameVisualKind;
+}[] = [
+  {
+    id: 'cruciverba',
+    name: 'Cruciverba',
+    desc: 'Il cruciverba del giorno, facile, medio e difficile.',
+    path: '/cruciverba/',
+    color: '#B3272D',
+    kind: 'crossword',
+  },
+  {
+    id: 'crucipuzzle',
+    name: 'Crucipuzzle',
+    desc: 'Trova le parole nascoste nella griglia, ogni giorno un nuovo schema.',
+    path: '/crucipuzzle/',
+    color: '#0F766E',
+    kind: 'wordsearch',
+  },
+  {
+    id: 'impiccato',
+    name: 'Impiccato',
+    desc: 'Indovina la parola del giorno con l\'indizio, prima di finire gli errori.',
+    path: '/impiccato/',
+    color: '#6D28D9',
+    kind: 'hangman',
+  },
+  {
+    id: 'anagrammi',
+    name: 'Anagrammi',
+    desc: 'Risolvi l\'anagramma del giorno e usa il risolutore di anagrammi.',
+    path: '/anagrammi/',
+    color: '#B45309',
+    kind: 'anagram',
+  },
+  {
+    id: 'quiz',
+    name: 'Quiz di parole',
+    desc: 'Cinque domande al giorno: indovina la parola dall\'indizio.',
+    path: '/quiz-di-parole/',
+    color: '#2E7D32',
+    kind: 'quiz',
+  },
+];
+
+const TRUST_ITEMS = [
+  { icon: Gift, title: 'Gratis', text: 'Tutti i giochi gratis, per sempre.' },
+  { icon: UserX, title: 'Senza account', text: 'Nessuna registrazione, si gioca subito.' },
+  { icon: Printer, title: 'Stampabile e PDF', text: 'Stampa il gioco o scaricalo in PDF.' },
+  { icon: CalendarDays, title: 'Nuovo ogni giorno', text: 'Un nuovo gioco ogni mattina.' },
+];
+
+/** I punti del giocatore, salvati in questo browser: punti di oggi, punti
+ *  totali e miglior punteggio di ogni gioco. È la classifica locale: solo i
+ *  tuoi risultati, nessun account e nessuna classifica pubblica. */
+const PointsSection: React.FC = () => {
+  const [points, setPoints] = useState(() => getPoints());
+
+  useEffect(() => {
+    const refresh = () => setPoints(getPoints());
+    window.addEventListener(POINTS_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(POINTS_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+
+  const today = todayStr();
+  const todayPoints = points.today.date === today ? points.today.points : 0;
+
+  return (
+    <section className="mt-10" aria-label="I tuoi punti" id="punti">
+      <h2 className="font-display text-xl font-semibold text-ink">I tuoi punti</h2>
+      <p className="mt-1 text-sm text-ink-2">
+        I punti si guadagnano completando i giochi del giorno, una sola volta al giorno per
+        gioco. Restano in questo browser, senza account.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-ink/15 bg-surface p-4">
+          <p className="flex items-center gap-1.5 text-sm text-ink-2">
+            <Star size={16} className="text-accent" fill="currentColor" aria-hidden="true" />
+            Punti totali
+          </p>
+          <p className="tnum mt-1 font-display text-3xl font-semibold text-ink">
+            {points.total.toLocaleString('it-IT')}
+          </p>
+        </div>
+        <div className="rounded-xl border border-ink/15 bg-surface p-4">
+          <p className="text-sm text-ink-2">Punti di oggi</p>
+          <p className="tnum mt-1 font-display text-3xl font-semibold text-ink">
+            {todayPoints.toLocaleString('it-IT')}
+          </p>
+        </div>
+      </div>
+      {points.total === 0 ? (
+        <p className="mt-3 text-sm text-ink-2">
+          Non hai ancora punti. Gioca al cruciverba del giorno per guadagnare i primi punti.
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-ink/10 rounded-xl border border-ink/15 bg-surface px-4">
+          {GAMES.map((g) => {
+            const best = points.byGame[g.id]?.best;
+            return (
+              <li key={g.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+                <span className="text-ink">{g.name}</span>
+                <span className="tnum text-ink-2">
+                  {best !== undefined ? `miglior punteggio: ${best.toLocaleString('it-IT')}` : 'non ancora giocato'}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+};
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const today = useMemo(() => new Date(), []);
@@ -115,41 +243,59 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      <section className="no-print mt-10" aria-label="Altri giochi">
-        <h2 className="font-display text-xl font-semibold text-ink">Altri giochi di parole</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('/crucipuzzle/')}
-            className="rounded-xl border border-ink/15 bg-surface p-4 text-left hover:bg-raised md:col-span-1"
-          >
-            <span className="font-display text-base font-semibold text-ink">Crucipuzzle</span>
-            <span className="mt-1 block text-sm leading-relaxed text-ink-2">
-              Trova le parole nascoste nella griglia, ogni giorno un nuovo schema.
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/crea-cruciverba-online/')}
-            className="rounded-xl border border-ink/15 bg-surface p-4 text-left hover:bg-raised"
-          >
-            <span className="font-display text-base font-semibold text-ink">Crea cruciverba</span>
-            <span className="mt-1 block text-sm leading-relaxed text-ink-2">
-              Scrivi le parole e le definizioni: il generatore crea la griglia.
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/soluzioni-cruciverba/')}
-            className="rounded-xl border border-ink/15 bg-surface p-4 text-left hover:bg-raised"
-          >
-            <span className="font-display text-base font-semibold text-ink">Soluzioni</span>
-            <span className="mt-1 block text-sm leading-relaxed text-ink-2">
-              Bloccato su una definizione? Trova la parola con le lettere che hai.
-            </span>
-          </button>
+      <section className="mt-10" aria-label="Perché giocare qui">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST_ITEMS.map((item) => (
+            <div
+              key={item.title}
+              className="flex items-start gap-3 rounded-xl border border-ink/15 bg-surface p-4"
+            >
+              <item.icon size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+              <div>
+                <p className="font-display text-base font-semibold text-ink">{item.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-ink-2">{item.text}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
+
+      <section className="no-print mt-10" aria-label="Tutti i giochi">
+        <h2 className="font-display text-xl font-semibold text-ink">Tutti i giochi</h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Cinque giochi di parole, un nuovo gioco ogni giorno. Tutti gratis, senza account.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {GAMES.map((game) => (
+            <button
+              key={game.id}
+              type="button"
+              onClick={() => onNavigate(game.path)}
+              className="group overflow-hidden rounded-xl border border-ink/15 bg-surface text-left shadow-sm transition hover:border-ink/30 hover:shadow-md"
+            >
+              <span
+                className="flex h-32 items-center justify-center"
+                style={{ backgroundColor: game.color }}
+              >
+                <GameCardVisual kind={game.kind} />
+              </span>
+              <span className="block p-4">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-display text-base font-semibold text-ink">{game.name}</span>
+                  <span className="flex items-center gap-1 text-sm font-medium text-accent">
+                    Gioca ora{' '}
+                    <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
+                  </span>
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-ink-2">{game.desc}</span>
+                <span className="mt-2 block text-xs text-ink-3">Gratis, senza account</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <PointsSection />
 
       <div
         className="article-content mt-12"

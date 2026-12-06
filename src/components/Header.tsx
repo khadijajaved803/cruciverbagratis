@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { setSoundEnabled, soundEnabled } from '../lib/sound';
+import { PointsBadge } from './PointsBadge';
 
 interface HeaderProps {
   currentPath: string;
@@ -82,6 +83,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
           </nav>
 
           <div className="flex items-center gap-2">
+            <PointsBadge onNavigate={go} />
             <button
               type="button"
               onClick={toggleSound}

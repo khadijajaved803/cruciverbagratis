@@ -13,6 +13,9 @@ const LINKS: { label: string; path: string }[] = [
   { label: 'Soluzioni cruciverba', path: '/soluzioni-cruciverba/' },
   { label: 'Crea cruciverba online', path: '/crea-cruciverba-online/' },
   { label: 'Crucipuzzle', path: '/crucipuzzle/' },
+  { label: 'Impiccato online', path: '/impiccato/' },
+  { label: 'Anagrammi online', path: '/anagrammi/' },
+  { label: 'Quiz di parole', path: '/quiz-di-parole/' },
   { label: 'Parole crociate a schema libero', path: '/cruciverba-schema-libero/' },
   { label: 'Cruciverba in inglese', path: '/cruciverba-in-inglese/' },
 ];
@@ -36,7 +39,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ink-2">
               Cruciverba online gratis in italiano: il cruciverba del giorno,
-              da stampare, per bambini e per anziani, soluzioni e crea cruciverba.
+              da stampare, per bambini e per anziani, soluzioni e crea cruciverba,
+              impiccato, anagrammi e quiz di parole.
             </p>
           </div>
           <nav aria-label="Pagine del sito">

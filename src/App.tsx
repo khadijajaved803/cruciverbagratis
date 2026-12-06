@@ -11,6 +11,9 @@ import { CreaPage } from './pages/CreaPage';
 import { CrucipuzzlePage } from './pages/CrucipuzzlePage';
 import { FormatiPage } from './pages/FormatiPage';
 import { InglesePage } from './pages/InglesePage';
+import { ImpiccatoPage } from './pages/ImpiccatoPage';
+import { AnagrammiPage } from './pages/AnagrammiPage';
+import { QuizPage } from './pages/QuizPage';
 import { playClick } from './lib/sound';
 
 // Small site, ten pages: pages are imported directly, one bundle, no
@@ -77,6 +80,12 @@ export default function App() {
         return <FormatiPage onNavigate={handleNavigate} />;
       case '/cruciverba-in-inglese/':
         return <InglesePage onNavigate={handleNavigate} />;
+      case '/impiccato/':
+        return <ImpiccatoPage onNavigate={handleNavigate} />;
+      case '/anagrammi/':
+        return <AnagrammiPage onNavigate={handleNavigate} />;
+      case '/quiz-di-parole/':
+        return <QuizPage onNavigate={handleNavigate} />;
       default:
         return (
           <div className="mx-auto max-w-md px-4 py-24 text-center">

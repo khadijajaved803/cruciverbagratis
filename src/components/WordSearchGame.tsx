@@ -5,6 +5,8 @@ import {
   lineCells,
   type GridCell,
 } from '../lib/wordSearch';
+import { todayStr } from '../lib/dailyGame';
+import { addPoints } from '../lib/points';
 
 interface WordSearchGameProps {
   /** Words to hide in the grid (the game takes the first `wordCount`). */
@@ -50,6 +52,8 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   const [wrongCells, setWrongCells] = useState<Set<string>>(new Set());
   const [elapsed, setElapsed] = useState(0);
   const [completed, setCompleted] = useState(false);
+  const [pointsEarned, setPointsEarned] = useState<number | null>(null);
+  const awardedRef = useRef(false);
   const startedAtRef = useRef<number>(Date.now());
   const wrongTimerRef = useRef<number | null>(null);
 
@@ -63,19 +67,30 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
     setSelecting(false);
     setElapsed(0);
     setCompleted(false);
+    setPointsEarned(null);
+    awardedRef.current = false;
     startedAtRef.current = Date.now();
   }, [puzzle]);
 
   useEffect(() => {
-    if (done) {
-      setCompleted(true);
-      return;
-    }
+    if (done) setCompleted(true);
+    if (done || completed) return;
     const id = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [done]);
+  }, [done, completed]);
+
+  // Tutte le parole trovate dal giocatore: 50 punti più 5 per ogni parola,
+  // una sola volta al giorno. Le ripetizioni dello stesso giorno danno 0
+  // punti, e mostrare la soluzione non assegna punti: le parole rivelate
+  // non contano come trovate.
+  useEffect(() => {
+    if (!done || awardedRef.current) return;
+    awardedRef.current = true;
+    const earned = addPoints('crucipuzzle', 50 + 5 * hidden.length, todayStr());
+    setPointsEarned(earned);
+  }, [done, hidden.length]);
 
   useEffect(() => {
     return () => {
@@ -145,8 +160,11 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
     // A single tap keeps the anchor pending for tap-tap selection.
   };
 
+  // Mostra la soluzione: evidenzia dove sono nascoste le parole, ma non le
+  // segna come trovate dal giocatore. Così il completamento resta onesto:
+  // solo le parole trovate da soli contano per i punti, e mostrare la
+  // soluzione non assegna niente.
   const revealAll = () => {
-    setFound(new Set(hidden));
     const next = new Map<string, string>();
     puzzle.placed.forEach((p) => p.cells.forEach((c) => next.set(keyOf(c), p.word)));
     setFoundCells(next);
@@ -232,6 +250,16 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
               ? `Hai trovato ${hidden.length} parole in ${mm}:${ss}.`
               : `Ecco dove erano nascoste le ${hidden.length} parole.`}
           </p>
+          {done && pointsEarned !== null && pointsEarned > 0 && (
+            <p className="mt-1 text-sm text-ink-2">
+              Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>.
+            </p>
+          )}
+          {done && pointsEarned === 0 && (
+            <p className="mt-1 text-sm text-ink-2">
+              Punti già assegnati oggi per il crucipuzzle.
+            </p>
+          )}
           <button
             type="button"
             onClick={onNewGame}

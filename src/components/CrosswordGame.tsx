@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
+import { addPoints } from '../lib/points';
 import { playSuccess, playTick } from '../lib/sound';
 
 type Dir = 'across' | 'down';
@@ -70,6 +71,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   const [elapsed, setElapsed] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [pointsEarned, setPointsEarned] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<Dir>('across');
   const startedAtRef = useRef<number>(Date.now());
   const gridRef = useRef<HTMLDivElement>(null);
@@ -115,6 +117,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   useEffect(() => {
     startedAtRef.current = Date.now();
     setCompleted(false);
+    setPointsEarned(null);
     setWrong(new Set());
     try {
       const raw = localStorage.getItem(storageKey);
@@ -183,6 +186,10 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     playSuccess();
     if (!trackStreak) return;
     const today = dayKey(puzzleDate);
+    // Punti solo per il cruciverba del giorno (trackStreak): 100 più un
+    // bonus fino a 50 in base al tempo, una sola volta al giorno.
+    const bonus = Math.max(0, 50 - Math.floor(elapsed / 60));
+    setPointsEarned(addPoints('cruciverba', 100 + bonus, today));
     try {
       const raw = localStorage.getItem('cg-streak');
       const s = raw ? (JSON.parse(raw) as { count: number; last: string }) : null;
@@ -196,7 +203,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     } catch {
       // ignore
     }
-  }, [allDone, completed, puzzleDate, trackStreak]);
+  }, [allDone, completed, puzzleDate, trackStreak, elapsed]);
 
   const selectCell = useCallback(
     (r: number, c: number) => {
@@ -672,6 +679,16 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                   </>
                 )}
               </p>
+              {trackStreak && pointsEarned !== null && pointsEarned > 0 && (
+                <p className="mt-1 text-sm text-ink-2">
+                  Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>.
+                </p>
+              )}
+              {trackStreak && pointsEarned === 0 && (
+                <p className="mt-1 text-sm text-ink-2">
+                  Punti già assegnati oggi per questo cruciverba.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={onPlayTomorrow}
