@@ -22,9 +22,9 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/crea-cruciverba-online/"
       schemaJson={faqSchema(CREA_FAQ)}
       />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: CREA_H1 }} />
+      <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: CREA_H1 }} />
       <div>
-        <p className="leading-relaxed text-ink-2">
+        <p className="no-print leading-relaxed text-ink-2">
           Scrivi le tue parole e le definizioni, una per riga, e il generatore crea la griglia da
           solo. Giocalo nel browser, condividilo con un link o stampalo: è gratis e non serve
           registrarsi.
@@ -34,12 +34,14 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         </div>
       </div>
       <div
-        className="article-content mt-12"
+        className="article-content no-print mt-12"
         dangerouslySetInnerHTML={{ __html: CREA_BODY }}
       />
 
-      <FaqAccordion items={CREA_FAQ} sectionId={CREA_FAQ_ID} />
-      <p className="mt-10 text-sm leading-relaxed text-ink-3">
+      <div className="no-print">
+        <FaqAccordion items={CREA_FAQ} sectionId={CREA_FAQ_ID} />
+      </div>
+      <p className="no-print mt-10 text-sm leading-relaxed text-ink-3">
         Non hai ancora giocato? Torna al{' '}
         <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
           cruciverba del giorno

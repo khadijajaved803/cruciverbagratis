@@ -1,6 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { Dices, Printer, Shuffle, Sparkles } from 'lucide-react';
+import { Dices, Download, Printer, Shuffle, Sparkles } from 'lucide-react';
 import { CrosswordGame } from './CrosswordGame';
+import { PrintableSheet } from './PrintableSheet';
+import { downloadPuzzlePdf } from '../lib/puzzlePdf';
 import { buildPuzzle, parseWordList } from '../lib/crosswordBuilder';
 import type { BuildResult } from '../lib/crosswordBuilder';
 
@@ -69,6 +71,13 @@ export const CrosswordCreator: React.FC = () => {
   }, [build]);
 
   const reshuffle = useCallback(() => build(text, hidden, size), [build, text, hidden, size]);
+
+  const downloadPdf = useCallback(() => {
+    if (!result) return;
+    void downloadPuzzlePdf(result.puzzle, title.trim() || 'Il tuo cruciverba', result.hiddenCells).catch(
+      () => setNotice('Non si riesce a scaricare il PDF. Riprova.'),
+    );
+  }, [result, title]);
 
   return (
     <div>
@@ -175,11 +184,11 @@ export const CrosswordCreator: React.FC = () => {
 
       {result && (
         <div className="mt-8">
-          <p className="text-sm text-ink-2">
+          <p className="no-print text-sm text-ink-2">
             {`${title.trim() || 'Il tuo cruciverba'} — ${result.puzzle.words.length} parole`}
             {result.unplaced.length > 0 && ` · ${result.unplaced.length} non inserite`}
           </p>
-          <div className="mt-4">
+          <div className="no-print mt-4">
             <CrosswordGame
               puzzle={result.puzzle}
               dateLabel={title.trim() || 'Il tuo cruciverba'}
@@ -191,7 +200,7 @@ export const CrosswordCreator: React.FC = () => {
             />
           </div>
           {result.hiddenCells.length > 0 && (
-            <div className="mt-4">
+            <div className="no-print mt-4">
               <p className="text-sm font-medium text-ink">Parola nascosta</p>
               <p className="mt-1 text-xs leading-relaxed text-ink-3">
                 Completa la griglia, poi ricopia qui le lettere delle caselle cerchiate, in ordine.
@@ -218,6 +227,14 @@ export const CrosswordCreator: React.FC = () => {
               )}
             </div>
           )}
+          <div className="print-only">
+            <PrintableSheet
+              puzzle={result.puzzle}
+              title={title.trim() || 'Il tuo cruciverba'}
+              hiddenCells={result.hiddenCells}
+            />
+          </div>
+
           <div className="no-print mt-4">
             <button
               type="button"
@@ -225,6 +242,13 @@ export const CrosswordCreator: React.FC = () => {
               className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
             >
               <Printer size={16} /> Stampa il cruciverba
+            </button>
+            <button
+              type="button"
+              onClick={downloadPdf}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink hover:bg-raised"
+            >
+              <Download size={16} /> Scarica PDF
             </button>
           </div>
         </div>
