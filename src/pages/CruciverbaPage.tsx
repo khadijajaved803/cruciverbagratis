@@ -1,0 +1,116 @@
+import React, { useMemo, useState } from 'react';
+import { SEOHead } from '../components/SEOHead';
+import { CrosswordGame } from '../components/CrosswordGame';
+import {
+  LEVELS,
+  addDays,
+  puzzleFor,
+  storedLevel,
+  type Level,
+} from '../lib/dailyPuzzle';
+
+interface CruciverbaPageProps {
+  onNavigate: (path: string) => void;
+}
+
+export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
+  const [level, setLevel] = useState<Level>(() => storedLevel() ?? 'medio');
+  const [offset, setOffset] = useState(0);
+
+  const today = useMemo(() => new Date(), []);
+  const puzzleDate = useMemo(() => addDays(today, offset), [today, offset]);
+  const puzzle = useMemo(() => puzzleFor(level, puzzleDate), [level, puzzleDate]);
+
+  const dateLabel = puzzleDate.toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const archiveDays = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  }, [today]);
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
+      <SEOHead
+        title="Cruciverba: gioca gratis online, ogni giorno un nuovo schema"
+        description="Cruciverba gratis online: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
+        canonicalPath="/cruciverba/"
+        type="website"
+      />
+
+      <p className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
+        {`Cruciverba del giorno — ${dateLabel}`}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-ink-2">
+        Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
+        registrazione.
+      </p>
+      <p className="tnum mt-2 text-[13px] text-ink-2">
+        {`Difficoltà: ${level} · ${puzzle.size} × ${puzzle.size} · ${puzzle.words.length} definizioni`}
+      </p>
+
+      <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
+        {LEVELS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => setLevel(l.id)}
+            aria-pressed={level === l.id}
+            className={`rounded-md px-4 py-1.5 text-sm ${
+              level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4">
+        <CrosswordGame
+          puzzle={puzzle}
+          dateLabel={dateLabel}
+          puzzleDate={puzzleDate}
+          onPlayTomorrow={() => setOffset(1)}
+          threeColumn
+        />
+      </div>
+
+      <section className="no-print mt-10" aria-label="Archivio">
+        <h2 className="font-display text-xl font-semibold text-ink">Archivio dei giorni passati</h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Gli ultimi 7 giorni, sempre gratis. Scegli un giorno e gioca il suo cruciverba.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {archiveDays.map((d, i) => {
+            const off = -i;
+            const label = d.toLocaleDateString('it-IT', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+            });
+            return (
+              <button
+                key={d.toISOString()}
+                type="button"
+                onClick={() => setOffset(off)}
+                aria-pressed={offset === off}
+                className={`tnum rounded-lg border px-3 py-2 text-sm ${
+                  offset === off
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-ink/15 bg-surface text-ink hover:bg-raised'
+                }`}
+              >
+                {i === 0 ? `Oggi · ${label}` : label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div aria-hidden="true" className="h-64 lg:hidden" />
+    </div>
+  );
+};

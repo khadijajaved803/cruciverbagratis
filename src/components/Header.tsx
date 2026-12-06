@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { setSoundEnabled, soundEnabled } from '../lib/sound';
 
 interface HeaderProps {
   currentPath: string;
@@ -7,7 +8,7 @@ interface HeaderProps {
 }
 
 const NAV_LINKS: { label: string; path: string }[] = [
-  { label: 'Cruciverba', path: '/' },
+  { label: 'Cruciverba', path: '/cruciverba/' },
   { label: 'Soluzioni', path: '/soluzioni-cruciverba/' },
   { label: 'Crea', path: '/crea-cruciverba-online/' },
   { label: 'Da stampare', path: '/cruciverba-da-stampare/' },
@@ -17,14 +18,33 @@ const NAV_LINKS: { label: string; path: string }[] = [
 
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => soundEnabled());
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const go = (path: string) => {
     setMenuOpen(false);
     onNavigate(path);
   };
 
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  };
+
   return (
-    <header className="border-b border-ink/10 bg-paper">
+    <header
+      className={`sticky top-0 z-50 border-b border-ink/10 bg-paper/95 backdrop-blur transition-shadow ${
+        scrolled ? 'shadow-[0_4px_16px_rgba(28,26,23,0.08)]' : ''
+      }`}
+    >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           <button
@@ -59,7 +79,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => go('/')}
+              onClick={toggleSound}
+              className="rounded-lg p-2 text-ink-2 hover:bg-raised hover:text-ink"
+              aria-label={soundOn ? 'Disattiva i suoni' : 'Attiva i suoni'}
+              aria-pressed={soundOn}
+              title={soundOn ? 'Suoni attivi' : 'Suoni disattivati'}
+            >
+              {soundOn ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => go('/cruciverba/')}
               className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark sm:block"
             >
               Gioca gratis
@@ -93,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             ))}
             <button
               type="button"
-              onClick={() => go('/')}
+              onClick={() => go('/cruciverba/')}
               className="mt-1 block w-full rounded-lg bg-accent px-3 py-2 text-left text-sm font-medium text-white"
             >
               Gioca gratis

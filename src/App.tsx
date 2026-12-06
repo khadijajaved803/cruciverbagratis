@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
+import { CruciverbaPage } from './pages/CruciverbaPage';
 import { BambiniPage } from './pages/BambiniPage';
 import { AnzianiPage } from './pages/AnzianiPage';
 import { StamparePage } from './pages/StamparePage';
@@ -10,8 +11,9 @@ import { CreaPage } from './pages/CreaPage';
 import { CrucipuzzlePage } from './pages/CrucipuzzlePage';
 import { FormatiPage } from './pages/FormatiPage';
 import { InglesePage } from './pages/InglesePage';
+import { playClick } from './lib/sound';
 
-// Small site, nine pages: pages are imported directly, one bundle, no
+// Small site, ten pages: pages are imported directly, one bundle, no
 // lazy loading and no loading flash. The prerender step writes static HTML
 // per route, so the first paint is real content.
 function normalizePath(path: string): string {
@@ -33,6 +35,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // A soft click sound on every button and link, everywhere on the site.
+  // Typing and the completion chime are played by the games themselves.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('button, a, [role="button"], input, select, textarea')) playClick();
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
   const handleNavigate = (path: string) => {
     const normalized = normalizePath(path);
     if (normalized !== currentPath) {
@@ -46,6 +59,8 @@ export default function App() {
     switch (currentPath) {
       case '/':
         return <HomePage onNavigate={handleNavigate} />;
+      case '/cruciverba/':
+        return <CruciverbaPage onNavigate={handleNavigate} />;
       case '/cruciverba-per-bambini/':
         return <BambiniPage onNavigate={handleNavigate} />;
       case '/cruciverba-per-anziani/':

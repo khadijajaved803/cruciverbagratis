@@ -5,7 +5,8 @@ interface FooterProps {
 }
 
 const LINKS: { label: string; path: string }[] = [
-  { label: 'Cruciverba del giorno', path: '/' },
+  { label: 'Home', path: '/' },
+  { label: 'Cruciverba del giorno', path: '/cruciverba/' },
   { label: 'Cruciverba per bambini', path: '/cruciverba-per-bambini/' },
   { label: 'Cruciverba per anziani', path: '/cruciverba-per-anziani/' },
   { label: 'Cruciverba da stampare', path: '/cruciverba-da-stampare/' },

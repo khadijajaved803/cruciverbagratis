@@ -29,7 +29,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 2,
         "answer": "CANE",
-        "clue": "Fa bau bau"
+        "clue": "🐶 Fa bau bau"
       },
       {
         "number": 2,
@@ -37,7 +37,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 1,
         "col": 2,
         "answer": "APE",
-        "clue": "Fa il miele"
+        "clue": "🐝 Fa il miele"
       },
       {
         "number": 3,
@@ -45,7 +45,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 2,
         "col": 5,
         "answer": "PESCE",
-        "clue": "Nuota nel mare"
+        "clue": "🐟 Nuota nel mare"
       },
       {
         "number": 4,
@@ -53,7 +53,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 1,
         "answer": "LEONE",
-        "clue": "Il re della savana"
+        "clue": "🦁 Il re della savana"
       },
       {
         "number": 4,
@@ -61,7 +61,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 1,
         "answer": "LUPO",
-        "clue": "Ulula di notte"
+        "clue": "🐺 Ulula di notte"
       },
       {
         "number": 5,
@@ -69,7 +69,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 3,
         "answer": "ORSO",
-        "clue": "Dorme in letargo"
+        "clue": "🐻 Dorme in letargo"
       },
       {
         "number": 6,
@@ -77,7 +77,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 6,
         "col": 0,
         "answer": "TOPO",
-        "clue": "Il gatto lo rincorre"
+        "clue": "🐭 Il gatto lo rincorre"
       }
     ]
   },
@@ -102,7 +102,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 1,
         "answer": "MIELE",
-        "clue": "Dolce, lo fanno le api"
+        "clue": "🍯 Dolce, lo fanno le api"
       },
       {
         "number": 1,
@@ -110,7 +110,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 1,
         "answer": "MELA",
-        "clue": "Una al giorno toglie il medico di torno"
+        "clue": "🍎 Una al giorno toglie il medico di torno"
       },
       {
         "number": 2,
@@ -118,7 +118,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 4,
         "answer": "LATTE",
-        "clue": "Lo dà la mucca"
+        "clue": "🥛 Lo dà la mucca"
       },
       {
         "number": 3,
@@ -126,7 +126,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 0,
         "answer": "CAROTA",
-        "clue": "La mangia il coniglio"
+        "clue": "🥕 La mangia il coniglio"
       },
       {
         "number": 4,
@@ -134,7 +134,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 2,
         "answer": "RISO",
-        "clue": "Bianco, si mangia con il cucchiaio"
+        "clue": "🍚 Bianco, si mangia con il cucchiaio"
       },
       {
         "number": 5,
@@ -142,7 +142,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 6,
         "col": 1,
         "answer": "UOVO",
-        "clue": "Lo fa la gallina"
+        "clue": "🥚 Lo fa la gallina"
       }
     ]
   },
@@ -167,7 +167,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 0,
         "answer": "NEVE",
-        "clue": "Bianca e fredda"
+        "clue": "❄️ Bianca e fredda"
       },
       {
         "number": 2,
@@ -175,7 +175,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 1,
         "answer": "ERBA",
-        "clue": "Cresce nel prato"
+        "clue": "🌱 Cresce nel prato"
       },
       {
         "number": 3,
@@ -183,7 +183,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 0,
         "col": 5,
         "answer": "CASA",
-        "clue": "Ci abitiamo"
+        "clue": "🏠 Ci abitiamo"
       },
       {
         "number": 4,
@@ -191,7 +191,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 2,
         "col": 3,
         "answer": "FIORE",
-        "clue": "Profuma in primavera"
+        "clue": "🌸 Profuma in primavera"
       },
       {
         "number": 5,
@@ -199,7 +199,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 0,
         "answer": "MATITA",
-        "clue": "Serve per scrivere"
+        "clue": "✏️ Serve per scrivere"
       },
       {
         "number": 5,
@@ -207,7 +207,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 3,
         "col": 0,
         "answer": "MARE",
-        "clue": "Ci si fa il bagno d'estate"
+        "clue": "🌊 Ci si fa il bagno d'estate"
       },
       {
         "number": 6,
@@ -215,7 +215,7 @@ export const KIDS_PUZZLES: KidsPuzzle[] = [
         "row": 6,
         "col": 2,
         "answer": "SEDIA",
-        "clue": "Ci si siede"
+        "clue": "🪑 Ci si siede"
       }
     ]
   }

@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
+import { playSuccess, playTick } from '../lib/sound';
 
 type Dir = 'across' | 'down';
 type Cell = { row: number; col: number };
@@ -46,6 +47,9 @@ interface CrosswordGameProps {
   hiddenCells?: { row: number; col: number; index: number }[];
   /** Larger letters and clues, for the seniors page. */
   largeText?: boolean;
+  /** Three-section layout: game in the first column, Orizzontali in the
+   *  second and Verticali in the third, each in its own panel. */
+  threeColumn?: boolean;
 }
 
 export const CrosswordGame: React.FC<CrosswordGameProps> = ({
@@ -57,6 +61,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   nextLabel,
   hiddenCells,
   largeText = false,
+  threeColumn = false,
 }) => {
   const size = puzzle.size;
   const [letters, setLetters] = useState<Record<string, string>>({});
@@ -175,6 +180,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   useEffect(() => {
     if (!allDone || completed) return;
     setCompleted(true);
+    playSuccess();
     if (!trackStreak) return;
     const today = dayKey(puzzleDate);
     try {
@@ -358,6 +364,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     }
     if (/^[a-zA-Z]$/.test(e.key)) {
       typeLetter(e.key);
+      playTick();
     }
   };
 
@@ -462,12 +469,20 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   const acrossWords = puzzle.words.filter((w) => w.direction === 'across');
   const downWords = puzzle.words.filter((w) => w.direction === 'down');
 
-  const clueList = (words: PuzzleWord[], dir: Dir, scrollable = false) => (
+  const clueList = (words: PuzzleWord[], dir: Dir, scrollable = false, tall = false) => (
     <div>
       <h3 className="mb-2 font-display text-base font-semibold text-ink">
         {dir === 'across' ? 'Orizzontali' : 'Verticali'}
       </h3>
-      <ul className={`space-y-0.5 ${scrollable ? 'lg:max-h-[216px] lg:overflow-y-auto lg:pr-2' : ''}`}>
+      <ul
+        className={`space-y-0.5 ${
+          scrollable
+            ? tall
+              ? 'lg:max-h-[380px] lg:overflow-y-auto lg:pr-2'
+              : 'lg:max-h-[216px] lg:overflow-y-auto lg:pr-2'
+            : ''
+        }`}
+      >
         {words.map((w) => {
           const done = (() => {
             for (let i = 0; i < w.answer.length; i++) {
@@ -485,6 +500,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                 onClick={() => {
                   setSelected({ row: w.row, col: w.col, dir: w.direction });
                   setMobileTab(w.direction);
+                  gridRef.current?.focus();
                 }}
                 className={`flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left leading-snug ${
                   largeText ? 'text-[17px]' : 'text-[15px]'
@@ -515,7 +531,13 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
 
   return (
     <div>
-      <div className="flex flex-col gap-8 lg:flex-row">
+      <div
+        className={
+          threeColumn
+            ? 'flex flex-col gap-6 lg:grid lg:grid-cols-[440px_minmax(0,1fr)_minmax(0,1fr)]'
+            : 'flex flex-col gap-8 lg:flex-row'
+        }
+      >
         <div className="w-full lg:w-[440px] lg:shrink-0">
           <div
             ref={gridRef}
@@ -722,10 +744,21 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
           </div>
         </div>
 
-        <div className="hidden w-full flex-1 space-y-6 lg:block lg:max-w-[420px]">
-          {clueList(acrossWords, 'across', true)}
-          {clueList(downWords, 'down', true)}
-        </div>
+        {threeColumn ? (
+          <>
+            <div className="hidden rounded-xl border border-ink/15 bg-surface p-4 shadow-sm lg:block">
+              {clueList(acrossWords, 'across', true, true)}
+            </div>
+            <div className="hidden rounded-xl border border-ink/15 bg-surface p-4 shadow-sm lg:block">
+              {clueList(downWords, 'down', true, true)}
+            </div>
+          </>
+        ) : (
+          <div className="hidden w-full flex-1 space-y-6 lg:block lg:max-w-[420px]">
+            {clueList(acrossWords, 'across', true)}
+            {clueList(downWords, 'down', true)}
+          </div>
+        )}
       </div>
 
       <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-paper px-3 pb-3 pt-2 lg:hidden">

@@ -1,52 +1,30 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
-import { CrosswordGame } from '../components/CrosswordGame';
 import { HOME_ARTICLE_HTML } from '../data/homeArticle';
-import { PUZZLES, type Puzzle } from '../data/puzzles';
-
-type Level = 'facile' | 'medio' | 'difficile';
-
-const LEVELS: { id: Level; label: string }[] = [
-  { id: 'facile', label: 'Facile' },
-  { id: 'medio', label: 'Medio' },
-  { id: 'difficile', label: 'Difficile' },
-];
-
-function puzzleFor(level: Level, date: Date): Puzzle {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const doy = Math.floor((date.getTime() - start.getTime()) / 86400000);
-  const list = PUZZLES.filter((p) => p.level === level);
-  return list[((doy % list.length) + list.length) % list.length];
-}
-
-function addDays(date: Date, days: number): Date {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
-}
+import { LEVELS, puzzleFor, storeLevel, type Level } from '../lib/dailyPuzzle';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
-  const [level, setLevel] = useState<Level>('medio');
-  const [offset, setOffset] = useState(0);
-
   const today = useMemo(() => new Date(), []);
-  const puzzleDate = useMemo(() => addDays(today, offset), [today, offset]);
-  const puzzle = useMemo(() => puzzleFor(level, puzzleDate), [level, puzzleDate]);
-
-  const dateLabel = puzzleDate.toLocaleDateString('it-IT', {
+  const dateLabel = today.toLocaleDateString('it-IT', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 
-  const archiveDays = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => addDays(today, -i));
-  }, [today]);
+  const playLevel = (level: Level) => {
+    storeLevel(level);
+    onNavigate('/cruciverba/');
+  };
+
+  const scrollToHowTo = () => {
+    document.getElementById('come-si-gioca')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
@@ -57,64 +35,64 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         type="website"
       />
 
-      <p className="font-display text-[24px] font-semibold leading-tight text-ink sm:text-[28px]">
-        {`Cruciverba del giorno — ${dateLabel}`}
-      </p>
-      <p className="tnum mt-2 text-[13px] text-ink-2">
-        {`Difficoltà: ${level} · ${puzzle.size} × ${puzzle.size} · ${puzzle.words.length} definizioni`}
-      </p>
-
-      <div className="no-print mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
-        {LEVELS.map((l) => (
-          <button
-            key={l.id}
-            type="button"
-            onClick={() => setLevel(l.id)}
-            aria-pressed={level === l.id}
-            className={`rounded-md px-4 py-1.5 text-sm ${
-              level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
-            }`}
-          >
-            {l.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        <CrosswordGame
-          puzzle={puzzle}
-          dateLabel={dateLabel}
-          puzzleDate={puzzleDate}
-          onPlayTomorrow={() => setOffset(1)}
-        />
-      </div>
-
-      <section className="no-print mt-10" aria-label="Archivio">
-        <h2 className="font-display text-xl font-semibold text-ink">Archivio dei giorni passati</h2>
-        <p className="mt-1 text-sm text-ink-2">
-          Gli ultimi 7 giorni, sempre gratis. Scegli un giorno e gioca il suo cruciverba.
+      <section aria-label="Cruciverba del giorno" className="pb-2 pt-4 sm:pt-8">
+        <p className="tnum text-[13px] font-medium tracking-wide text-accent">
+          {`Cruciverba del giorno — ${dateLabel}`}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {archiveDays.map((d, i) => {
-            const off = -i;
-            const label = d.toLocaleDateString('it-IT', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-            });
+        <p className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
+          Il cruciverba del giorno ti aspetta.
+        </p>
+        <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
+          Ogni mattina un nuovo schema in italiano: facile, medio e difficile. Gratis, senza app
+          e senza registrazione, sul computer e sul telefono.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('/cruciverba/')}
+            className="flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-white hover:bg-accent-dark"
+          >
+            Gioca ora <ArrowRight size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={scrollToHowTo}
+            className="rounded-lg border border-ink/15 bg-surface px-5 py-3 text-base text-ink hover:bg-raised"
+          >
+            Come si gioca
+          </button>
+        </div>
+      </section>
+
+      <section aria-label="Scegli il livello" className="mt-8">
+        <h2 className="font-display text-xl font-semibold text-ink">Scegli il livello di oggi</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {LEVELS.map((l) => {
+            const p = puzzleFor(l.id, today);
             return (
               <button
-                key={d.toISOString()}
+                key={l.id}
                 type="button"
-                onClick={() => setOffset(off)}
-                aria-pressed={offset === off}
-                className={`tnum rounded-lg border px-3 py-2 text-sm ${
-                  offset === off
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-ink/15 bg-surface text-ink hover:bg-raised'
-                }`}
+                onClick={() => playLevel(l.id)}
+                className="group rounded-xl border border-ink/15 bg-surface p-5 text-left shadow-sm transition hover:border-ink/30 hover:bg-raised"
               >
-                {i === 0 ? `Oggi · ${label}` : label}
+                <span className="flex items-center justify-between">
+                  <span className="font-display text-lg font-semibold text-ink">{l.label}</span>
+                  <ArrowRight
+                    size={18}
+                    className="text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-accent"
+                  />
+                </span>
+                <span className="tnum mt-1 block text-sm text-ink-2">
+                  {`${p.size} × ${p.size} · ${p.words.length} definizioni`}
+                </span>
+                <span className="mt-2 block text-sm leading-relaxed text-ink-2">
+                  {l.id === 'facile'
+                    ? 'Parole corte e definizioni semplici, per cominciare.'
+                    : l.id === 'medio'
+                      ? 'Lo schema del giorno, per chi gioca ogni giorno.'
+                      : 'Griglia grande e tante parole, per i più bravi.'}
+                </span>
               </button>
             );
           })}
@@ -161,8 +139,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         className="article-content mt-12"
         dangerouslySetInnerHTML={{ __html: HOME_ARTICLE_HTML }}
       />
-
-      <div aria-hidden="true" className="h-64 lg:hidden" />
     </div>
   );
 };
