@@ -545,7 +545,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
             onKeyDown={handleKeyDown}
             role="grid"
             aria-label="Cruciverba"
-            className="grid w-full select-none gap-px border border-ink/15 bg-ink/15 outline-none"
+            className="grid w-full select-none gap-px overflow-hidden rounded-md border border-ink/20 bg-ink/25 shadow-sm outline-none"
             style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
           >
             {puzzle.grid.map((rowStr, r) =>
@@ -580,7 +580,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                     } ${isWrong ? 'text-accent underline decoration-accent' : 'text-ink'}`}
                   >
                     {num !== undefined && (
-                      <span className="tnum absolute left-[2px] top-[1px] text-[8px] leading-none text-ink-3 sm:text-[9px]">
+                      <span className="tnum absolute left-[2px] top-[1px] text-[8px] leading-none text-ink-2 sm:text-[9px]">
                         {num}
                       </span>
                     )}

@@ -55,7 +55,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
 
   const renderGrid = (filled: boolean) => (
     <div
-      className="grid w-full"
+      className="grid w-full gap-px bg-white"
       style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
       role="presentation"
     >

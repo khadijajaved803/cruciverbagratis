@@ -59,18 +59,22 @@ export async function downloadPuzzlePdf(
 
   const drawGrid = (yTop: number, filled: boolean): number => {
     const cell = contentW / size;
+    // Inset every cell a little: adjacent black cells stay distinct boxes
+    // separated by a thin white line, instead of merging into one solid block.
+    const inset = 0.3;
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
-        const x = margin + c * cell;
-        const y = yTop + r * cell;
+        const x = margin + c * cell + inset;
+        const y = yTop + r * cell + inset;
+        const w = cell - inset * 2;
         const ch = puzzle.grid[r][c];
         if (ch === '#') {
           doc.setFillColor(0, 0, 0);
-          doc.rect(x, y, cell, cell, 'F');
+          doc.rect(x, y, w, w, 'F');
         } else {
           doc.setDrawColor(0, 0, 0);
           doc.setLineWidth(0.2);
-          doc.rect(x, y, cell, cell, 'S');
+          doc.rect(x, y, w, w, 'S');
           const num = numbers.get(`${r},${c}`);
           if (num !== undefined) {
             doc.setFont('helvetica', 'normal');
@@ -81,18 +85,18 @@ export async function downloadPuzzlePdf(
           if (hi !== undefined) {
             doc.setDrawColor(179, 39, 45);
             doc.setLineWidth(0.3);
-            doc.circle(x + cell - 2.8, y + 2.8, 2.2, 'S');
+            doc.circle(x + w - 2.8, y + 2.8, 2.2, 'S');
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(6);
             doc.setTextColor(179, 39, 45);
-            doc.text(String(hi), x + cell - 2.8, y + 4.8, { align: 'center' });
+            doc.text(String(hi), x + w - 2.8, y + 4.8, { align: 'center' });
             doc.setTextColor(0, 0, 0);
           }
           if (filled) {
-            const fs = Math.max(7, cell * 0.55);
+            const fs = Math.max(7, w * 0.55);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(fs);
-            doc.text(ch, x + cell / 2, y + cell / 2 + fs * 0.35, { align: 'center' });
+            doc.text(ch, x + w / 2, y + w / 2 + fs * 0.35, { align: 'center' });
           }
         }
       }
