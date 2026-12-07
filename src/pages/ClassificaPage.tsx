@@ -145,10 +145,10 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
     return (
       <div
         key={entry.nickname}
-        className={`rounded-xl border p-4 text-center ${
+        className={`rounded-xl border text-center ${
           first
-            ? 'border-ink bg-ink text-paper sm:order-2'
-            : 'border-ink/15 bg-surface sm:order-' + (rank === 2 ? '1' : '3')
+            ? 'border-ink bg-ink p-4 text-paper sm:order-2 sm:py-6'
+            : 'border-ink/15 bg-surface p-4 sm:order-' + (rank === 2 ? '1' : '3')
         }`}
       >
         <p className="flex items-center justify-center gap-1.5">
@@ -166,13 +166,13 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
           </span>
         </p>
         <p
-          className={`mt-2 truncate font-display text-xl font-semibold ${
-            first ? 'text-paper' : 'text-ink'
+          className={`mt-2 truncate font-display font-semibold ${
+            first ? 'text-2xl text-paper' : 'text-xl text-ink'
           }`}
         >
           {entry.nickname}
         </p>
-        <p className={`tnum mt-1 font-display text-3xl font-semibold ${first ? 'text-paper' : 'text-accent'}`}>
+        <p className={`tnum mt-1 font-display font-semibold ${first ? 'text-4xl text-paper' : 'text-3xl text-accent'}`}>
           {entry.points.toLocaleString('it-IT')}
         </p>
         <p className={`mt-0.5 text-xs ${first ? 'text-paper/70' : 'text-ink-3'}`}>punti</p>
@@ -180,7 +180,7 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
     );
   };
   return (
-    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+    <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1.25fr_1fr]">
       {ordered.map((entry, i) => card(entry, i + 1))}
     </div>
   );
