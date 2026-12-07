@@ -181,7 +181,7 @@ export const CinqueIndiziGame: React.FC<{ date?: Date }> = ({ date }) => {
         <div className="mt-4">
           <p className="tnum text-sm font-medium text-ink">
             Indizio {pair + 1} di 5
-            {' · '}Coppie indovinate: {correctCount} di {pair}
+            {' · '}Coppie indovinate: {correctCount} di 5
           </p>
           <div className="mt-3 rounded-xl border border-ink/15 bg-surface p-4">
             <p className="text-sm text-ink-2">

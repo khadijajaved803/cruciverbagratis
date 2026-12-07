@@ -45,9 +45,14 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
 
   const archiveDays = useMemo(() => pastArchiveDays(today), [today]);
   // L'archivio mostra gli ultimi 30 giorni passati (oggi escluso); la data
-  // scelta diventa lo spostamento in giorni da oggi.
+  // scelta diventa lo spostamento in giorni da oggi. Le date vanno
+  // confrontate a mezzanotte locale: `today` ha l'orario corrente, mentre
+  // la data scelta è a mezzanotte, e senza normalizzare la differenza in
+  // giorni si arrotonda al giorno sbagliato (es. alle 21:48 il 5 dicembre
+  // dista -2,91 giorni e diventa -3 invece di -2).
   const selectArchiveDay = (d: Date) => {
-    setOffset(Math.round((d.getTime() - today.getTime()) / 86400000));
+    const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+    setOffset(Math.round((startOfDay(d).getTime() - startOfDay(today).getTime()) / 86400000));
   };
 
   return (
