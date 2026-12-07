@@ -266,21 +266,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 <Trophy size={18} /> Classifica
               </button>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Livelli di oggi">
-              {LEVELS.map((l) => {
-                const p = puzzleFor(l.id, today);
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => playLevel(l.id)}
-                    className="rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink shadow-sm transition hover:border-ink/30 hover:bg-raised"
-                  >
-                    {`${l.label} · ${p.size} × ${p.size} · ${p.words.length} parole`}
-                  </button>
-                );
-              })}
-            </div>
           </div>
           <HeroCrossword onPlay={() => onNavigate('/cruciverba/')} />
         </div>
