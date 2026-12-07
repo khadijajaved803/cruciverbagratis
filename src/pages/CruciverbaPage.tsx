@@ -66,13 +66,14 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
       />
 
       <div className="article-content no-print">
-        <h1>{`${CRUCIVERBA_H1_TEXT} — ${dateLabel}`}</h1>
+        <h1>{CRUCIVERBA_H1_TEXT}</h1>
       </div>
-      {offset < 0 && (
-        <p className="no-print mt-1 text-sm font-medium text-accent">
-          Partita dell'archivio: non assegna punti.
-        </p>
-      )}
+      <p className="no-print mt-1 text-sm font-medium text-ink-2">
+        {dateLabel}
+        {offset < 0 && (
+          <span className="font-medium text-accent"> · Partita dell'archivio: non assegna punti.</span>
+        )}
+      </p>
       <p className="no-print mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
         registrazione.

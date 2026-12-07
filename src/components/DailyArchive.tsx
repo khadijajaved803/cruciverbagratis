@@ -124,7 +124,7 @@ export const DailyArchive: React.FC<DailyArchiveProps> = ({
 
   return (
     <section className="no-print mt-10" aria-label="Archivio">
-      <h2 className="font-display text-xl font-semibold text-ink">Archivio dei giorni passati</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">Archivio dei giorni passati</h2>
       <p className="mt-1 text-sm text-ink-2">
         Gli ultimi 30 giorni, sempre gratis. Tocca l'icona del calendario e scegli un giorno. Le
         partite dell'archivio sono solo per divertimento e non assegnano punti.

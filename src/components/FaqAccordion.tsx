@@ -49,7 +49,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ items, sectionId = '
               </button>
               {isOpen && (
                 <div
-                  className="article-content px-5 pb-5 text-[15px] leading-relaxed text-ink-2"
+                  className="article-content px-5 pb-5 text-base leading-relaxed text-ink-2"
                   dangerouslySetInnerHTML={{ __html: it.a }}
                 />
               )}

@@ -60,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               aria-hidden="true"
               className="h-10 w-10 rounded-xl shadow-sm ring-1 ring-ink/10"
             />
-            <span className="font-display text-[22px] font-semibold leading-none text-ink">
+            <span className="font-display text-[20px] font-semibold leading-none text-ink">
               Cruciverba <span className="text-accent">Gratis</span>
             </span>
           </button>

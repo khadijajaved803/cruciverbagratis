@@ -340,7 +340,7 @@ export const CryptogramGame: React.FC<{ date?: Date }> = ({ date }) => {
       </div>
 
       {status === 'playing' && (
-        <div className="mt-4 space-y-1.5" role="group" aria-label="Tastiera">
+        <div className="mt-4 hidden space-y-1.5 pointer-coarse:block" role="group" aria-label="Tastiera">
           {KEY_ROWS.map((row) => (
             <div key={row} className="flex gap-1.5">
               {row.split('').map((ch) => (

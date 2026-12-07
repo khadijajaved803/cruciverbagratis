@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { getNickname, saveNickname, submitScore } from '../lib/leaderboard';
+import React, { useEffect, useRef, useState } from 'react';
+import { getNickname, saveNickname, submitScore, syncLocalBests } from '../lib/leaderboard';
 import type { GameId } from '../lib/points';
 
 interface PublishScoreProps {
@@ -20,6 +20,33 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
   const [done, setDone] = useState(false);
   const [kept, setKept] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [autoSubmitting, setAutoSubmitting] = useState(false);
+  const autoTried = useRef(false);
+
+  // Se il giocatore ha già scelto un soprannome (cioè ha già pubblicato
+  // una volta), il punteggio si pubblica da solo: non deve premere
+  // "Pubblica" dopo ogni gioco, e i punti di tutti i giochi arrivano in
+  // classifica. Se non c'è un soprannome salvato, si mostra il modulo
+  // come prima. Se l'invio automatico fallisce, si mostra il modulo con
+  // l'errore, così il giocatore può riprovare a mano.
+  useEffect(() => {
+    if (!isToday || points <= 0) return;
+    if (autoTried.current) return;
+    const saved = getNickname().trim();
+    if (!saved) return;
+    autoTried.current = true;
+    setAutoSubmitting(true);
+    submitScore(saved, gameId, points, date).then((result) => {
+      setAutoSubmitting(false);
+      if (result.ok) {
+        setKept(result.kept ?? points);
+        setDone(true);
+        void syncLocalBests();
+      } else {
+        setError(result.error ?? 'Non si riesce a pubblicare il punteggio. Riprova.');
+      }
+    });
+  }, [isToday, points, gameId, date]);
 
   if (!isToday || points <= 0) return null;
 
@@ -37,6 +64,7 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
       saveNickname(name);
       setKept(result.kept ?? points);
       setDone(true);
+      void syncLocalBests();
     } else {
       setError(result.error ?? 'Non si riesce a pubblicare il punteggio. Riprova.');
     }
@@ -50,6 +78,14 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
           <span className="tnum font-medium text-accent">{kept} punti</span> nella classifica
           pubblica.
         </p>
+      </div>
+    );
+  }
+
+  if (autoSubmitting) {
+    return (
+      <div className="mt-3 rounded-lg border border-ink/15 bg-raised p-3">
+        <p className="text-sm text-ink-2">Pubblicazione del punteggio in corso...</p>
       </div>
     );
   }

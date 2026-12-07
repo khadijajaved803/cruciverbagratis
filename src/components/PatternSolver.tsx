@@ -57,7 +57,7 @@ export const PatternSolver: React.FC = () => {
 
   return (
     <div className="rounded-xl border border-ink/15 bg-surface p-4 sm:p-5">
-      <h2 className="font-display text-xl font-semibold text-ink">Risolutore di schemi</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">Risolutore di schemi</h2>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Scrivi le lettere che conosci e usa <strong>?</strong> per quelle che non conosci.
         Esempio: <strong>CA??A</strong> trova CALMA, CARTA, CASSA.

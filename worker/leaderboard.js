@@ -17,7 +17,29 @@ const GAME_IDS = new Set([
   'parola-del-giorno',
   'sette-lettere',
   'cruciverba-crittografato',
+  'catena-di-parole',
+  'cinque-indizi',
+  'quattro-gruppi',
 ]);
+
+// Punteggio massimo possibile per gioco, dalla logica dei giochi sul
+// sito: oltre questo valore il punteggio non può essere reale, quindi
+// viene rifiutato. Catena: 6 parole nascoste × 100 + 50 di bonus tempo;
+// cruciverba e anagrammi e crittografato: 100 + 50 di bonus tempo;
+// parola del giorno: 100 + 20 per tentativo rimasto (6 tentativi).
+const GAME_MAX_POINTS = {
+  cruciverba: 150,
+  crucipuzzle: 100,
+  impiccato: 160,
+  anagrammi: 150,
+  quiz: 120,
+  'parola-del-giorno': 200,
+  'sette-lettere': 150,
+  'cruciverba-crittografato': 150,
+  'catena-di-parole': 650,
+  'cinque-indizi': 200,
+  'quattro-gruppi': 200,
+};
 
 const ALLOWED_ORIGINS = new Set([
   'https://cruciverbagratis.pages.dev',
@@ -109,6 +131,13 @@ async function handleSubmit(request, env, origin) {
   const points = body.points;
   if (typeof points !== 'number' || !Number.isInteger(points) || points < 0 || points > 1000) {
     return errorResponse('Punti non validi: un numero intero da 0 a 1000.', 400, origin);
+  }
+  // Oltre il massimo possibile per quel gioco il punteggio non può essere
+  // reale (per esempio 200 a quiz, che ne vale al massimo 120): viene
+  // rifiutato, così nessuno può gonfiare la classifica a mano.
+  const maxPoints = GAME_MAX_POINTS[gameId];
+  if (maxPoints !== undefined && points > maxPoints) {
+    return errorResponse('Punti non validi: troppi per questo gioco.', 400, origin);
   }
   const date = body.date;
   if (typeof date !== 'string' || !isValidDate(date)) {

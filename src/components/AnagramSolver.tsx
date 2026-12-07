@@ -68,7 +68,7 @@ export const AnagramSolver: React.FC = () => {
 
   return (
     <div className="rounded-xl border border-ink/15 bg-surface p-4 sm:p-5">
-      <h2 className="font-display text-xl font-semibold text-ink">Risolutore di anagrammi</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">Risolutore di anagrammi</h2>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         Scrivi le lettere che hai: il risolutore trova tutte le parole italiane che si possono
         formare con quelle lettere. Esempio: <strong>CANE</strong> trova CANE, CAN, ANCE, ACE.

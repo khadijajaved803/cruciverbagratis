@@ -149,13 +149,13 @@ const PointsSection: React.FC<{ onNavigate: (path: string) => void }> = ({ onNav
 
   return (
     <section className="mt-10" aria-label="I tuoi punti" id="punti">
-      <h2 className="font-display text-xl font-semibold text-ink">I tuoi punti</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">I tuoi punti</h2>
       <p className="mt-1 text-sm text-ink-2">
         I punti si guadagnano completando i giochi del giorno, una sola volta al giorno per
         gioco. Restano in questo browser, senza account.
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-ink/15 bg-surface p-4">
+        <div className="rounded-xl border border-ink/15 bg-surface p-4 shadow-sm">
           <p className="flex items-center gap-1.5 text-sm text-ink-2">
             <Star size={16} className="text-accent" fill="currentColor" aria-hidden="true" />
             Punti totali
@@ -164,7 +164,7 @@ const PointsSection: React.FC<{ onNavigate: (path: string) => void }> = ({ onNav
             {points.total.toLocaleString('it-IT')}
           </p>
         </div>
-        <div className="rounded-xl border border-ink/15 bg-surface p-4">
+        <div className="rounded-xl border border-ink/15 bg-surface p-4 shadow-sm">
           <p className="text-sm text-ink-2">Punti di oggi</p>
           <p className="tnum mt-1 font-display text-3xl font-semibold text-ink">
             {todayPoints.toLocaleString('it-IT')}
@@ -176,7 +176,7 @@ const PointsSection: React.FC<{ onNavigate: (path: string) => void }> = ({ onNav
           Non hai ancora punti. Gioca al cruciverba del giorno per guadagnare i primi punti.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-ink/10 rounded-xl border border-ink/15 bg-surface px-4">
+        <ul className="mt-3 divide-y divide-ink/10 rounded-xl border border-ink/15 bg-surface px-4 shadow-sm">
           {GAMES.map((g) => {
             const best = points.byGame[g.id]?.best;
             return (
@@ -232,7 +232,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section aria-label="Cruciverba del giorno" className="pb-2 pt-4 sm:pt-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="tnum text-[13px] font-medium tracking-wide text-accent">
+            <p className="tnum inline-flex rounded-full bg-accent/10 px-3 py-1 text-[13px] font-medium tracking-wide text-accent">
               {`Cruciverba del giorno — ${dateLabel}`}
             </p>
             <h1 className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
@@ -272,7 +272,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       <section aria-label="Scegli il livello" className="mt-8">
-        <h2 className="font-display text-xl font-semibold text-ink">Scegli il livello di oggi</h2>
+        <h2 className="font-display text-2xl font-semibold text-ink">Scegli il livello di oggi</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {LEVELS.map((l) => {
             const p = puzzleFor(l.id, today);
@@ -311,7 +311,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           {TRUST_ITEMS.map((item) => (
             <div
               key={item.title}
-              className="flex items-start gap-3 rounded-xl border border-ink/15 bg-surface p-4"
+              className="flex items-start gap-3 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm"
             >
               <item.icon size={20} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
               <div>
@@ -324,7 +324,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       <section className="no-print mt-10" aria-label="Tutti i giochi">
-        <h2 className="font-display text-xl font-semibold text-ink">Tutti i giochi</h2>
+        <h2 className="font-display text-2xl font-semibold text-ink">Tutti i giochi</h2>
         <p className="mt-1 text-sm text-ink-2">
           Undici giochi di parole, un nuovo gioco ogni giorno. Tutti gratis, senza account.
         </p>

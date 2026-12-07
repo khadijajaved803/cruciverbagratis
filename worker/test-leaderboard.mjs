@@ -78,10 +78,16 @@ r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', poin
 check('punteggio più alto sovrascrive (kept 150)', r.status === 200 && r.data.kept === 150, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'quiz', points: 80, date: today });
 check('altro gioco, stesso soprannome -> 200', r.status === 200 && r.data.kept === 80, JSON.stringify(r.data));
-r = await call('POST', '/submit', { nickname: 'Anna', gameId: 'impiccato', points: 200, date: today });
-check('altro soprannome -> 200', r.status === 200 && r.data.kept === 200, JSON.stringify(r.data));
-r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 170, date: yesterday });
-check('ieri accettato -> 200', r.status === 200 && r.data.kept === 170, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Anna', gameId: 'impiccato', points: 160, date: today });
+check('altro soprannome -> 200 (160 è il massimo per impiccato)', r.status === 200 && r.data.kept === 160, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 155, date: yesterday });
+check('ieri accettato -> 200', r.status === 200 && r.data.kept === 155, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Luigi', gameId: 'catena-di-parole', points: 10, date: today });
+check('nuovo gioco catena-di-parole -> 200', r.status === 200 && r.data.kept === 10, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Luigi', gameId: 'cinque-indizi', points: 20, date: today });
+check('nuovo gioco cinque-indizi -> 200', r.status === 200 && r.data.kept === 20, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Luigi', gameId: 'quattro-gruppi', points: 30, date: today });
+check('nuovo gioco quattro-gruppi -> 200', r.status === 200 && r.data.kept === 30, JSON.stringify(r.data));
 
 console.log('Invii non validi rifiutati');
 const bad = [
@@ -91,6 +97,10 @@ const bad = [
   ['gioco non valido', { nickname: 'Mario', gameId: 'sudoku', points: 10, date: today }],
   ['punti negativi', { nickname: 'Mario', gameId: 'impiccato', points: -1, date: today }],
   ['punti oltre 1000', { nickname: 'Mario', gameId: 'impiccato', points: 1001, date: today }],
+  ['punti oltre il massimo per impiccato (160)', { nickname: 'Mario', gameId: 'impiccato', points: 161, date: today }],
+  ['punti oltre il massimo per quiz (120)', { nickname: 'Mario', gameId: 'quiz', points: 121, date: today }],
+  ['punti oltre il massimo per catena (650)', { nickname: 'Mario', gameId: 'catena-di-parole', points: 651, date: today }],
+  ['punti oltre il massimo per parola del giorno (200)', { nickname: 'Mario', gameId: 'parola-del-giorno', points: 201, date: today }],
   ['punti non interi', { nickname: 'Mario', gameId: 'impiccato', points: 10.5, date: today }],
   ['punti come stringa', { nickname: 'Mario', gameId: 'impiccato', points: '10', date: today }],
   ['data vecchia', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: old }],
@@ -114,18 +124,28 @@ console.log('Classifica');
 r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1');
 check('oggi -> 200 con entries', r.status === 200 && Array.isArray(r.data.entries), JSON.stringify(r.data));
 const anna = r.data.entries.find((e) => e.nickname === 'Anna');
-check('Anna oggi: 200 punti, solo impiccato', anna && anna.points === 200 && anna.games.impiccato === 200 && !anna.games.quiz, JSON.stringify(anna));
+check('Anna oggi: 160 punti, solo impiccato', anna && anna.points === 160 && anna.games.impiccato === 160 && !anna.games.quiz, JSON.stringify(anna));
 const mario = r.data.entries.find((e) => e.nickname === 'Mario');
 check('Mario oggi: 150 + 80 = 230, con dettaglio per gioco', mario && mario.points === 230 && mario.games.impiccato === 150 && mario.games.quiz === 80, JSON.stringify(mario));
-check('Mario 230 primo, Anna 200 seconda', r.data.entries[0].nickname === 'Mario' && r.data.entries[1].nickname === 'Anna', JSON.stringify(r.data.entries.map((e) => e.nickname)));
+check('Mario 230 primo, Anna 160 seconda', r.data.entries[0].nickname === 'Mario' && r.data.entries[1].nickname === 'Anna', JSON.stringify(r.data.entries.map((e) => e.nickname)));
+const luigi = r.data.entries.find((e) => e.nickname === 'Luigi');
+check('Luigi oggi: 10 + 20 + 30 = 60, con i tre giochi nuovi', luigi && luigi.points === 60 && luigi.games['catena-di-parole'] === 10 && luigi.games['cinque-indizi'] === 20 && luigi.games['quattro-gruppi'] === 30, JSON.stringify(luigi));
 check('cache di 60 secondi', (r.headers.get('Cache-Control') || '').includes('max-age=60'), r.headers.get('Cache-Control'));
 
 r = await call('GET', '/leaderboard?scope=all', undefined, '1.1.1.1');
 const marioAll = r.data.entries.find((e) => e.nickname === 'Mario');
-check('sempre: Mario impiccato = miglior tra oggi e ieri (170)', marioAll && marioAll.games.impiccato === 170 && marioAll.points === 250, JSON.stringify(marioAll));
+check('sempre: Mario impiccato = miglior tra oggi e ieri (155)', marioAll && marioAll.games.impiccato === 155 && marioAll.points === 235, JSON.stringify(marioAll));
 
 r = await call('GET', '/leaderboard?scope=all&game=impiccato', undefined, '1.1.1.1');
-check('per gioco: solo impiccato, Anna prima (200)', r.status === 200 && r.data.entries[0].nickname === 'Anna' && r.data.entries[0].games.impiccato === 200 && Object.keys(r.data.entries[0].games).length === 1, JSON.stringify(r.data.entries.slice(0, 2)));
+check('per gioco: solo impiccato, Anna prima (160)', r.status === 200 && r.data.entries[0].nickname === 'Anna' && r.data.entries[0].games.impiccato === 160 && Object.keys(r.data.entries[0].games).length === 1, JSON.stringify(r.data.entries.slice(0, 2)));
+
+console.log('Massimo per gioco (al limite accettato)');
+r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'catena-di-parole', points: 650, date: today }, '7.7.7.7');
+check('catena al massimo (650) -> 200', r.status === 200 && r.data.kept === 650, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'parola-del-giorno', points: 200, date: today }, '7.7.7.7');
+check('parola del giorno al massimo (200) -> 200', r.status === 200 && r.data.kept === 200, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'impiccato', points: 160, date: today }, '7.7.7.7');
+check('impiccato al massimo (160) -> 200', r.status === 200 && r.data.kept === 160, JSON.stringify(r.data));
 r = await call('GET', '/leaderboard?scope=all&game=sudoku', undefined, '1.1.1.1');
 check('gioco non valido in lettura -> 400', r.status === 400, JSON.stringify(r.data));
 

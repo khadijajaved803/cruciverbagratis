@@ -796,7 +796,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
         )}
       </div>
 
-      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-paper px-3 pb-3 pt-2 lg:hidden">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 hidden border-t border-ink/15 bg-paper px-3 pb-3 pt-2 pointer-coarse:block">
         <div className="mx-auto max-w-[480px] space-y-1.5">
           <div className="flex gap-1.5">
             {ACCENTED.map((ch) => (

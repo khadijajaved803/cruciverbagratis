@@ -5,9 +5,16 @@ import {
   fetchLeaderboard,
   GAME_IDS,
   GAME_NAMES,
+  getNickname,
+  syncLocalBests,
   type LeaderboardEntry,
 } from '../lib/leaderboard';
 import type { GameId } from '../lib/points';
+
+// La classifica mostra solo i primi 10 posti. Chi è sotto il decimo posto
+// vede comunque la propria posizione in fondo alla sezione, ma solo lui:
+// dipende dal soprannome salvato nel suo browser.
+const TOP_N = 10;
 
 interface ClassificaPageProps {
   onNavigate: (path: string) => void;
@@ -92,6 +99,33 @@ function RankingList({
   );
 }
 
+// La posizione del giocatore che sta guardando, se è sotto i primi 10:
+// la vede solo lui, perché dipende dal soprannome salvato nel suo browser.
+function MyPositionRow({
+  entries,
+  nickname,
+}: {
+  entries: LeaderboardEntry[];
+  nickname: string;
+}) {
+  if (!nickname) return null;
+  const idx = entries.findIndex((e) => e.nickname === nickname);
+  if (idx < TOP_N) return null;
+  const entry = entries[idx];
+  if (!entry) return null;
+  return (
+    <div className="mt-3 rounded-xl border border-accent/40 bg-highlight px-3 py-2.5">
+      <p className="text-sm text-ink">
+        La tua posizione: <span className="tnum font-semibold text-accent">#{idx + 1}</span>
+        <span className="mx-2 text-ink-3">·</span>
+        <span className="font-medium">{entry.nickname}</span>
+        <span className="mx-2 text-ink-3">·</span>
+        <span className="tnum font-medium">{entry.points.toLocaleString('it-IT')} punti</span>
+      </p>
+    </div>
+  );
+}
+
 // Il podio di oggi: i primi tre in tre schede, con il primo al centro e
 // più in evidenza. Su telefono le schede sono in fila, primo, secondo e
 // terzo; su desktop il primo sta in mezzo.
@@ -152,9 +186,12 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   const [all, setAll] = useState<LeaderboardEntry[] | null>(null);
   const [perGame, setPerGame] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
   const [error, setError] = useState(false);
+  const [myNickname] = useState(() => getNickname());
 
   useEffect(() => {
     let cancelled = false;
+    // Recupera i giochi vinti quando la pubblicazione era ancora manuale.
+    void syncLocalBests();
     (async () => {
       const [todayRes, allRes] = await Promise.allSettled([
         fetchLeaderboard('today'),
@@ -187,6 +224,8 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   const loading = !error && (today === null || all === null);
   const todayEntries = today ?? [];
   const allEntries = all ?? [];
+  const todayTop = todayEntries.slice(0, TOP_N);
+  const allTop = allEntries.slice(0, TOP_N);
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
@@ -217,7 +256,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
       {!loading && !error && (
         <>
           <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Giocatori in classifica">
-            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4">
+            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm">
               <Users size={20} className="shrink-0 text-accent" aria-hidden="true" />
               <div>
                 <p className="tnum font-display text-2xl font-semibold text-ink">
@@ -226,7 +265,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
                 <p className="text-sm text-ink-2">giocatori in classifica oggi</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4">
+            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm">
               <Trophy size={20} className="shrink-0 text-accent" aria-hidden="true" />
               <div>
                 <p className="tnum font-display text-2xl font-semibold text-ink">
@@ -238,9 +277,10 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
           </div>
 
           <section className="mt-10" aria-label="Classifica di oggi">
-            <h2 className="font-display text-xl font-semibold text-ink">Oggi</h2>
+            <h2 className="font-display text-2xl font-semibold text-ink">Oggi</h2>
             <p className="mt-1 text-sm text-ink-2">
-              I migliori punteggi di oggi, sommati su tutti i giochi.
+              I migliori punteggi di oggi, sommati su tutti i giochi. Mostriamo i primi 10
+              posti.
             </p>
             {todayEntries.length === 0 ? (
               <p className="mt-3 py-3 text-sm text-ink-2">
@@ -248,37 +288,39 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               </p>
             ) : (
               <>
-                <Podium entries={todayEntries} />
-                {todayEntries.length > 3 && (
-                  <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1">
+                <Podium entries={todayTop} />
+                {todayTop.length > 3 && (
+                  <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1 shadow-sm">
                     <RankingList
-                      entries={todayEntries.slice(3)}
+                      entries={todayTop.slice(3)}
                       emptyText=""
                       startRank={4}
                     />
                   </div>
                 )}
+                <MyPositionRow entries={todayEntries} nickname={myNickname} />
               </>
             )}
           </section>
 
           <section className="mt-10" aria-label="Classifica di sempre">
-            <h2 className="font-display text-xl font-semibold text-ink">Sempre</h2>
+            <h2 className="font-display text-2xl font-semibold text-ink">Sempre</h2>
             <p className="mt-1 text-sm text-ink-2">
               I migliori punteggi di sempre: per ogni giocatore, il miglior punteggio in ogni
-              gioco.
+              gioco. Mostriamo i primi 10 posti.
             </p>
-            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1">
+            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1 shadow-sm">
               <RankingList
-                entries={allEntries}
+                entries={allTop}
                 emptyText="Nessun punteggio ancora. Gioca e pubblica il tuo!"
                 highlightTop
               />
             </div>
+            <MyPositionRow entries={allEntries} nickname={myNickname} />
           </section>
 
           <section className="mt-10" aria-label="I migliori per gioco">
-            <h2 className="font-display text-xl font-semibold text-ink">I migliori per gioco</h2>
+            <h2 className="font-display text-2xl font-semibold text-ink">I migliori per gioco</h2>
             <p className="mt-1 text-sm text-ink-2">
               I primi cinque soprannomi per ogni gioco, di sempre.
             </p>
@@ -286,7 +328,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               {GAME_IDS.map((g) => (
                 <div
                   key={g}
-                  className="rounded-xl border border-ink/15 bg-surface px-1 py-3"
+                  className="rounded-xl border border-ink/15 bg-surface px-1 py-3 shadow-sm"
                 >
                   <h3 className="px-3 font-display text-base font-semibold text-ink">
                     {GAME_NAMES[g]}

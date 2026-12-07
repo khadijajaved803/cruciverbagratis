@@ -166,7 +166,7 @@ export const CondividiPage: React.FC<PageProps> = ({ onNavigate }) => {
         canonicalPath="/condividi/"
         noindex
       />
-      <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">{title}</h1>
+      <h1 className="font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[44px]">{title}</h1>
 
       {status === 'loading' && (
         <p className="mt-4 text-sm leading-relaxed text-ink-2">Caricamento del cruciverba...</p>

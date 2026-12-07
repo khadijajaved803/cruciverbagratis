@@ -245,7 +245,7 @@ export const WordleGame: React.FC<{ date?: Date }> = ({ date }) => {
       )}
 
       {status === 'playing' && (
-        <div className="mt-5 space-y-1.5" role="group" aria-label="Tastiera">
+        <div className="mt-5 hidden space-y-1.5 pointer-coarse:block" role="group" aria-label="Tastiera">
           {KEY_ROWS.map((row) => (
             <div key={row} className="flex gap-1.5">
               {row.split('').map((ch) => {

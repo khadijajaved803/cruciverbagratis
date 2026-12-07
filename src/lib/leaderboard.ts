@@ -3,7 +3,7 @@
 // Dopo la pubblicazione del Worker, mettere qui l'URL vero
 // (quello *.workers.dev). Finché il Worker non è pubblicato, le chiamate
 // falliscono e il sito mostra il messaggio di classifica non disponibile.
-import type { GameId } from './points';
+import { getPoints, type GameId } from './points';
 
 export const LEADERBOARD_API_URL = 'https://cruciverba-leaderboard.muhammadammarjaved877.workers.dev';
 
@@ -107,4 +107,43 @@ export async function fetchLeaderboard(
   const res = await fetch(`${LEADERBOARD_API_URL}/leaderboard?${params.toString()}`);
   if (!res.ok) throw new Error('leaderboard unavailable');
   return (await res.json()) as LeaderboardResponse;
+}
+
+// Sincronizza i migliori punteggi locali di oggi e ieri con la classifica
+// pubblica, per chi ha già scelto un soprannome. Serve a recuperare i
+// giochi vinti quando la pubblicazione era ancora manuale (e quindi un
+// gioco non pubblicato non arrivava mai in classifica): senza questo
+// passaggio quei punti resterebbero solo sul dispositivo. Gira al massimo
+// una volta per caricamento della pagina; i giochi più vecchi di ieri non
+// si possono inviare, perché il Worker accetta solo oggi e ieri.
+let localBestsSynced = false;
+
+function localDayStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+export async function syncLocalBests(): Promise<void> {
+  if (localBestsSynced) return;
+  const nickname = getNickname().trim();
+  if (!nickname) return;
+  localBestsSynced = true;
+  const store = getPoints();
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const allowed = new Set([localDayStr(now), localDayStr(yesterday)]);
+  const jobs: Promise<unknown>[] = [];
+  for (const [gameId, gp] of Object.entries(store.byGame) as [
+    GameId,
+    { total: number; best: number },
+  ][]) {
+    const best = gp?.best ?? 0;
+    if (best <= 0) continue;
+    const awardedDate = store.awarded[gameId];
+    if (!awardedDate || !allowed.has(awardedDate)) continue;
+    jobs.push(submitScore(nickname, gameId, best, awardedDate));
+  }
+  await Promise.allSettled(jobs);
 }

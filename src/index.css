@@ -4,7 +4,7 @@
    accent, quiet hairlines. No gradients, no glows, no coloured shadows. */
 @theme {
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Fredoka', 'IBM Plex Sans', sans-serif;
+  --font-display: 'Baloo 2', 'IBM Plex Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --color-paper: #FAF7F0;
   --color-surface: #FFFFFF;
@@ -46,21 +46,28 @@ html {
    no typography plugin, so article elements get explicit classes here. */
 .article-content h1 {
   font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1.25;
-  font-weight: 600;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin-bottom: 16px;
+}
+@media (min-width: 640px) {
+  .article-content h1 {
+    font-size: 44px;
+  }
 }
 .article-content h2 {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1.3;
-  font-weight: 600;
-  margin-top: 40px;
+  font-weight: 700;
+  margin-top: 48px;
   margin-bottom: 12px;
   scroll-margin-top: 24px;
 }
 .article-content p {
+  font-size: 17px;
   line-height: 1.65;
   margin-bottom: 16px;
   color: #1C1A17;
