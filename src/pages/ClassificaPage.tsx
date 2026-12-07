@@ -148,7 +148,7 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
         className={`rounded-xl border text-center ${
           first
             ? 'border-ink bg-ink p-4 text-paper sm:order-2 sm:py-6'
-            : 'border-ink/15 bg-surface p-4 sm:order-' + (rank === 2 ? '1' : '3')
+            : 'border-ink/15 bg-surface p-4 ' + (rank === 2 ? 'sm:order-1' : 'sm:order-3')
         }`}
       >
         <p className="flex items-center justify-center gap-1.5">
