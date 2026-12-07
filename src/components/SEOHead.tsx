@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-export const SITE_URL = 'https://cruciverbagratis.online';
+export const SITE_URL = 'https://cruciverbagratis.pages.dev';
 
 interface SEOHeadProps {
   title: string;
