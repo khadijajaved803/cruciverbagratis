@@ -150,7 +150,7 @@ export const HeroCrossword: React.FC<HeroCrosswordProps> = ({ onPlay }) => {
                     </span>
                   )}
                   <span
-                    className={`absolute inset-0 flex items-center justify-center font-display text-[28px] font-medium leading-none text-ink transition-opacity duration-200 ${
+                    className={`absolute inset-0 flex items-center justify-center font-scramble text-[28px] leading-none text-ink transition-opacity duration-200 ${
                       revealed ? 'opacity-100' : 'opacity-0'
                     }`}
                   >

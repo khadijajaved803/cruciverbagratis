@@ -232,12 +232,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section aria-label="Cruciverba del giorno" className="pb-2 pt-4 sm:pt-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="tnum inline-flex rounded-full bg-accent/10 px-3 py-1 text-[13px] font-medium tracking-wide text-accent">
-              {`Cruciverba del giorno — ${dateLabel}`}
-            </p>
-            <h1 className="mt-3 max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
+            <h1 className="max-w-[720px] font-display text-[34px] font-semibold leading-[1.1] text-ink sm:text-[48px]">
               {HOME_H1_TEXT}
             </h1>
+            <p className="mt-3 text-sm font-medium text-ink-2">
+              {`Cruciverba del giorno — ${dateLabel}`}
+            </p>
             <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
               Il cruciverba del giorno ti aspetta. Ogni mattina un nuovo schema in italiano,
               facile, medio e difficile. Gratis, senza app e senza registrazione, sul computer e
@@ -265,6 +265,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               >
                 <Trophy size={18} /> Classifica
               </button>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Livelli di oggi">
+              {LEVELS.map((l) => {
+                const p = puzzleFor(l.id, today);
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => playLevel(l.id)}
+                    className="rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm text-ink shadow-sm transition hover:border-ink/30 hover:bg-raised"
+                  >
+                    {`${l.label} · ${p.size} × ${p.size} · ${p.words.length} parole`}
+                  </button>
+                );
+              })}
             </div>
           </div>
           <HeroCrossword onPlay={() => onNavigate('/cruciverba/')} />
