@@ -164,6 +164,37 @@ r = await call('GET', '/puzzle?id=troppo-lungo', undefined, '1.1.1.1');
 check('codice non valido -> 400', r.status === 400, JSON.stringify(r.data));
 r = await call('GET', '/puzzle', undefined, '1.1.1.1');
 check('codice assente -> 400', r.status === 400, JSON.stringify(r.data));
+console.log('Cruciverba condivisi con posizione (link nuovi)');
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const posStr = (list) =>
+  list.map(([r, c, d]) => B62[r * 2 + (d === 'down' ? 1 : 0)] + B62[c]).join('');
+const goodPositionedPuzzle = {
+  t: 'Cruciverba di laurea',
+  s: 15,
+  w: [
+    ['TESI', 'Il documento più salvato del computer'],
+    ['PIZZA', 'Con pomodoro e mozzarella'],
+    ['TRENO', 'Viaggia sui binari'],
+  ],
+  h: 'LAUREATO',
+  p: posStr([[7, 5, 'across'], [3, 9, 'down'], [10, 2, 'across']]),
+};
+r = await call('POST', '/puzzle', { puzzle: goodPositionedPuzzle }, '5.5.5.5');
+check('creazione con posizioni -> 200 con id di 6 caratteri', r.status === 200 && typeof r.data.id === 'string' && /^[A-Za-z0-9]{6}$/.test(r.data.id), JSON.stringify(r.data));
+const posId = r.data.id;
+r = await call('GET', `/puzzle?id=${posId}`, undefined, '1.1.1.1');
+check('lettura -> 200 con le posizioni intatte', r.status === 200 && r.data.p === goodPositionedPuzzle.p && r.data.w.length === 3, JSON.stringify(r.data));
+const badPositioned = [
+  ['stringa troppo corta', { t: 'X', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '', p: 'ab' }],
+  ['stringa troppo lunga', { t: 'X', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '', p: 'abcdef' }],
+  ['carattere fuori alfabeto', { t: 'X', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '', p: 'a!cd' }],
+  ['riga fuori griglia', { t: 'X', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '', p: posStr([[15, 5, 'across'], [2, 3, 'down']]) }],
+  ['parola che non entra', { t: 'X', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '', p: posStr([[7, 12, 'across'], [2, 3, 'down']]) }],
+];
+for (const [name, body] of badPositioned) {
+  const res = await call('POST', '/puzzle', { puzzle: body }, '6.6.6.6');
+  check(`${name} -> 400`, res.status === 400, JSON.stringify(res.data));
+}
 const badPuzzles = [
   ['parola con minuscole', { t: 'X', s: 15, w: [['Tesi', 'Clue'], ['PIZZA', 'Clue']], h: '' }],
   ['parola troppo corta', { t: 'X', s: 15, w: [['A', 'Clue'], ['PIZZA', 'Clue']], h: '' }],

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Medal, Trophy, Users } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import {
   fetchLeaderboard,
@@ -15,16 +16,42 @@ interface ClassificaPageProps {
 // La classifica pubblica: i punteggi di tutti i giocatori, con un
 // soprannome e senza account. I dati arrivano dal Worker; finché il
 // Worker non è pubblicato, la pagina mostra il messaggio di classifica
-// non disponibile e resta comunque leggibile.
+// non disponibile e resta comunque leggibile. Il disegno prende spunto
+// dalla classifica di Cruciverba Lab (podio dei primi tre, righe con
+// numero di posizione e punti ben visibili), ma è nostro: carta, inchiostro
+// e rosso, senza copie di testi o marchi altrui.
 
-function EntryRow({ entry, rank }: { entry: LeaderboardEntry; rank: number }) {
+function RankMedal({ rank }: { rank: number }) {
+  if (rank === 1) {
+    return <Trophy size={16} className="shrink-0 text-accent" aria-hidden="true" />;
+  }
+  if (rank === 2 || rank === 3) {
+    return <Medal size={16} className="shrink-0 text-ink-2" aria-hidden="true" />;
+  }
+  return null;
+}
+
+function EntryRow({
+  entry,
+  rank,
+  highlight,
+}: {
+  entry: LeaderboardEntry;
+  rank: number;
+  highlight?: boolean;
+}) {
   const played = (Object.keys(entry.games) as GameId[])
     .filter((g) => entry.games[g] !== undefined)
     .map((g) => `${GAME_NAMES[g]} ${entry.games[g]}`);
   return (
-    <li className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
+    <li
+      className={`flex items-baseline justify-between gap-3 px-3 py-2.5 text-sm ${
+        highlight ? 'rounded-lg bg-highlight' : ''
+      }`}
+    >
       <span className="flex min-w-0 items-baseline gap-2.5">
         <span className="tnum w-6 shrink-0 text-right font-medium text-ink-3">{rank}.</span>
+        <RankMedal rank={rank} />
         <span className="min-w-0">
           <span className="block truncate font-medium text-ink">{entry.nickname}</span>
           {played.length > 0 && (
@@ -40,9 +67,13 @@ function EntryRow({ entry, rank }: { entry: LeaderboardEntry; rank: number }) {
 function RankingList({
   entries,
   emptyText,
+  startRank = 1,
+  highlightTop = false,
 }: {
   entries: LeaderboardEntry[];
   emptyText: string;
+  startRank?: number;
+  highlightTop?: boolean;
 }) {
   if (entries.length === 0) {
     return <p className="py-3 text-sm text-ink-2">{emptyText}</p>;
@@ -50,9 +81,69 @@ function RankingList({
   return (
     <ol className="divide-y divide-ink/10">
       {entries.map((entry, i) => (
-        <EntryRow key={`${entry.nickname}-${i}`} entry={entry} rank={i + 1} />
+        <EntryRow
+          key={`${entry.nickname}-${i}`}
+          entry={entry}
+          rank={startRank + i}
+          highlight={highlightTop && startRank + i <= 3}
+        />
       ))}
     </ol>
+  );
+}
+
+// Il podio di oggi: i primi tre in tre schede, con il primo al centro e
+// più in evidenza. Su telefono le schede sono in fila, primo, secondo e
+// terzo; su desktop il primo sta in mezzo.
+function Podium({ entries }: { entries: LeaderboardEntry[] }) {
+  const top = entries.slice(0, 3);
+  if (top.length === 0) return null;
+  const ordered = [top[0], top[1], top[2]].filter(
+    (e): e is LeaderboardEntry => e !== undefined,
+  );
+  const card = (entry: LeaderboardEntry, rank: number) => {
+    const first = rank === 1;
+    return (
+      <div
+        key={entry.nickname}
+        className={`rounded-xl border p-4 text-center ${
+          first
+            ? 'border-ink bg-ink text-paper sm:order-2'
+            : 'border-ink/15 bg-surface sm:order-' + (rank === 2 ? '1' : '3')
+        }`}
+      >
+        <p className="flex items-center justify-center gap-1.5">
+          {first ? (
+            <Trophy size={20} className="text-accent" aria-hidden="true" />
+          ) : (
+            <Medal size={20} className="text-ink-2" aria-hidden="true" />
+          )}
+          <span
+            className={`font-display text-lg font-semibold ${
+              first ? 'text-paper' : 'text-ink'
+            }`}
+          >
+            {rank}º
+          </span>
+        </p>
+        <p
+          className={`mt-2 truncate font-display text-xl font-semibold ${
+            first ? 'text-paper' : 'text-ink'
+          }`}
+        >
+          {entry.nickname}
+        </p>
+        <p className={`tnum mt-1 font-display text-3xl font-semibold ${first ? 'text-paper' : 'text-accent'}`}>
+          {entry.points.toLocaleString('it-IT')}
+        </p>
+        <p className={`mt-0.5 text-xs ${first ? 'text-paper/70' : 'text-ink-3'}`}>punti</p>
+      </div>
+    );
+  };
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      {ordered.map((entry, i) => card(entry, i + 1))}
+    </div>
   );
 }
 
@@ -94,6 +185,8 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   }, []);
 
   const loading = !error && (today === null || all === null);
+  const todayEntries = today ?? [];
+  const allEntries = all ?? [];
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
@@ -123,17 +216,50 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
 
       {!loading && !error && (
         <>
-          <section className="mt-8" aria-label="Classifica di oggi">
+          <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Giocatori in classifica">
+            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4">
+              <Users size={20} className="shrink-0 text-accent" aria-hidden="true" />
+              <div>
+                <p className="tnum font-display text-2xl font-semibold text-ink">
+                  {todayEntries.length.toLocaleString('it-IT')}
+                </p>
+                <p className="text-sm text-ink-2">giocatori in classifica oggi</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4">
+              <Trophy size={20} className="shrink-0 text-accent" aria-hidden="true" />
+              <div>
+                <p className="tnum font-display text-2xl font-semibold text-ink">
+                  {allEntries.length.toLocaleString('it-IT')}
+                </p>
+                <p className="text-sm text-ink-2">giocatori in classifica di sempre</p>
+              </div>
+            </div>
+          </div>
+
+          <section className="mt-10" aria-label="Classifica di oggi">
             <h2 className="font-display text-xl font-semibold text-ink">Oggi</h2>
             <p className="mt-1 text-sm text-ink-2">
               I migliori punteggi di oggi, sommati su tutti i giochi.
             </p>
-            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-4">
-              <RankingList
-                entries={today ?? []}
-                emptyText="Nessun punteggio oggi. Gioca e pubblica il tuo!"
-              />
-            </div>
+            {todayEntries.length === 0 ? (
+              <p className="mt-3 py-3 text-sm text-ink-2">
+                Nessun punteggio oggi. Gioca e pubblica il tuo!
+              </p>
+            ) : (
+              <>
+                <Podium entries={todayEntries} />
+                {todayEntries.length > 3 && (
+                  <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1">
+                    <RankingList
+                      entries={todayEntries.slice(3)}
+                      emptyText=""
+                      startRank={4}
+                    />
+                  </div>
+                )}
+              </>
+            )}
           </section>
 
           <section className="mt-10" aria-label="Classifica di sempre">
@@ -142,10 +268,11 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               I migliori punteggi di sempre: per ogni giocatore, il miglior punteggio in ogni
               gioco.
             </p>
-            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-4">
+            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1">
               <RankingList
-                entries={all ?? []}
+                entries={allEntries}
                 emptyText="Nessun punteggio ancora. Gioca e pubblica il tuo!"
+                highlightTop
               />
             </div>
           </section>
@@ -159,9 +286,9 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               {GAME_IDS.map((g) => (
                 <div
                   key={g}
-                  className="rounded-xl border border-ink/15 bg-surface px-4 py-3"
+                  className="rounded-xl border border-ink/15 bg-surface px-1 py-3"
                 >
-                  <h3 className="font-display text-base font-semibold text-ink">
+                  <h3 className="px-3 font-display text-base font-semibold text-ink">
                     {GAME_NAMES[g]}
                   </h3>
                   <RankingList

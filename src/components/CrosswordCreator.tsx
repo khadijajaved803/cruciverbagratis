@@ -11,6 +11,7 @@ import {
   buildShortPuzzleUrl,
   copyText,
   createShortPuzzleLink,
+  encodePositions,
   encodeSharedPuzzle,
   readEditShared,
   validateSharedPuzzle,
@@ -90,8 +91,8 @@ export const CrosswordCreator: React.FC = () => {
     build(edit.text, edit.hidden, edit.size);
   }, [build]);
 
-  // Il cruciverba da condividere: le parole inserite nella griglia, con il
-  // titolo e la parola nascosta. La griglia si ricostruisce da queste parole.
+  // Il cruciverba da condividere: le parole inserite nella griglia, con le
+  // posizioni esatte viste qui, così chi apre il link vede lo stesso schema.
   const shareData = useMemo<SharedPuzzleData | null>(() => {
     if (!result) return null;
     const data: SharedPuzzleData = {
@@ -99,6 +100,7 @@ export const CrosswordCreator: React.FC = () => {
       s: result.puzzle.size,
       w: result.puzzle.words.map((w) => [w.answer, w.clue] as [string, string]),
       h: normalizeAnswer(hidden).slice(0, 20),
+      p: encodePositions(result.puzzle.words),
     };
     return validateSharedPuzzle(data) ? data : null;
   }, [result, title, hidden]);

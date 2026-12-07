@@ -10,8 +10,9 @@ import { SEOHead } from '../components/SEOHead';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { PrintableSheet } from '../components/PrintableSheet';
 import { downloadPuzzlePdf } from '../lib/puzzlePdf';
-import { buildPuzzle, type BuildResult } from '../lib/crosswordBuilder';
+import { buildPuzzle, buildPuzzleFromPositions, type BuildResult } from '../lib/crosswordBuilder';
 import {
+  decodePositions,
   decodeSharedPuzzle,
   saveEditShared,
   validateSharedPuzzle,
@@ -46,8 +47,27 @@ export const CondividiPage: React.FC<PageProps> = ({ onNavigate }) => {
   const [notice, setNotice] = useState('');
 
   const loadData = useCallback((shared: SharedPuzzleData, id: string) => {
-    const entries = shared.w.map(([answer, clue]) => ({ answer, clue }));
-    const result = buildPuzzle(entries, shared.s, shared.h);
+    // Con le posizioni, la griglia è quella esatta del creatore: stesse
+    // caselle nere, stesse parole, stessi numeri. Senza posizioni (link
+    // vecchi), la griglia si ricostruisce dalle parole come prima.
+    const positions = decodePositions(shared);
+    const result = positions
+      ? buildPuzzleFromPositions(
+          shared.w.map(([answer, clue], i) => ({
+            answer,
+            clue,
+            row: positions[i].row,
+            col: positions[i].col,
+            dir: positions[i].direction === 'across' ? 0 : 1,
+          })),
+          shared.s,
+          shared.h,
+        )
+      : buildPuzzle(
+          shared.w.map(([answer, clue]) => ({ answer, clue })),
+          shared.s,
+          shared.h,
+        );
     if (!result) {
       setStatus('error');
       setErrorMsg('Non si riesce a costruire questo cruciverba.');

@@ -238,7 +238,31 @@ function hasBadCharsPuzzle(s) {
 }
 
 // Le stesse regole del sito (src/lib/sharePuzzle.ts): un link non può mai
-// iniettare HTML o parole fuori formato.
+// iniettare HTML o parole fuori formato. Ogni parola è [risposta, definizione];
+// le posizioni, se ci sono, sono una stringa p di 2 caratteri base62 per
+// parola, nello stesso ordine di w: primo carattere = riga × 2 + (verticale
+// ? 1 : 0), secondo = colonna. I link vecchi non hanno p.
+const POSITION_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+function decodePositionsPuzzle(data) {
+  if (typeof data.p !== 'string') return null;
+  if (data.p.length !== 2 * data.w.length) return null;
+  const out = [];
+  for (let i = 0; i < data.w.length; i++) {
+    const v = POSITION_ALPHABET.indexOf(data.p[2 * i]);
+    const col = POSITION_ALPHABET.indexOf(data.p[2 * i + 1]);
+    if (v < 0 || col < 0) return null;
+    const row = Math.floor(v / 2);
+    const direction = v % 2 === 1 ? 'down' : 'across';
+    const answer = data.w[i][0];
+    if (row < 0 || row >= data.s || col < 0 || col >= data.s) return null;
+    if (direction === 'across' && col + answer.length > data.s) return null;
+    if (direction === 'down' && row + answer.length > data.s) return null;
+    out.push({ row, col, direction });
+  }
+  return out;
+}
+
 function validatePuzzle(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
   if (typeof data.t !== 'string' || data.t.trim().length < 1 || data.t.length > 100) return false;
@@ -255,6 +279,7 @@ function validatePuzzle(data) {
     if (typeof clue !== 'string' || clue.length > 200) return false;
     if (hasBadCharsPuzzle(clue)) return false;
   }
+  if (data.p !== undefined && decodePositionsPuzzle(data) === null) return false;
   if (typeof data.h !== 'string' || data.h.length > 20) return false;
   if (data.h !== '' && !/^[A-Z]+$/.test(data.h)) return false;
   return true;

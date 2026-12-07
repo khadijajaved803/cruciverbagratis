@@ -7,11 +7,23 @@
 //     un codice corto. Serve il Worker; se il Worker non risponde, il link
 //     completo funziona comunque.
 // Il formato del cruciverba condiviso è compatto:
-//   { t: titolo, s: dimensione, w: [[risposta, definizione], ...], h: parola nascosta }
-// La griglia si ricostruisce da queste parole quando si apre il link.
+//   { t: titolo, s: dimensione, w: [[risposta, definizione], ...],
+//     h: parola nascosta, p: "posizioni" }
+// Le posizioni (p) sono 2 caratteri per parola, nello stesso ordine di w:
+// primo carattere = riga × 2 + (verticale ? 1 : 0), secondo = colonna, in
+// base62. Sono quelle della griglia vista da chi ha creato il cruciverba:
+// chi apre il link vede esattamente lo stesso schema, non uno ricostruito.
+// Le posizioni in chiaro ([risposta, definizione, riga, colonna, direzione])
+// sono state scartate: misurate, un link di 30 parole arrivava a 1.980
+// caratteri, a 20 dal limite di 2.000; con la stringa compatta sono 1.887.
+// I link vecchi, senza p, funzionano ancora: la griglia si ricostruisce
+// dalle parole come prima.
 import { deflateSync, inflateSync } from 'fflate';
 import { SITE_URL } from '../components/SEOHead';
 import { LEADERBOARD_API_URL } from './leaderboard';
+
+/** Una parola del cruciverba condiviso: [risposta, definizione]. */
+export type SharedWordEntry = [answer: string, clue: string];
 
 export interface SharedPuzzleData {
   /** Titolo del cruciverba. */
@@ -19,9 +31,66 @@ export interface SharedPuzzleData {
   /** Dimensione della griglia: 11, 15 o 21. */
   s: number;
   /** [risposta, definizione] per ogni parola. */
-  w: [string, string][];
+  w: SharedWordEntry[];
   /** Parola nascosta (può essere vuota). */
   h: string;
+  /** Posizioni delle parole, 2 caratteri per parola, nello stesso ordine
+   *  di w. Assente nei link vecchi (solo parole e definizioni). */
+  p?: string;
+}
+
+/** La forma minima che serve per leggere le posizioni. */
+export interface PositionedPuzzle {
+  w: readonly SharedWordEntry[];
+  s: number;
+  p?: string;
+}
+
+const POSITION_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+/** Codifica le posizioni in una stringa corta: 2 caratteri per parola.
+ *  Riga e colonna vanno da 0 a 20, quindi ogni valore sta in un carattere
+ *  base62. Primo carattere: riga × 2 + (verticale ? 1 : 0); secondo: colonna. */
+export function encodePositions(
+  words: readonly { row: number; col: number; direction: 'across' | 'down' }[],
+): string {
+  let out = '';
+  for (const w of words) {
+    out += POSITION_ALPHABET[w.row * 2 + (w.direction === 'down' ? 1 : 0)];
+    out += POSITION_ALPHABET[w.col];
+  }
+  return out;
+}
+
+/** Decodifica le posizioni di un cruciverba condiviso. Null se il link è
+ *  vecchio (senza posizioni) o se le posizioni sono rotte: lunghezza
+ *  sbagliata, caratteri fuori alfabeto, riga o colonna fuori griglia,
+ *  parola che non entra nella griglia. */
+export function decodePositions(
+  data: PositionedPuzzle,
+): { row: number; col: number; direction: 'across' | 'down' }[] | null {
+  if (typeof data.p !== 'string') return null;
+  if (data.p.length !== 2 * data.w.length) return null;
+  const out: { row: number; col: number; direction: 'across' | 'down' }[] = [];
+  for (let i = 0; i < data.w.length; i++) {
+    const v = POSITION_ALPHABET.indexOf(data.p[2 * i]);
+    const col = POSITION_ALPHABET.indexOf(data.p[2 * i + 1]);
+    if (v < 0 || col < 0) return null;
+    const row = Math.floor(v / 2);
+    const direction = v % 2 === 1 ? 'down' : 'across';
+    const answer = data.w[i][0];
+    if (row < 0 || row >= data.s || col < 0 || col >= data.s) return null;
+    if (direction === 'across' && col + answer.length > data.s) return null;
+    if (direction === 'down' && row + answer.length > data.s) return null;
+    out.push({ row, col, direction });
+  }
+  return out;
+}
+
+/** Vero se il cruciverba ha le posizioni: chi apre il link vede la stessa
+ *  griglia del creatore. Falso per i link vecchi (solo parole e definizioni). */
+export function hasPositions(data: SharedPuzzleData): boolean {
+  return decodePositions(data) !== null;
 }
 
 const MAX_WORDS = 30;
@@ -55,6 +124,17 @@ export function validateSharedPuzzle(data: unknown): data is SharedPuzzleData {
     seen.add(answer);
     if (typeof clue !== 'string' || clue.length > MAX_CLUE) return false;
     if (hasBadChars(clue)) return false;
+  }
+  // Le posizioni, se ci sono, devono valere per tutte le parole: stessa
+  // lunghezza, caratteri validi, riga e colonna dentro la griglia, parola
+  // che entra. Un link vecchio non ha p ed è valido così.
+  if (d.p !== undefined) {
+    const ok = decodePositions({
+      w: d.w as SharedWordEntry[],
+      s: d.s as number,
+      p: d.p as string | undefined,
+    });
+    if (ok === null) return false;
   }
   if (typeof d.h !== 'string' || d.h.length > MAX_HIDDEN) return false;
   if (d.h !== '' && !/^[A-Z]+$/.test(d.h)) return false;

@@ -4,18 +4,26 @@ interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
-const LINKS: { label: string; path: string }[] = [
+type FooterLink = { label: string; path: string };
+
+const IMPORTANT_LINKS: FooterLink[] = [
   { label: 'Home', path: '/' },
-  { label: 'Classifica', path: '/classifica/' },
   { label: 'Cruciverba del giorno', path: '/cruciverba/' },
-  { label: 'Cruciverba per bambini', path: '/cruciverba-per-bambini/' },
-  { label: 'Cruciverba per anziani', path: '/cruciverba-per-anziani/' },
-  { label: 'Cruciverba da stampare', path: '/cruciverba-da-stampare/' },
-  { label: 'Soluzioni cruciverba', path: '/soluzioni-cruciverba/' },
-  { label: 'Crea cruciverba online', path: '/crea-cruciverba-online/' },
+  { label: 'Soluzioni', path: '/soluzioni-cruciverba/' },
+  { label: 'Crea', path: '/crea-cruciverba-online/' },
+  { label: 'Da stampare', path: '/cruciverba-da-stampare/' },
+  { label: 'Bambini', path: '/cruciverba-per-bambini/' },
+  { label: 'Anziani', path: '/cruciverba-per-anziani/' },
+  { label: 'Inglese', path: '/cruciverba-in-inglese/' },
   { label: 'Crucipuzzle', path: '/crucipuzzle/' },
-  { label: 'Impiccato online', path: '/impiccato/' },
-  { label: 'Anagrammi online', path: '/anagrammi/' },
+  { label: 'Schema libero', path: '/cruciverba-schema-libero/' },
+];
+
+const GAME_LINKS: FooterLink[] = [
+  { label: 'Cruciverba', path: '/cruciverba/' },
+  { label: 'Crucipuzzle', path: '/crucipuzzle/' },
+  { label: 'Impiccato', path: '/impiccato/' },
+  { label: 'Anagrammi', path: '/anagrammi/' },
   { label: 'Quiz di parole', path: '/quiz-di-parole/' },
   { label: 'Parola del giorno', path: '/parola-del-giorno/' },
   { label: 'Sette lettere', path: '/sette-lettere/' },
@@ -23,16 +31,52 @@ const LINKS: { label: string; path: string }[] = [
   { label: 'Catena di parole', path: '/catena-di-parole/' },
   { label: 'Cinque indizi', path: '/cinque-indizi/' },
   { label: 'Quattro gruppi', path: '/quattro-gruppi/' },
-  { label: 'Parole crociate a schema libero', path: '/cruciverba-schema-libero/' },
-  { label: 'Cruciverba in inglese', path: '/cruciverba-in-inglese/' },
+  { label: 'Classifica', path: '/classifica/' },
 ];
+
+const LEGAL_LINKS: FooterLink[] = [
+  { label: 'Chi siamo', path: '/chi-siamo/' },
+  { label: 'Contatti', path: '/contatti/' },
+  { label: 'Privacy', path: '/privacy/' },
+  { label: 'Termini di utilizzo', path: '/termini/' },
+  { label: 'Disclaimer', path: '/disclaimer/' },
+];
+
+function FooterColumn({
+  heading,
+  links,
+  onNavigate,
+}: {
+  heading: string;
+  links: FooterLink[];
+  onNavigate: (path: string) => void;
+}) {
+  return (
+    <nav aria-label={heading}>
+      <p className="font-display text-sm font-semibold text-ink">{heading}</p>
+      <ul className="mt-3 space-y-2">
+        {links.map((link) => (
+          <li key={`${heading}-${link.path}`}>
+            <button
+              type="button"
+              onClick={() => onNavigate(link.path)}
+              className="text-sm text-ink-2 hover:text-ink"
+            >
+              {link.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="border-t border-ink/10 bg-paper">
       <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:justify-between">
-          <div className="max-w-sm">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
             <div className="flex items-center gap-2.5">
               <img
                 src="/favicon.svg"
@@ -46,27 +90,27 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ink-2">
               Cruciverba online gratis in italiano: il cruciverba del giorno,
-              da stampare, per bambini e per anziani, soluzioni e crea cruciverba,
-              impiccato, anagrammi, quiz di parole, parola del giorno, sette
-              lettere e cruciverba crittografato.
+              da stampare, per bambini e per anziani, soluzioni e crea
+              cruciverba. Undici giochi di parole gratuiti nel browser,
+              dal cruciverba all&apos;impiccato, con la classifica dei
+              giocatori pi&ugrave; bravi.
             </p>
           </div>
-          <nav aria-label="Pagine del sito">
-            <p className="text-sm font-medium text-ink">Pagine</p>
-            <ul className="mt-3 space-y-2">
-              {LINKS.map((link) => (
-                <li key={link.path}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(link.path)}
-                    className="text-sm text-ink-2 hover:text-ink"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <FooterColumn
+            heading="Pagine importanti"
+            links={IMPORTANT_LINKS}
+            onNavigate={onNavigate}
+          />
+          <FooterColumn
+            heading="Giochi"
+            links={GAME_LINKS}
+            onNavigate={onNavigate}
+          />
+          <FooterColumn
+            heading="Legali"
+            links={LEGAL_LINKS}
+            onNavigate={onNavigate}
+          />
         </div>
         <p className="mt-10 border-t border-ink/10 pt-6 text-xs text-ink-3">
           Cruciverba Gratis — giochi di parole in italiano, gratis nel browser.

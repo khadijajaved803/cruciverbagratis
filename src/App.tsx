@@ -22,9 +22,14 @@ import { CinqueIndiziPage } from './pages/CinqueIndiziPage';
 import { QuattroGruppiPage } from './pages/QuattroGruppiPage';
 import { ClassificaPage } from './pages/ClassificaPage';
 import { CondividiPage } from './pages/CondividiPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { TerminiPage } from './pages/TerminiPage';
+import { ChiSiamoPage } from './pages/ChiSiamoPage';
+import { ContattiPage } from './pages/ContattiPage';
+import { DisclaimerPage } from './pages/DisclaimerPage';
 import { playClick } from './lib/sound';
 
-// Small site, twenty-one pages: pages are imported directly, one bundle, no
+// Small site, twenty-six pages: pages are imported directly, one bundle, no
 // lazy loading and no loading flash. The prerender step writes static HTML
 // per route, so the first paint is real content.
 function normalizePath(path: string): string {
@@ -110,6 +115,16 @@ export default function App() {
         return <ClassificaPage onNavigate={handleNavigate} />;
       case '/condividi/':
         return <CondividiPage onNavigate={handleNavigate} />;
+      case '/privacy/':
+        return <PrivacyPage onNavigate={handleNavigate} />;
+      case '/termini/':
+        return <TerminiPage onNavigate={handleNavigate} />;
+      case '/chi-siamo/':
+        return <ChiSiamoPage onNavigate={handleNavigate} />;
+      case '/contatti/':
+        return <ContattiPage onNavigate={handleNavigate} />;
+      case '/disclaimer/':
+        return <DisclaimerPage onNavigate={handleNavigate} />;
       default:
         return (
           <div className="mx-auto max-w-md px-4 py-24 text-center">

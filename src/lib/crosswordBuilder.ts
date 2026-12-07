@@ -197,12 +197,20 @@ function buildOne(size: number, entries: WordEntry[]): { grid: Grid; placed: Pla
     placed.push({ word: best.entry.answer, clue: best.entry.clue, row: best.r, col: best.c, dir: best.d });
     remaining = remaining.filter((e) => e.answer !== best!.entry.answer);
   }
-  // Validate: every run in the grid must be a placed word.
+  if (!validatePlaced(grid, placed)) return null;
+  return { grid, placed };
+}
+
+/** Controlli di una griglia costruita: ogni riga di lettere deve essere una
+ *  parola inserita, e ogni parola inserita deve iniziare una riga. Gli
+ *  stessi controlli valgono per la griglia del creatore e per quella
+ *  ricostruita dalle posizioni di un link. */
+function validatePlaced(grid: Grid, placed: Placed[]): boolean {
+  const size = grid.length;
   const placedWords = new Set(placed.map((p) => p.word));
   for (const run of allRuns(grid)) {
-    if (!placedWords.has(run.word)) return null;
+    if (!placedWords.has(run.word)) return false;
   }
-  // Validate: every placed word must still be a run start.
   for (const p of placed) {
     const dr = p.dir === ACROSS ? 0 : 1;
     const dc = p.dir === ACROSS ? 1 : 0;
@@ -210,7 +218,7 @@ function buildOne(size: number, entries: WordEntry[]): { grid: Grid; placed: Pla
       p.dir === ACROSS
         ? (p.col === 0 || grid[p.row][p.col - 1] === null) && p.col + 1 < size && grid[p.row][p.col + 1] !== null
         : (p.row === 0 || grid[p.row - 1][p.col] === null) && p.row + 1 < size && grid[p.row + 1][p.col] !== null;
-    if (!starts) return null;
+    if (!starts) return false;
     let run = '';
     let rr = p.row;
     let cc = p.col;
@@ -219,10 +227,10 @@ function buildOne(size: number, entries: WordEntry[]): { grid: Grid; placed: Pla
       rr += dr;
       cc += dc;
     }
-    if (run !== p.word) return null;
+    if (run !== p.word) return false;
   }
-  if (placed.length < 3) return null;
-  return { grid, placed };
+  if (placed.length < 3) return false;
+  return true;
 }
 
 function numberGrid(grid: Grid, placed: Placed[]): { gridRows: string[]; entries: PuzzleWord[] } {
@@ -308,12 +316,24 @@ export function buildPuzzle(
     result = buildOne(size, entries);
   }
   if (!result) return null;
-  const { gridRows, entries: puzzleWords } = numberGrid(result.grid, result.placed);
-  const placedSet = new Set(result.placed.map((p) => p.word));
+  return finishBuild(result.grid, result.placed, entries, size, hiddenRaw);
+}
+
+/** Da una griglia valida al risultato: numeri, parole non inserite, parola
+ *  nascosta. Lo stesso per il creatore e per la ricostruzione da un link. */
+function finishBuild(
+  grid: Grid,
+  placed: Placed[],
+  entries: WordEntry[],
+  size: number,
+  hiddenRaw: string,
+): BuildResult {
+  const { gridRows, entries: puzzleWords } = numberGrid(grid, placed);
+  const placedSet = new Set(placed.map((p) => p.word));
   const unplaced = entries.filter((e) => !placedSet.has(e.answer));
   const hidden = normalizeAnswer(hiddenRaw).slice(0, 20);
   const { hiddenCells, hiddenMissing } = hidden
-    ? pickHiddenCells(result.grid, result.placed, hidden)
+    ? pickHiddenCells(grid, placed, hidden)
     : { hiddenCells: [], hiddenMissing: [] as string[] };
   const id = `crea-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
   return {
@@ -328,4 +348,49 @@ export function buildPuzzle(
     hiddenCells,
     hiddenMissing,
   };
+}
+
+/** Una parola con la posizione esatta nella griglia: quella vista da chi
+ *  ha creato il cruciverba. dir: 0 orizzontale, 1 verticale. */
+export interface PositionedWordEntry extends WordEntry {
+  row: number;
+  col: number;
+  dir: number;
+}
+
+/**
+ * Ricostruisce un cruciverba dalle posizioni esatte delle parole, senza
+ * rimescolare nulla: la griglia è identica a quella del creatore, con gli
+ * stessi numeri e la stessa parola nascosta. Null se le posizioni non
+ * combaciano (lettere diverse sugli incroci, parole fuori griglia, righe
+ * non volute) o se le parole sono troppe poche.
+ */
+export function buildPuzzleFromPositions(
+  entries: PositionedWordEntry[],
+  size: number,
+  hiddenRaw: string,
+): BuildResult | null {
+  if (entries.length < 2 || entries.length > 30) return null;
+  if (new Set(entries.map((e) => e.answer)).size !== entries.length) return null;
+  const grid = emptyGrid(size);
+  const placed: Placed[] = [];
+  for (const e of entries) {
+    if (e.dir !== ACROSS && e.dir !== DOWN) return null;
+    if (!Number.isInteger(e.row) || !Number.isInteger(e.col)) return null;
+    if (e.row < 0 || e.col < 0 || e.row >= size || e.col >= size) return null;
+    const dr = e.dir === ACROSS ? 0 : 1;
+    const dc = e.dir === ACROSS ? 1 : 0;
+    if (e.row + dr * (e.answer.length - 1) >= size) return null;
+    if (e.col + dc * (e.answer.length - 1) >= size) return null;
+    for (let i = 0; i < e.answer.length; i++) {
+      const r = e.row + dr * i;
+      const c = e.col + dc * i;
+      const cell = grid[r][c];
+      if (cell !== null && cell !== e.answer[i]) return null;
+      grid[r][c] = e.answer[i];
+    }
+    placed.push({ word: e.answer, clue: e.clue, row: e.row, col: e.col, dir: e.dir });
+  }
+  if (!validatePlaced(grid, placed)) return null;
+  return finishBuild(grid, placed, entries, size, hiddenRaw);
 }

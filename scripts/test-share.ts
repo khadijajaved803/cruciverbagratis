@@ -6,6 +6,8 @@ import {
   decodeSharedPuzzle,
   buildShareUrl,
   validateSharedPuzzle,
+  encodePositions,
+  decodePositions,
   type SharedPuzzleData,
 } from '../src/lib/sharePuzzle';
 
@@ -112,6 +114,38 @@ check('risposta minuscola -> falso', validateSharedPuzzle({ t: 'X', s: 15, w: [[
 check('definizione con tag -> falso', validateSharedPuzzle({ t: 'X', s: 15, w: [['PIZZA', 'C<script>'], ['TRENO', 'C']], h: '' }) === false);
 check('dimensione 13 -> falso', validateSharedPuzzle({ t: 'X', s: 13, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '' }) === false);
 check('titolo vuoto -> falso', validateSharedPuzzle({ t: ' ', s: 15, w: [['PIZZA', 'C'], ['TRENO', 'C']], h: '' }) === false);
+
+// Le posizioni: le stesse 30 parole con riga, colonna e direzione, in una
+// stringa corta di 2 caratteri per parola.
+console.log('Link con posizioni (30 parole)');
+const WORDS30_META = WORDS30.map(([,], i) =>
+  i % 2 === 0
+    ? { row: i % 21, col: (i * 2) % 10, direction: 'across' as const }
+    : { row: (i * 2) % 10, col: i % 21, direction: 'down' as const },
+);
+const bigPos: SharedPuzzleData = { t: big.t, s: 21, w: WORDS30, h: 'VACANZE', p: encodePositions(WORDS30_META) };
+const bigPosUrl = buildShareUrl(encodeSharedPuzzle(bigPos));
+console.log(`  link con posizioni di ${bigPosUrl.length} caratteri (definizioni lunghe, caso peggiore)`);
+check('link di 30 parole con posizioni e definizioni lunghe sotto 2000 caratteri', bigPosUrl.length < 2000, `lunghezza ${bigPosUrl.length}`);
+check('decodifica con posizioni identica', JSON.stringify(decodeSharedPuzzle(encodeSharedPuzzle(bigPos))) === JSON.stringify(bigPos));
+const typicalPos: SharedPuzzleData = { t: 'Cruciverba di prova', s: 21, w: shortClues, h: 'VACANZE', p: encodePositions(WORDS30_META) };
+const typicalPosUrl = buildShareUrl(encodeSharedPuzzle(typicalPos));
+console.log(`  link con posizioni di ${typicalPosUrl.length} caratteri (definizioni corte, caso normale)`);
+check('link di 30 parole con posizioni e definizioni corte sotto 1100 caratteri', typicalPosUrl.length < 1100, `lunghezza ${typicalPosUrl.length}`);
+check('decodifica con posizioni identica (definizioni corte)', JSON.stringify(decodeSharedPuzzle(encodeSharedPuzzle(typicalPos))) === JSON.stringify(typicalPos));
+check('le posizioni si decodificano', JSON.stringify(decodePositions(bigPos)) === JSON.stringify(WORDS30_META));
+check('senza posizioni -> null', decodePositions(big) === null);
+
+console.log('Validazione delle posizioni');
+const pos2 = (w: [string, string][], p?: string) => ({ t: 'X', s: 15, w, h: '', p });
+const twoWords: [string, string][] = [['PIZZA', 'C'], ['TRENO', 'C']];
+check('posizioni valide', validateSharedPuzzle(pos2(twoWords, encodePositions([{ row: 7, col: 5, direction: 'across' }, { row: 2, col: 3, direction: 'down' }]))) === true);
+check('stringa troppo corta -> falso', validateSharedPuzzle(pos2(twoWords, 'ab')) === false);
+check('stringa troppo lunga -> falso', validateSharedPuzzle(pos2(twoWords, 'abcdef')) === false);
+check('carattere fuori alfabeto -> falso', validateSharedPuzzle(pos2(twoWords, 'a!cd')) === false);
+check('riga fuori griglia -> falso', validateSharedPuzzle(pos2(twoWords, encodePositions([{ row: 15, col: 5, direction: 'across' }, { row: 2, col: 3, direction: 'down' }]))) === false);
+check('parola che non entra -> falso', validateSharedPuzzle(pos2(twoWords, encodePositions([{ row: 7, col: 12, direction: 'across' }, { row: 2, col: 3, direction: 'down' }]))) === false);
+check('senza posizioni è valido (link vecchio)', validateSharedPuzzle(pos2(twoWords)) === true);
 
 console.log(`\n${passed} superati, ${failed} falliti`);
 process.exit(failed === 0 ? 0 : 1);
