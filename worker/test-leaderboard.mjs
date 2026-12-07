@@ -67,7 +67,9 @@ async function call(method, path, body, ip = '1.2.3.4', origin = 'https://cruciv
 
 const today = todayUtc();
 const yesterday = addDays(today, -1);
-const old = addDays(today, -3);
+const beforeLaunch = '2026-12-04';
+// Una data dopo il lancio ma più vecchia di ieri: deve essere accettata.
+const oldValid = '2026-12-06';
 
 console.log('Invio valido e miglior punteggio');
 let r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 100, date: today });
@@ -82,6 +84,10 @@ r = await call('POST', '/submit', { nickname: 'Anna', gameId: 'impiccato', point
 check('altro soprannome -> 200 (160 è il massimo per impiccato)', r.status === 200 && r.data.kept === 160, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'impiccato', points: 155, date: yesterday });
 check('ieri accettato -> 200', r.status === 200 && r.data.kept === 155, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Lucia', gameId: 'anagrammi', points: 120, date: oldValid });
+check('data vecchia dopo il lancio accettata -> 200', r.status === 200 && r.data.kept === 120, JSON.stringify(r.data));
+r = await call('POST', '/submit', { nickname: 'Mario', gameId: 'anagrammi', points: 10, date: beforeLaunch });
+check('data prima del lancio rifiutata -> 400', r.status === 400, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Luigi', gameId: 'catena-di-parole', points: 10, date: today });
 check('nuovo gioco catena-di-parole -> 200', r.status === 200 && r.data.kept === 10, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Luigi', gameId: 'cinque-indizi', points: 20, date: today });
@@ -103,7 +109,7 @@ const bad = [
   ['punti oltre il massimo per parola del giorno (200)', { nickname: 'Mario', gameId: 'parola-del-giorno', points: 201, date: today }],
   ['punti non interi', { nickname: 'Mario', gameId: 'impiccato', points: 10.5, date: today }],
   ['punti come stringa', { nickname: 'Mario', gameId: 'impiccato', points: '10', date: today }],
-  ['data vecchia', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: old }],
+  ['data prima del lancio', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: beforeLaunch }],
   ['data non valida', { nickname: 'Mario', gameId: 'impiccato', points: 10, date: '2026-13-40' }],
 ];
 for (const [name, body] of bad) {

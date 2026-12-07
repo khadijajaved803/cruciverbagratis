@@ -143,14 +143,17 @@ async function handleSubmit(request, env, origin) {
   if (typeof date !== 'string' || !isValidDate(date)) {
     return errorResponse('Data non valida.', 400, origin);
   }
-  // Si accettano solo oggi e ieri. C'è un giorno di tolleranza in più
-  // (domani UTC) per il fuso orario: il sito è in Italia, UTC+1/+2, e la
-  // sua "oggi" può essere il "domani" UTC del Worker per la prima ora del
-  // giorno. I giorni più vecchi sono rifiutati per non far coltivare
-  // punti vecchi.
+  // Si accetta qualsiasi data dal lancio del sito (5 dicembre 2026) fino
+  // a oggi, con un giorno di tolleranza in più (domani UTC) per il fuso
+  // orario: il sito è in Italia, UTC+1/+2, e la sua "oggi" può essere il
+  // "domani" UTC del Worker per la prima ora del giorno. Le date vecchie
+  // servono per pubblicare anche i punteggi passati quando un giocatore
+  // sceglie il soprannome per la prima volta: la classifica di sempre
+  // somma il miglior punteggio per gioco, quindi una data vecchia non
+  // gonfia il totale, conta solo quel miglior punteggio.
   const today = todayUtc();
-  if (date < addDays(today, -1) || date > addDays(today, 1)) {
-    return errorResponse('Data non valida: si accettano solo oggi e ieri.', 400, origin);
+  if (date < '2026-12-05' || date > addDays(today, 1)) {
+    return errorResponse('Data non valida.', 400, origin);
   }
 
   // Limite: al massimo 20 invii all'ora per IP.

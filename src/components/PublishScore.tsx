@@ -93,7 +93,10 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
   return (
     <div className="mt-3 rounded-lg border border-ink/15 bg-raised p-3">
       <p className="text-sm font-medium text-ink">Pubblica il tuo punteggio nella classifica</p>
-      <p className="mt-0.5 text-xs text-ink-2">Basta un soprannome, nessun account.</p>
+      <p className="mt-0.5 text-xs text-ink-2">
+        Basta un soprannome, nessun account. Scegli con attenzione: una volta
+        salvato, il soprannome non si può più cambiare.
+      </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input
           type="text"
@@ -102,7 +105,8 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
           placeholder="Scegli un soprannome"
           maxLength={20}
           aria-label="Soprannome"
-          className="min-w-0 flex-1 rounded-lg border border-ink/20 bg-surface px-3 py-2 text-sm text-ink"
+          disabled={getNickname().trim().length > 0}
+          className="min-w-0 flex-1 rounded-lg border border-ink/20 bg-surface px-3 py-2 text-sm text-ink disabled:opacity-70"
         />
         <button
           type="button"
@@ -110,9 +114,14 @@ export const PublishScore: React.FC<PublishScoreProps> = ({ gameId, points, date
           disabled={busy}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark disabled:opacity-60"
         >
-          {busy ? 'Pubblicazione...' : 'Pubblica il tuo punteggio'}
+          {busy ? 'Pubblicazione...' : getNickname().trim() ? 'Riprova' : 'Pubblica il tuo punteggio'}
         </button>
       </div>
+      {getNickname().trim() && (
+        <p className="mt-2 text-xs text-ink-2">
+          Il tuo soprannome è definitivo e non si può cambiare.
+        </p>
+      )}
       {error && <p className="mt-2 text-sm text-accent">{error}</p>}
     </div>
   );

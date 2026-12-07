@@ -109,20 +109,15 @@ export async function fetchLeaderboard(
   return (await res.json()) as LeaderboardResponse;
 }
 
-// Sincronizza i migliori punteggi locali di oggi e ieri con la classifica
-// pubblica, per chi ha già scelto un soprannome. Serve a recuperare i
-// giochi vinti quando la pubblicazione era ancora manuale (e quindi un
-// gioco non pubblicato non arrivava mai in classifica): senza questo
-// passaggio quei punti resterebbero solo sul dispositivo. Gira al massimo
-// una volta per caricamento della pagina; i giochi più vecchi di ieri non
-// si possono inviare, perché il Worker accetta solo oggi e ieri.
+// Sincronizza TUTTI i migliori punteggi locali con la classifica
+// pubblica, per chi ha già scelto un soprannome. Serve a pubblicare
+// anche i punteggi passati quando il giocatore sceglie il soprannome per
+// la prima volta: non solo i giochi futuri, ma anche quelli già vinti.
+// Il Worker accetta le date dal lancio del sito (5 dicembre 2026), e la
+// classifica di sempre somma il miglior punteggio per gioco, quindi un
+// punteggio vecchio non gonfia il totale. Gira al massimo una volta per
+// caricamento della pagina.
 let localBestsSynced = false;
-
-function localDayStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate(),
-  ).padStart(2, '0')}`;
-}
 
 export async function syncLocalBests(): Promise<void> {
   if (localBestsSynced) return;
@@ -130,10 +125,6 @@ export async function syncLocalBests(): Promise<void> {
   if (!nickname) return;
   localBestsSynced = true;
   const store = getPoints();
-  const now = new Date();
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const allowed = new Set([localDayStr(now), localDayStr(yesterday)]);
   const jobs: Promise<unknown>[] = [];
   for (const [gameId, gp] of Object.entries(store.byGame) as [
     GameId,
@@ -142,7 +133,7 @@ export async function syncLocalBests(): Promise<void> {
     const best = gp?.best ?? 0;
     if (best <= 0) continue;
     const awardedDate = store.awarded[gameId];
-    if (!awardedDate || !allowed.has(awardedDate)) continue;
+    if (!awardedDate) continue;
     jobs.push(submitScore(nickname, gameId, best, awardedDate));
   }
   await Promise.allSettled(jobs);

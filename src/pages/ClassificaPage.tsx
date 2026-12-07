@@ -100,18 +100,22 @@ function RankingList({
   );
 }
 
-// La posizione del giocatore che sta guardando, se è sotto i primi 10:
-// la vede solo lui, perché dipende dal soprannome salvato nel suo browser.
+// La posizione del giocatore che sta guardando, se è sotto i primi posti
+// mostrati: la vede solo lui, perché dipende dal soprannome salvato nel
+// suo browser. topN è quanti posti si mostrano nella sezione (3 per
+// oggi, 10 per sempre).
 function MyPositionRow({
   entries,
   nickname,
+  topN,
 }: {
   entries: LeaderboardEntry[];
   nickname: string;
+  topN: number;
 }) {
   if (!nickname) return null;
   const idx = entries.findIndex((e) => e.nickname === nickname);
-  if (idx < TOP_N) return null;
+  if (idx < topN) return null;
   const entry = entries[idx];
   if (!entry) return null;
   return (
@@ -235,7 +239,6 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   const [error, setError] = useState(false);
   const [myNickname, setMyNickname] = useState(() => getNickname());
   const [nicknameInput, setNicknameInput] = useState('');
-  const [editingNickname, setEditingNickname] = useState(false);
   const [nicknameSaved, setNicknameSaved] = useState(false);
   const [nicknameError, setNicknameError] = useState('');
 
@@ -281,9 +284,10 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   const todayTop = todayEntries.slice(0, TOP_N);
   const allTop = allEntries.slice(0, TOP_N);
 
-  // Salva il soprannome e pubblica i migliori punteggi locali di oggi e
-  // ieri, così il giocatore entra subito in classifica con i punti che
-  // ha già guadagnato.
+  // Salva il soprannome (una sola volta: dopo non si può cambiare) e
+  // pubblica TUTTI i migliori punteggi locali, anche quelli passati,
+  // così il giocatore entra subito in classifica con i punti che ha già
+  // guadagnato.
   const handleSaveNickname = () => {
     const name = nicknameInput.trim();
     if (name.length < 1 || name.length > 20) {
@@ -298,7 +302,6 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
     setMyNickname(name);
     setNicknameError('');
     setNicknameSaved(true);
-    setEditingNickname(false);
     setNicknameInput('');
     void syncLocalBests();
   };
@@ -324,36 +327,25 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
         className="mt-6 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm"
         aria-label="Il tuo soprannome"
       >
-        {myNickname && !editingNickname ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink">
-              Il tuo soprannome:{' '}
-              <span className="font-semibold text-accent">{myNickname}</span>
-              <span className="text-ink-2">
-                {' '}
-                — i tuoi punteggi futuri saranno pubblicati automaticamente.
-              </span>
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setNicknameInput(myNickname);
-                setEditingNickname(true);
-                setNicknameSaved(false);
-              }}
-              className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/30"
-            >
-              Cambia
-            </button>
-          </div>
+        {myNickname ? (
+          <p className="text-sm text-ink">
+            Il tuo soprannome:{' '}
+            <span className="font-semibold text-accent">{myNickname}</span>
+            <span className="text-ink-2">
+              {' '}
+              — è definitivo e non si può cambiare. I tuoi punteggi, anche quelli
+              passati, sono pubblicati con questo soprannome.
+            </span>
+          </p>
         ) : (
           <div>
             <p className="text-sm font-medium text-ink">
-              {myNickname ? 'Cambia il tuo soprannome' : 'Inserisci il tuo soprannome per entrare in classifica'}
+              Inserisci il tuo soprannome per entrare in classifica
             </p>
             <p className="mt-1 text-sm text-ink-2">
-              Se i tuoi punti bastano, entri in classifica. I giochi che vinci dopo
-              saranno pubblicati automaticamente con questo soprannome.
+              Scegli con attenzione: una volta salvato, il soprannome non si può più
+              cambiare. I tuoi punteggi passati saranno pubblicati anche loro, non
+              solo quelli futuri.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <input
@@ -375,27 +367,14 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               >
                 Salva soprannome
               </button>
-              {myNickname && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingNickname(false);
-                    setNicknameInput('');
-                    setNicknameError('');
-                  }}
-                  className="rounded-lg border border-ink/15 px-3 py-2 text-sm font-medium text-ink transition hover:border-ink/30"
-                >
-                  Annulla
-                </button>
-              )}
             </div>
             {nicknameError && (
               <p className="mt-2 text-sm text-accent">{nicknameError}</p>
             )}
             {nicknameSaved && (
               <p className="mt-2 text-sm text-ink-2">
-                Soprannome salvato. I tuoi migliori punteggi di oggi e ieri sono stati
-                pubblicati, se ne avevi.
+                Soprannome salvato: è definitivo e non si può cambiare. I tuoi
+                punteggi, anche quelli passati, sono stati pubblicati.
               </p>
             )}
           </div>
@@ -437,7 +416,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
           <section className="mt-10" aria-label="Classifica di oggi">
             <h2 className="font-display text-2xl font-semibold text-ink">Oggi</h2>
             <p className="mt-1 text-sm text-ink-2">
-              I migliori punteggi di oggi, sommati su tutti i giochi. Mostriamo i primi 10
+              I migliori punteggi di oggi, sommati su tutti i giochi. Mostriamo i primi 3
               posti.
             </p>
             {todayEntries.length === 0 ? (
@@ -447,16 +426,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
             ) : (
               <>
                 <Podium entries={todayTop} />
-                {todayTop.length > 3 && (
-                  <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1 shadow-sm">
-                    <RankingList
-                      entries={todayTop.slice(3)}
-                      emptyText=""
-                      startRank={4}
-                    />
-                  </div>
-                )}
-                <MyPositionRow entries={todayEntries} nickname={myNickname} />
+                <MyPositionRow entries={todayEntries} nickname={myNickname} topN={3} />
               </>
             )}
           </section>
@@ -474,7 +444,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
                 highlightTop
               />
             </div>
-            <MyPositionRow entries={allEntries} nickname={myNickname} />
+            <MyPositionRow entries={allEntries} nickname={myNickname} topN={TOP_N} />
           </section>
 
           <section className="mt-10" aria-label="I tuoi punti per gioco">
