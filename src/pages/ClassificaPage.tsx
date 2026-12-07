@@ -6,10 +6,11 @@ import {
   GAME_IDS,
   GAME_NAMES,
   getNickname,
+  saveNickname,
   syncLocalBests,
   type LeaderboardEntry,
 } from '../lib/leaderboard';
-import type { GameId } from '../lib/points';
+import { getPoints, type GameId } from '../lib/points';
 
 // La classifica mostra solo i primi 10 posti. Chi è sotto il decimo posto
 // vede comunque la propria posizione in fondo alla sezione, ma solo lui:
@@ -181,12 +182,62 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
   );
 }
 
+// I punti del giocatore che sta guardando, per un gioco: oggi e di
+// sempre. Li cerca nella classifica pubblica con il suo soprannome; se
+// non è ancora in classifica, per "sempre" usa il miglior punteggio
+// salvato sul suo dispositivo, così vede comunque i suoi progressi.
+function MyGamePoints({
+  game,
+  nickname,
+  todayBoard,
+  allBoard,
+}: {
+  game: GameId;
+  nickname: string;
+  todayBoard: LeaderboardEntry[] | undefined;
+  allBoard: LeaderboardEntry[] | undefined;
+}) {
+  const todayEntry = nickname
+    ? todayBoard?.find((e) => e.nickname === nickname)
+    : undefined;
+  const allEntry = nickname ? allBoard?.find((e) => e.nickname === nickname) : undefined;
+  const localBest = getPoints().byGame[game]?.best ?? 0;
+  const todayPoints = todayEntry ? todayEntry.points : null;
+  const allPoints = allEntry ? allEntry.points : localBest > 0 ? localBest : null;
+  return (
+    <div className="px-3 pb-1 pt-2">
+      <p className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-ink-2">Oggi</span>
+        <span className="tnum font-medium text-ink">
+          {todayPoints === null ? '—' : `${todayPoints.toLocaleString('it-IT')} punti`}
+        </span>
+      </p>
+      <p className="mt-1 flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-ink-2">Sempre</span>
+        <span className="tnum font-medium text-ink">
+          {allPoints === null ? '—' : `${allPoints.toLocaleString('it-IT')} punti`}
+        </span>
+      </p>
+      {!nickname && (
+        <p className="mt-2 text-xs leading-relaxed text-ink-3">
+          Inserisci il tuo soprannome sopra per entrare in classifica.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) => {
   const [today, setToday] = useState<LeaderboardEntry[] | null>(null);
   const [all, setAll] = useState<LeaderboardEntry[] | null>(null);
-  const [perGame, setPerGame] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
+  const [perGameToday, setPerGameToday] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
+  const [perGameAll, setPerGameAll] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
   const [error, setError] = useState(false);
-  const [myNickname] = useState(() => getNickname());
+  const [myNickname, setMyNickname] = useState(() => getNickname());
+  const [nicknameInput, setNicknameInput] = useState('');
+  const [editingNickname, setEditingNickname] = useState(false);
+  const [nicknameSaved, setNicknameSaved] = useState(false);
+  const [nicknameError, setNicknameError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -205,16 +256,19 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
         return;
       }
       const gameResults = await Promise.allSettled(
-        GAME_IDS.map((g) => fetchLeaderboard('all', g)),
+        GAME_IDS.flatMap((g) => [fetchLeaderboard('today', g), fetchLeaderboard('all', g)]),
       );
       if (cancelled) return;
-      const map: Partial<Record<GameId, LeaderboardEntry[]>> = {};
+      const todayMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};
+      const allMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};
       GAME_IDS.forEach((g, i) => {
-        if (gameResults[i].status === 'fulfilled') {
-          map[g] = gameResults[i].value.entries.slice(0, 5);
-        }
+        const todayR = gameResults[i * 2];
+        const allR = gameResults[i * 2 + 1];
+        if (todayR.status === 'fulfilled') todayMap[g] = todayR.value.entries;
+        if (allR.status === 'fulfilled') allMap[g] = allR.value.entries;
       });
-      setPerGame(map);
+      setPerGameToday(todayMap);
+      setPerGameAll(allMap);
     })();
     return () => {
       cancelled = true;
@@ -226,6 +280,28 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   const allEntries = all ?? [];
   const todayTop = todayEntries.slice(0, TOP_N);
   const allTop = allEntries.slice(0, TOP_N);
+
+  // Salva il soprannome e pubblica i migliori punteggi locali di oggi e
+  // ieri, così il giocatore entra subito in classifica con i punti che
+  // ha già guadagnato.
+  const handleSaveNickname = () => {
+    const name = nicknameInput.trim();
+    if (name.length < 1 || name.length > 20) {
+      setNicknameError('Il soprannome deve avere da 1 a 20 caratteri.');
+      return;
+    }
+    if (/[<>\u0000-\u001f]/.test(name)) {
+      setNicknameError('Il soprannome non può contenere quei caratteri.');
+      return;
+    }
+    saveNickname(name);
+    setMyNickname(name);
+    setNicknameError('');
+    setNicknameSaved(true);
+    setEditingNickname(false);
+    setNicknameInput('');
+    void syncLocalBests();
+  };
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
@@ -243,6 +319,88 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
         classifica basta un soprannome: nessun account, nessuna email, nessuna password.
         I punti si guadagnano completando i giochi del giorno.
       </p>
+
+      <section
+        className="mt-6 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm"
+        aria-label="Il tuo soprannome"
+      >
+        {myNickname && !editingNickname ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink">
+              Il tuo soprannome:{' '}
+              <span className="font-semibold text-accent">{myNickname}</span>
+              <span className="text-ink-2">
+                {' '}
+                — i tuoi punteggi futuri saranno pubblicati automaticamente.
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setNicknameInput(myNickname);
+                setEditingNickname(true);
+                setNicknameSaved(false);
+              }}
+              className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink/30"
+            >
+              Cambia
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm font-medium text-ink">
+              {myNickname ? 'Cambia il tuo soprannome' : 'Inserisci il tuo soprannome per entrare in classifica'}
+            </p>
+            <p className="mt-1 text-sm text-ink-2">
+              Se i tuoi punti bastano, entri in classifica. I giochi che vinci dopo
+              saranno pubblicati automaticamente con questo soprannome.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={nicknameInput}
+                onChange={(e) => setNicknameInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveNickname();
+                }}
+                placeholder="Il tuo soprannome"
+                maxLength={20}
+                aria-label="Il tuo soprannome"
+                className="min-w-[200px] flex-1 rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+              />
+              <button
+                type="button"
+                onClick={handleSaveNickname}
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-dark"
+              >
+                Salva soprannome
+              </button>
+              {myNickname && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingNickname(false);
+                    setNicknameInput('');
+                    setNicknameError('');
+                  }}
+                  className="rounded-lg border border-ink/15 px-3 py-2 text-sm font-medium text-ink transition hover:border-ink/30"
+                >
+                  Annulla
+                </button>
+              )}
+            </div>
+            {nicknameError && (
+              <p className="mt-2 text-sm text-accent">{nicknameError}</p>
+            )}
+            {nicknameSaved && (
+              <p className="mt-2 text-sm text-ink-2">
+                Soprannome salvato. I tuoi migliori punteggi di oggi e ieri sono stati
+                pubblicati, se ne avevi.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
 
       {loading && (
         <p className="mt-8 text-sm text-ink-2">Caricamento della classifica...</p>
@@ -319,10 +477,11 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
             <MyPositionRow entries={allEntries} nickname={myNickname} />
           </section>
 
-          <section className="mt-10" aria-label="I migliori per gioco">
-            <h2 className="font-display text-2xl font-semibold text-ink">I migliori per gioco</h2>
+          <section className="mt-10" aria-label="I tuoi punti per gioco">
+            <h2 className="font-display text-2xl font-semibold text-ink">I tuoi punti per gioco</h2>
             <p className="mt-1 text-sm text-ink-2">
-              I primi cinque soprannomi per ogni gioco, di sempre.
+              Qui vedi solo i tuoi punti, per ogni gioco: quelli di oggi e quelli di
+              sempre. Non i punti del primo in classifica.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {GAME_IDS.map((g) => (
@@ -333,9 +492,11 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
                   <h3 className="px-3 font-display text-base font-semibold text-ink">
                     {GAME_NAMES[g]}
                   </h3>
-                  <RankingList
-                    entries={perGame[g] ?? []}
-                    emptyText="Nessun punteggio ancora."
+                  <MyGamePoints
+                    game={g}
+                    nickname={myNickname}
+                    todayBoard={perGameToday[g]}
+                    allBoard={perGameAll[g]}
                   />
                 </div>
               ))}
