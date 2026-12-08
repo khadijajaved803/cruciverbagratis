@@ -27,8 +27,11 @@ const GAME_IDS = new Set([
 // viene rifiutato. Catena: 6 parole nascoste × 100 + 50 di bonus tempo;
 // cruciverba e anagrammi e crittografato: 100 + 50 di bonus tempo;
 // parola del giorno: 100 + 20 per tentativo rimasto (6 tentativi).
+// Il massimo per il cruciverba è quello di Difficile (250): il Worker
+// conosce solo il gioco, non il livello, quindi il tetto deve essere il
+// massimo più alto (Facile 150, Medio 200, Difficile 250).
 const GAME_MAX_POINTS = {
-  cruciverba: 150,
+  cruciverba: 250,
   crucipuzzle: 100,
   impiccato: 160,
   anagrammi: 150,
@@ -214,7 +217,19 @@ async function handleLeaderboard(request, env, origin) {
   if (game !== null && !GAME_IDS.has(game)) {
     return errorResponse('Gioco non valido.', 400, origin);
   }
-  const today = todayUtc();
+  // La data "oggi" può arrivare dal sito (la sua data locale): tra la
+  // mezzanotte locale e la mezzanotte UTC il sito è già nel giorno nuovo
+  // mentre l'UTC è ancora nel giorno vecchio, e senza questo parametro i
+  // punteggi del giorno nuovo non comparirebbero nella classifica di oggi
+  // (l'utente pensa che i punti del giorno dopo non funzionino). Se il
+  // parametro manca o non è una data valida, si usa la data UTC. La
+  // classifica di oggi così si azzera quando finisce il giorno del sito,
+  // non ore dopo; quella di sempre non si azzera mai.
+  const dateParam = url.searchParams.get('date');
+  const today =
+    scope === 'today' && dateParam !== null && isValidDate(dateParam)
+      ? dateParam
+      : todayUtc();
   const names = await listAllScoreKeys(env);
   // Le letture dei valori avvengono in parallelo, a blocchi, per non
   // superare i limiti del Worker con tante chiavi.

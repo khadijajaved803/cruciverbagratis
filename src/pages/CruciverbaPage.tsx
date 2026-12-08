@@ -107,6 +107,7 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
           nextLabel={offset === 0 ? undefined : 'Torna al gioco di oggi'}
           trackStreak={offset === 0}
           isArchive={offset < 0}
+          level={level}
           threeColumn
         />
       </div>

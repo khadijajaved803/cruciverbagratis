@@ -105,6 +105,7 @@ const bad = [
   ['punti oltre 1000', { nickname: 'Mario', gameId: 'impiccato', points: 1001, date: today }],
   ['punti oltre il massimo per impiccato (160)', { nickname: 'Mario', gameId: 'impiccato', points: 161, date: today }],
   ['punti oltre il massimo per quiz (120)', { nickname: 'Mario', gameId: 'quiz', points: 121, date: today }],
+  ['punti oltre il massimo per cruciverba (250)', { nickname: 'Mario', gameId: 'cruciverba', points: 251, date: today }],
   ['punti oltre il massimo per catena (650)', { nickname: 'Mario', gameId: 'catena-di-parole', points: 651, date: today }],
   ['punti oltre il massimo per parola del giorno (200)', { nickname: 'Mario', gameId: 'parola-del-giorno', points: 201, date: today }],
   ['punti non interi', { nickname: 'Mario', gameId: 'impiccato', points: 10.5, date: today }],
@@ -145,7 +146,23 @@ check('sempre: Mario impiccato = miglior tra oggi e ieri (155)', marioAll && mar
 r = await call('GET', '/leaderboard?scope=all&game=impiccato', undefined, '1.1.1.1');
 check('per gioco: solo impiccato, Anna prima (160)', r.status === 200 && r.data.entries[0].nickname === 'Anna' && r.data.entries[0].games.impiccato === 160 && Object.keys(r.data.entries[0].games).length === 1, JSON.stringify(r.data.entries.slice(0, 2)));
 
+console.log('Parametro date per la classifica di oggi');
+// Una data passata (mai uguale a oggi): il punteggio compare solo quando
+// la si chiede con ?date=, così la classifica di oggi segue il giorno del
+// sito e non la data UTC del Worker.
+const pastDay = addDays(today, -2);
+r = await call('POST', '/submit', { nickname: 'Sara', gameId: 'quiz', points: 40, date: pastDay }, '6.6.6.6');
+check('invio con data passata -> 200', r.status === 200 && r.data.kept === 40, JSON.stringify(r.data));
+r = await call('GET', `/leaderboard?scope=today&date=${pastDay}`, undefined, '1.1.1.1');
+check('oggi con ?date=passata mostra Sara', r.status === 200 && r.data.date === pastDay && r.data.entries.some((e) => e.nickname === 'Sara' && e.points === 40), JSON.stringify(r.data));
+r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1');
+check('oggi senza ?date= non mostra Sara (giorno UTC)', r.status === 200 && !r.data.entries.some((e) => e.nickname === 'Sara'), JSON.stringify(r.data.entries.map((e) => e.nickname)));
+r = await call('GET', '/leaderboard?scope=today&date=2026-13-40', undefined, '1.1.1.1');
+check('oggi con ?date= non valida usa la data UTC', r.status === 200 && r.data.date === today && !r.data.entries.some((e) => e.nickname === 'Sara'), JSON.stringify(r.data));
+
 console.log('Massimo per gioco (al limite accettato)');
+r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'cruciverba', points: 250, date: today }, '7.7.7.7');
+check('cruciverba al massimo (250, Difficile) -> 200', r.status === 200 && r.data.kept === 250, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'catena-di-parole', points: 650, date: today }, '7.7.7.7');
 check('catena al massimo (650) -> 200', r.status === 200 && r.data.kept === 650, JSON.stringify(r.data));
 r = await call('POST', '/submit', { nickname: 'Pino', gameId: 'parola-del-giorno', points: 200, date: today }, '7.7.7.7');

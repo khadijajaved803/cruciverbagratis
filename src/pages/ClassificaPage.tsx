@@ -11,6 +11,7 @@ import {
   type LeaderboardEntry,
 } from '../lib/leaderboard';
 import { getPoints, type GameId } from '../lib/points';
+import { todayStr } from '../lib/dailyGame';
 
 // La classifica mostra solo i primi 10 posti. Chi è sotto il decimo posto
 // vede comunque la propria posizione in fondo alla sezione, ma solo lui:
@@ -246,9 +247,13 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
     let cancelled = false;
     // Recupera i giochi vinti quando la pubblicazione era ancora manuale.
     void syncLocalBests();
+    // La data locale del sito: la classifica di oggi deve seguire il
+    // giorno del sito, non la data UTC del Worker (che tra la mezzanotte
+    // locale e la mezzanotte UTC è ancora il giorno prima).
+    const localToday = todayStr(new Date());
     (async () => {
       const [todayRes, allRes] = await Promise.allSettled([
-        fetchLeaderboard('today'),
+        fetchLeaderboard('today', undefined, localToday),
         fetchLeaderboard('all'),
       ]);
       if (cancelled) return;
@@ -259,7 +264,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
         return;
       }
       const gameResults = await Promise.allSettled(
-        GAME_IDS.flatMap((g) => [fetchLeaderboard('today', g), fetchLeaderboard('all', g)]),
+        GAME_IDS.flatMap((g) => [fetchLeaderboard('today', g, localToday), fetchLeaderboard('all', g)]),
       );
       if (cancelled) return;
       const todayMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};

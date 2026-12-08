@@ -101,9 +101,15 @@ export async function submitScore(
 export async function fetchLeaderboard(
   scope: 'today' | 'all',
   game?: GameId,
+  // Data locale del sito (YYYY-MM-DD) per la classifica di oggi: senza
+  // di essa il Worker usa la data UTC, che tra la mezzanotte locale e la
+  // mezzanotte UTC è ancora il giorno prima, e i punteggi del giorno nuovo
+  // non comparirebbero. Per 'all' la data non serve.
+  date?: string,
 ): Promise<LeaderboardResponse> {
   const params = new URLSearchParams({ scope });
   if (game) params.set('game', game);
+  if (scope === 'today' && date) params.set('date', date);
   const res = await fetch(`${LEADERBOARD_API_URL}/leaderboard?${params.toString()}`);
   if (!res.ok) throw new Error('leaderboard unavailable');
   return (await res.json()) as LeaderboardResponse;

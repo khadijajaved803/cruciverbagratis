@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
 import { addPoints } from '../lib/points';
+import type { Level } from '../lib/dailyPuzzle';
 import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
@@ -26,9 +27,27 @@ function stripAccents(ch: string): string {
   return ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// La data in formato YYYY-MM-DD, in ora LOCALE. Prima usava toISOString
+// (UTC): per chi è avanti rispetto all'UTC (Italia +1/+2, Pakistan +5) la
+// data UTC è ancora il giorno prima tra la mezzanotte locale e la
+// mezzanotte UTC, e così il cruciverba del giorno nuovo non assegnava
+// punti (awarded era già impostato su quella data UTC il giorno prima).
+// Ora la data è locale, come per tutti gli altri giochi e come per il
+// puzzle stesso (puzzleFor usa la data locale).
 function dayKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
 }
+
+// Punti base per livello: crescono con la difficoltà. Il bonus di tempo
+// (fino a 50) è uguale per tutti, così i massimi sono Facile 150, Medio
+// 200, Difficile 250.
+const LEVEL_BASE_POINTS: Record<Level, number> = {
+  facile: 100,
+  medio: 150,
+  difficile: 200,
+};
 
 function isYesterday(last: string, today: string): boolean {
   const d = new Date(`${today}T12:00:00Z`);
@@ -52,6 +71,10 @@ interface CrosswordGameProps {
   hiddenCells?: { row: number; col: number; index: number }[];
   /** Larger letters and clues, for the seniors page. */
   largeText?: boolean;
+  /** Livello del cruciverba (facile, medio, difficile): i punti base
+   *  crescono con la difficoltà. Vale solo per il cruciverba del giorno
+   *  (trackStreak). */
+  level?: Level;
   /** Three-section layout: game in the first column, Orizzontali in the
    *  second and Verticali in the third, each in its own panel. */
   threeColumn?: boolean;
@@ -67,6 +90,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   nextLabel,
   hiddenCells,
   largeText = false,
+  level = 'medio',
   threeColumn = false,
 }) => {
   const size = puzzle.size;
@@ -191,10 +215,12 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     playSuccess();
     if (!trackStreak) return;
     const today = dayKey(puzzleDate);
-    // Punti solo per il cruciverba del giorno (trackStreak): 100 più un
-    // bonus fino a 50 in base al tempo, una sola volta al giorno.
+    // Punti solo per il cruciverba del giorno (trackStreak): la base
+    // cresce con la difficoltà (Facile 100, Medio 150, Difficile 200)
+    // più un bonus fino a 50 in base al tempo, una sola volta al giorno.
+    // Massimi: Facile 150, Medio 200, Difficile 250.
     const bonus = Math.max(0, 50 - Math.floor(elapsed / 60));
-    setPointsEarned(addPoints('cruciverba', 100 + bonus, today));
+    setPointsEarned(addPoints('cruciverba', LEVEL_BASE_POINTS[level] + bonus, today));
     try {
       const raw = localStorage.getItem('cg-streak');
       const s = raw ? (JSON.parse(raw) as { count: number; last: string }) : null;
@@ -208,7 +234,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     } catch {
       // ignore
     }
-  }, [allDone, completed, puzzleDate, trackStreak, elapsed]);
+  }, [allDone, completed, puzzleDate, trackStreak, elapsed, level]);
 
   const selectCell = useCallback(
     (r: number, c: number) => {
