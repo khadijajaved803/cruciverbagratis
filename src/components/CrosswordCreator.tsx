@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Copy, Dices, Download, Link2, Printer, Shuffle, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown, Copy, Dices, Download, Link2, Printer, Shuffle, Sparkles } from 'lucide-react';
 import QRCode from 'qrcode';
 import { CrosswordGame } from './CrosswordGame';
 import { PrintableSheet } from './PrintableSheet';
@@ -47,6 +47,24 @@ export const CrosswordCreator: React.FC = () => {
   const [shortBusy, setShortBusy] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [shareNotice, setShareNotice] = useState('');
+  const [sizeOpen, setSizeOpen] = useState(false);
+  const sizeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sizeOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (sizeRef.current && !sizeRef.current.contains(e.target as Node)) setSizeOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSizeOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sizeOpen]);
 
   const build = useCallback((wordsText: string, hiddenWord: string, gridSize: number) => {
     const { entries, skipped } = parseWordList(wordsText);
@@ -234,18 +252,50 @@ export const CrosswordCreator: React.FC = () => {
             <label className="block text-sm font-medium text-ink" htmlFor="crea-misura">
               Dimensione della griglia
             </label>
-            <select
-              id="crea-misura"
-              value={size}
-              onChange={(e) => setSize(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-ink/15 bg-surface px-3 py-2 text-[15px] text-ink focus:border-accent focus:outline-none"
-            >
-              {SIZES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative mt-1" ref={sizeRef}>
+              <button
+                type="button"
+                id="crea-misura"
+                aria-haspopup="listbox"
+                aria-expanded={sizeOpen}
+                onClick={() => setSizeOpen((o) => !o)}
+                className="flex w-full items-center justify-between rounded-lg border border-ink/15 bg-surface px-3 py-2 text-left text-[15px] text-ink focus:border-accent focus:outline-none"
+              >
+                <span>{SIZES.find((s) => s.value === size)?.label}</span>
+                <ChevronDown
+                  size={16}
+                  className={`shrink-0 text-ink-2 transition-transform ${sizeOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {sizeOpen && (
+                <ul
+                  role="listbox"
+                  aria-label="Dimensione della griglia"
+                  className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-ink/15 bg-surface shadow-sm"
+                >
+                  {SIZES.map((s) => (
+                    <li key={s.value}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={s.value === size}
+                        onClick={() => {
+                          setSize(s.value);
+                          setSizeOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between px-3 py-2 text-left text-[15px] hover:bg-raised ${
+                          s.value === size ? 'font-medium text-accent' : 'text-ink'
+                        }`}
+                      >
+                        <span>{s.label}</span>
+                        {s.value === size && <Check size={16} aria-hidden="true" />}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <p className="mt-1 text-xs leading-relaxed text-ink-3">
               Deve stare larga almeno quanto la parola più lunga.
             </p>
