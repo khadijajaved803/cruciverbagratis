@@ -265,11 +265,15 @@ async function handleLeaderboard(request, env, origin) {
     }))
     .sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname, 'it'))
     .slice(0, 20);
+  // La classifica di oggi cambia spesso (nuovi punteggi): 5 secondi di
+  // cache la tengono fresca e assorbono comunque una raffica di ricariche
+  // (una sola scansione KV ogni 5 secondi per URL). Quella di sempre
+  // cambia di rado (solo quando qualcuno batte un record): 60 secondi.
   return jsonResponse(
     { scope, date: today, entries },
     200,
     origin,
-    { 'Cache-Control': 'public, max-age=60' },
+    { 'Cache-Control': scope === 'today' ? 'public, max-age=5' : 'public, max-age=60' },
   );
 }
 

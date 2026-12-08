@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Medal, Trophy, Users } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import {
@@ -232,58 +232,186 @@ function MyGamePoints({
   );
 }
 
+// I punti per gioco ricavati da una classifica principale: ogni riga ha
+// già il dettaglio per gioco (games), così non servono richieste separate
+// per gioco per la stessa informazione.
+function derivePerGame(entries: LeaderboardEntry[], game: GameId): LeaderboardEntry[] {
+  return entries
+    .filter((e) => e.games[game] !== undefined)
+    .map((e) => ({
+      nickname: e.nickname,
+      points: e.games[game] as number,
+      games: { [game]: e.games[game] } as Partial<Record<GameId, number>>,
+    }))
+    .sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname, 'it'));
+}
+
 export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) => {
   const [today, setToday] = useState<LeaderboardEntry[] | null>(null);
   const [all, setAll] = useState<LeaderboardEntry[] | null>(null);
   const [perGameToday, setPerGameToday] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
   const [perGameAll, setPerGameAll] = useState<Partial<Record<GameId, LeaderboardEntry[]>>>({});
-  const [error, setError] = useState(false);
+  // Un errore per classifica, non uno solo per tutta la pagina: prima, se
+  // una sola delle due richieste falliva, la pagina restava bloccata su
+  // "Caricamento..." per sempre, perché l'errore scattava solo se
+  // fallivano entrambe.
+  const [todayError, setTodayError] = useState(false);
+  const [allError, setAllError] = useState(false);
   const [myNickname, setMyNickname] = useState(() => getNickname());
   const [nicknameInput, setNicknameInput] = useState('');
   const [nicknameSaved, setNicknameSaved] = useState(false);
   const [nicknameError, setNicknameError] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
-    // Recupera i giochi vinti quando la pubblicazione era ancora manuale.
-    void syncLocalBests();
-    // La data locale del sito: la classifica di oggi deve seguire il
-    // giorno del sito, non la data UTC del Worker (che tra la mezzanotte
-    // locale e la mezzanotte UTC è ancora il giorno prima).
-    const localToday = todayStr(new Date());
-    (async () => {
-      const [todayRes, allRes] = await Promise.allSettled([
-        fetchLeaderboard('today', undefined, localToday),
-        fetchLeaderboard('all'),
-      ]);
-      if (cancelled) return;
-      if (todayRes.status === 'fulfilled') setToday(todayRes.value.entries);
-      if (allRes.status === 'fulfilled') setAll(allRes.value.entries);
-      if (todayRes.status === 'rejected' && allRes.status === 'rejected') {
-        setError(true);
+  // La data locale del sito: la classifica di oggi deve seguire il giorno
+  // del sito, non la data UTC del Worker (che tra la mezzanotte locale e
+  // la mezzanotte UTC è ancora il giorno prima).
+  const localToday = useMemo(() => todayStr(new Date()), []);
+
+  const loadBoard = async (scope: 'today' | 'all'): Promise<LeaderboardEntry[] | null> => {
+    try {
+      const res = await fetchLeaderboard(scope, undefined, scope === 'today' ? localToday : undefined);
+      return res.entries;
+    } catch {
+      return null;
+    }
+  };
+
+  const loadPerGame = async (game: GameId, scope: 'today' | 'all'): Promise<LeaderboardEntry[] | null> => {
+    try {
+      const res = await fetchLeaderboard(scope, game, scope === 'today' ? localToday : undefined);
+      return res.entries;
+    } catch {
+      return null;
+    }
+  };
+
+  // Ricarica una sola classifica (pulsante "Riprova" quando una richiesta
+  // è fallita): l'altra resta com'è.
+  const retryBoard = (scope: 'today' | 'all') => {
+    if (scope === 'today') {
+      setTodayError(false);
+      setToday(null);
+    } else {
+      setAllError(false);
+      setAll(null);
+    }
+    void (async () => {
+      const entries = await loadBoard(scope);
+      if (entries === null) {
+        if (scope === 'today') setTodayError(true);
+        else setAllError(true);
         return;
       }
-      const gameResults = await Promise.allSettled(
-        GAME_IDS.flatMap((g) => [fetchLeaderboard('today', g, localToday), fetchLeaderboard('all', g)]),
-      );
+      if (scope === 'today') setToday(entries);
+      else setAll(entries);
+    })();
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const viewerNickname = getNickname().trim();
+    (async () => {
+      // Prima si pubblicano i migliori punteggi locali, poi si leggono le
+      // classifiche: prima la lettura correva in parallelo agli invii e la
+      // cache poteva fissare una classifica senza il punteggio appena
+      // pubblicato.
+      await syncLocalBests();
       if (cancelled) return;
+      const [todayEntries, allEntries] = await Promise.all([
+        loadBoard('today'),
+        loadBoard('all'),
+      ]);
+      if (cancelled) return;
+      if (todayEntries === null) setTodayError(true);
+      else setToday(todayEntries);
+      if (allEntries === null) setAllError(true);
+      else setAll(allEntries);
+      if (todayEntries === null && allEntries === null) return;
+      // I punti per gioco si ricavano dalla classifica principale: ogni
+      // riga ha già il dettaglio per gioco, così non servono 22 richieste
+      // in più (una scansione KV intera ciascuna) per la stessa
+      // informazione.
       const todayMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};
       const allMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};
-      GAME_IDS.forEach((g, i) => {
-        const todayR = gameResults[i * 2];
-        const allR = gameResults[i * 2 + 1];
-        if (todayR.status === 'fulfilled') todayMap[g] = todayR.value.entries;
-        if (allR.status === 'fulfilled') allMap[g] = allR.value.entries;
-      });
+      if (todayEntries) {
+        for (const g of GAME_IDS) {
+          const d = derivePerGame(todayEntries, g);
+          if (d.length > 0) todayMap[g] = d;
+        }
+      }
+      if (allEntries) {
+        for (const g of GAME_IDS) {
+          const d = derivePerGame(allEntries, g);
+          if (d.length > 0) allMap[g] = d;
+        }
+      }
       setPerGameToday(todayMap);
       setPerGameAll(allMap);
+      // Chi è fuori dai primi 20 in generale può essere tra i primi 20 in
+      // un singolo gioco: per i giochi che il giocatore ha giocato (ha un
+      // miglior punteggio locale) e che non si trovano nella classifica
+      // principale, si leggono le classifiche per gioco (al massimo poche
+      // richieste, non 22).
+      if (viewerNickname) {
+        const localBest = getPoints().byGame;
+        const missing: GameId[] = GAME_IDS.filter((g) => {
+          if ((localBest[g]?.best ?? 0) <= 0) return false;
+          const inToday = todayMap[g]?.some((e) => e.nickname === viewerNickname) ?? false;
+          const inAll = allMap[g]?.some((e) => e.nickname === viewerNickname) ?? false;
+          return !inToday || !inAll;
+        });
+        if (missing.length > 0) {
+          const results = await Promise.allSettled(
+            missing.flatMap((g) => [loadPerGame(g, 'today'), loadPerGame(g, 'all')]),
+          );
+          if (cancelled) return;
+          const nextToday = { ...todayMap };
+          const nextAll = { ...allMap };
+          missing.forEach((g, i) => {
+            const t = results[i * 2];
+            const a = results[i * 2 + 1];
+            if (t.status === 'fulfilled' && t.value) nextToday[g] = t.value;
+            if (a.status === 'fulfilled' && a.value) nextAll[g] = a.value;
+          });
+          setPerGameToday(nextToday);
+          setPerGameAll(nextAll);
+        }
+      }
+      // Se il soprannome del giocatore non è ancora nella classifica di
+      // oggi, una rilettura dopo 3 secondi copre il ritardo di
+      // propagazione di KV: il punteggio appena pubblicato potrebbe non
+      // essere ancora visibile nella prima lettura.
+      if (
+        viewerNickname &&
+        todayEntries &&
+        !todayEntries.some((e) => e.nickname === viewerNickname)
+      ) {
+        window.setTimeout(async () => {
+          if (cancelled) return;
+          const fresh = await loadBoard('today');
+          if (cancelled || fresh === null) return;
+          setToday(fresh);
+          setTodayError(false);
+          const freshMap: Partial<Record<GameId, LeaderboardEntry[]>> = {};
+          for (const g of GAME_IDS) {
+            const d = derivePerGame(fresh, g);
+            if (d.length > 0) freshMap[g] = d;
+          }
+          // Le classifiche per gioco lette prima restano: sono più
+          // complete per quel gioco della classifica principale.
+          setPerGameToday((prev) => ({ ...freshMap, ...prev }));
+        }, 3000);
+      }
     })();
     return () => {
       cancelled = true;
     };
+    // Si carica una sola volta, all'apertura della pagina.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loading = !error && (today === null || all === null);
+  const loading = today === null && all === null && !todayError && !allError;
+  const bothFailed = todayError && allError;
   const todayEntries = today ?? [];
   const allEntries = all ?? [];
   const todayTop = todayEntries.slice(0, TOP_N);
@@ -389,20 +517,32 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
       {loading && (
         <p className="mt-8 text-sm text-ink-2">Caricamento della classifica...</p>
       )}
-      {error && (
-        <p className="mt-8 rounded-xl border border-ink/15 bg-surface p-4 text-sm text-ink-2">
-          La classifica non è disponibile al momento. Riprova tra poco.
-        </p>
+      {bothFailed && (
+        <div className="mt-8 rounded-xl border border-ink/15 bg-surface p-4">
+          <p className="text-sm text-ink-2">
+            La classifica non è disponibile al momento.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              retryBoard('today');
+              retryBoard('all');
+            }}
+            className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+          >
+            Riprova
+          </button>
+        </div>
       )}
 
-      {!loading && !error && (
+      {!loading && !bothFailed && (
         <>
           <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Giocatori in classifica">
             <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface p-4 shadow-sm">
               <Users size={20} className="shrink-0 text-accent" aria-hidden="true" />
               <div>
                 <p className="tnum font-display text-2xl font-semibold text-ink">
-                  {todayEntries.length.toLocaleString('it-IT')}
+                  {today !== null ? todayEntries.length.toLocaleString('it-IT') : '—'}
                 </p>
                 <p className="text-sm text-ink-2">giocatori in classifica oggi</p>
               </div>
@@ -411,7 +551,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               <Trophy size={20} className="shrink-0 text-accent" aria-hidden="true" />
               <div>
                 <p className="tnum font-display text-2xl font-semibold text-ink">
-                  {allEntries.length.toLocaleString('it-IT')}
+                  {all !== null ? allEntries.length.toLocaleString('it-IT') : '—'}
                 </p>
                 <p className="text-sm text-ink-2">giocatori in classifica di sempre</p>
               </div>
@@ -424,7 +564,20 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               I migliori punteggi di oggi, sommati su tutti i giochi. Mostriamo i primi 3
               posti.
             </p>
-            {todayEntries.length === 0 ? (
+            {todayError ? (
+              <div className="mt-3">
+                <p className="py-3 text-sm text-ink-2">
+                  La classifica di oggi non si è caricata.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => retryBoard('today')}
+                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+                >
+                  Riprova
+                </button>
+              </div>
+            ) : todayEntries.length === 0 ? (
               <p className="mt-3 py-3 text-sm text-ink-2">
                 Nessun punteggio oggi. Gioca e pubblica il tuo!
               </p>
@@ -442,14 +595,31 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
               I migliori punteggi di sempre: per ogni giocatore, il miglior punteggio in ogni
               gioco. Mostriamo i primi 10 posti.
             </p>
-            <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1 shadow-sm">
-              <RankingList
-                entries={allTop}
-                emptyText="Nessun punteggio ancora. Gioca e pubblica il tuo!"
-                highlightTop
-              />
-            </div>
-            <MyPositionRow entries={allEntries} nickname={myNickname} topN={TOP_N} />
+            {allError ? (
+              <div className="mt-3">
+                <p className="py-3 text-sm text-ink-2">
+                  La classifica di sempre non si è caricata.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => retryBoard('all')}
+                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark"
+                >
+                  Riprova
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="mt-3 rounded-xl border border-ink/15 bg-surface px-1 py-1 shadow-sm">
+                  <RankingList
+                    entries={allTop}
+                    emptyText="Nessun punteggio ancora. Gioca e pubblica il tuo!"
+                    highlightTop
+                  />
+                </div>
+                <MyPositionRow entries={allEntries} nickname={myNickname} topN={TOP_N} />
+              </>
+            )}
           </section>
 
           <section className="mt-10" aria-label="I tuoi punti per gioco">

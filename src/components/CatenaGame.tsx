@@ -126,8 +126,16 @@ export const CatenaGame: React.FC<{ date?: Date }> = ({ date }) => {
   }, [correct, status, startedAt]);
 
   const wordPoints = useMemo(
-    () => hints.map((h) => WORD_POINTS[Math.min(h, WORD_POINTS.length - 1)]),
-    [hints],
+    () =>
+      hints.map((h, i) => {
+        // Se i suggerimenti mostrano già tutta la parola (le parole di 3
+        // lettere con 2 suggerimenti), la parola vale 0: la risposta è
+        // stata data, non risolta.
+        const word = words[i + 1];
+        if (word && 1 + h >= word.length) return 0;
+        return WORD_POINTS[Math.min(h, WORD_POINTS.length - 1)];
+      }),
+    [hints, words],
   );
   const timeBonus = useMemo(
     () => (finishedSeconds === null ? 0 : Math.max(0, 50 - Math.floor(finishedSeconds / 60))),

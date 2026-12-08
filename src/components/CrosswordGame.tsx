@@ -12,7 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
-import { addPoints } from '../lib/points';
+import { addPoints, getPoints } from '../lib/points';
 import type { Level } from '../lib/dailyPuzzle';
 import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
@@ -101,6 +101,23 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   const [completed, setCompleted] = useState(false);
   const [streak, setStreak] = useState(0);
   const [pointsEarned, setPointsEarned] = useState<number | null>(null);
+  // Se il giocatore ha usato un aiuto (Suggerimento, Rivela, Rivela tutto)
+  // in questo tentativo, la partita non assegna punti: i punti si
+  // guadagnano solo risolvendo di persona. Il valore si salva con la
+  // partita, così chiudere e riaprire un cruciverba rivelato non assegna
+  // punti. Solo "Ricomincia" azzera tutto e apre un nuovo tentativo.
+  const [usedHelp, setUsedHelp] = useState(false);
+  // Perché la partita completata non ha assegnato punti: 'help' = aiuto
+  // usato, 'precompleted' = era già completa quando è stata aperta,
+  // 'already' = punti già assegnati oggi. Null quando i punti sono stati
+  // assegnati.
+  const [noPointsReason, setNoPointsReason] = useState<'help' | 'precompleted' | 'already' | null>(null);
+  // Vero se il cruciverba era già completo quando è stato caricato dal
+  // salvataggio (ad esempio risolto nell'anteprima "Gioca domani", che
+  // condivide partita e salvataggio del giorno vero, o rivelato prima di
+  // questo controllo): in quel caso l'apertura non assegna punti, perché
+  // il premio, se dovuto, è stato dato al momento del completamento dal vivo.
+  const completeAtLoadRef = useRef(false);
   const [mobileTab, setMobileTab] = useState<Dir>('across');
   const startedAtRef = useRef<number>(Date.now());
   const gridRef = useRef<HTMLDivElement>(null);
@@ -147,14 +164,36 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     startedAtRef.current = Date.now();
     setCompleted(false);
     setPointsEarned(null);
+    setNoPointsReason(null);
+    setUsedHelp(false);
+    completeAtLoadRef.current = false;
     setWrong(new Set());
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        const saved = JSON.parse(raw) as { letters: Record<string, string>; elapsed: number };
-        setLetters(saved.letters ?? {});
+        const saved = JSON.parse(raw) as {
+          letters: Record<string, string>;
+          elapsed: number;
+          usedHelp?: boolean;
+        };
+        const savedLetters = saved.letters ?? {};
+        setLetters(savedLetters);
         setElapsed(saved.elapsed ?? 0);
         startedAtRef.current = Date.now() - (saved.elapsed ?? 0) * 1000;
+        setUsedHelp(saved.usedHelp === true);
+        // Se il salvataggio è già completo, l'apertura non deve assegnare
+        // punti (vedi l'effetto di completamento): il premio, se dovuto,
+        // è stato dato quando la partita è stata completata dal vivo.
+        completeAtLoadRef.current =
+          puzzle.words.length > 0 &&
+          puzzle.words.every((w) => {
+            for (let i = 0; i < w.answer.length; i++) {
+              const r = w.direction === 'across' ? w.row : w.row + i;
+              const c = w.direction === 'across' ? w.col + i : w.col;
+              if (savedLetters[`${r},${c}`] !== w.answer[i]) return false;
+            }
+            return true;
+          });
       } else {
         setLetters({});
         setElapsed(0);
@@ -187,14 +226,15 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     return () => clearInterval(t);
   }, [completed]);
 
-  // Save progress.
+  // Save progress (lettere, tempo e se è stato usato un aiuto: serve a non
+  // assegnare punti a un cruciverba rivelato e poi riaperto).
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ letters, elapsed }));
+      localStorage.setItem(storageKey, JSON.stringify({ letters, elapsed, usedHelp }));
     } catch {
       // storage unavailable; the game still works for the session
     }
-  }, [letters, elapsed, storageKey]);
+  }, [letters, elapsed, usedHelp, storageKey]);
 
   const wordsDone = useMemo(() => {
     return puzzle.words.filter((w) => {
@@ -215,6 +255,22 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     playSuccess();
     if (!trackStreak) return;
     const today = dayKey(puzzleDate);
+    // Niente punti e niente serie se la partita è stata completata con un
+    // aiuto (Suggerimento, Rivela, Rivela tutto) oppure se era già completa
+    // quando è stata aperta: ad esempio rivelata nell'anteprima "Gioca
+    // domani" (che condivide partita e salvataggio del giorno vero) o
+    // rivelata prima di questo controllo. I punti si guadagnano solo
+    // risolvendo di persona, dal vivo.
+    if (usedHelp) {
+      setPointsEarned(0);
+      setNoPointsReason('help');
+      return;
+    }
+    if (completeAtLoadRef.current) {
+      setPointsEarned(0);
+      setNoPointsReason(getPoints().awarded['cruciverba'] === today ? 'already' : 'precompleted');
+      return;
+    }
     // Punti solo per il cruciverba del giorno (trackStreak): la base
     // cresce con la difficoltà (Facile 100, Medio 150, Difficile 200)
     // più un bonus fino a 50 in base al tempo, una sola volta al giorno.
@@ -234,7 +290,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     } catch {
       // ignore
     }
-  }, [allDone, completed, puzzleDate, trackStreak, elapsed, level]);
+  }, [allDone, completed, puzzleDate, trackStreak, elapsed, level, usedHelp]);
 
   const selectCell = useCallback(
     (r: number, c: number) => {
@@ -416,11 +472,15 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   };
 
   const hint = () => {
+    if (completed) return;
     const word = currentWord;
     if (!word) return;
     const key = `${selected.row},${selected.col}`;
     const answer = answerAt(selected.row, selected.col);
     if (!answer) return;
+    // Un suggerimento riempie la casella giusta: la partita non assegna
+    // più punti (i punti si guadagnano solo risolvendo di persona).
+    setUsedHelp(true);
     setLetters((prev) => ({ ...prev, [key]: answer }));
     setWrong((prev) => {
       if (!prev.has(key)) return prev;
@@ -431,8 +491,12 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   };
 
   const revealWord = () => {
+    if (completed) return;
     const word = currentWord;
     if (!word) return;
+    // Rivelare una parola riempie le caselle giuste: la partita non
+    // assegna più punti (i punti si guadagnano solo risolvendo di persona).
+    setUsedHelp(true);
     setLetters((prev) => {
       const next = { ...prev };
       for (let i = 0; i < word.answer.length; i++) {
@@ -468,6 +532,10 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   };
 
   const revealAll = () => {
+    if (completed) return;
+    // Rivelare tutto riempie lo schema: la partita non assegna più punti
+    // (i punti si guadagnano solo risolvendo di persona).
+    setUsedHelp(true);
     setLetters((prev) => {
       const next = { ...prev };
       for (const word of puzzle.words) {
@@ -483,10 +551,16 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   };
 
   const restart = () => {
+    // Ricomincia azzera tutto, anche l'aiuto usato: è un nuovo tentativo,
+    // e solo così i punti tornano possibili.
     setLetters({});
     setWrong(new Set());
     setElapsed(0);
     setCompleted(false);
+    setUsedHelp(false);
+    completeAtLoadRef.current = false;
+    setNoPointsReason(null);
+    setPointsEarned(null);
     startedAtRef.current = Date.now();
   };
 
@@ -695,6 +769,12 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
             </button>
           </div>
 
+          {trackStreak && (
+            <p className="no-print mt-2 text-xs leading-relaxed text-ink-2">
+              Attenzione: se usi Suggerimento o Rivela, non guadagni punti per questa partita.
+            </p>
+          )}
+
           <p className="no-print mt-3 text-xs leading-relaxed text-ink-3">
             La partita si salva in questo browser, nessun account.
           </p>
@@ -715,7 +795,17 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
                   Hai guadagnato <span className="tnum font-medium text-accent">{pointsEarned} punti</span>.
                 </p>
               )}
-              {trackStreak && pointsEarned === 0 && (
+              {trackStreak && pointsEarned === 0 && noPointsReason === 'help' && (
+                <p className="mt-1 text-sm text-ink-2">
+                  Hai usato un suggerimento o la rivelazione: questa partita non assegna punti.
+                </p>
+              )}
+              {trackStreak && pointsEarned === 0 && noPointsReason === 'precompleted' && (
+                <p className="mt-1 text-sm text-ink-2">
+                  Questa partita era già completata quando l'hai aperta: non assegna punti.
+                </p>
+              )}
+              {trackStreak && pointsEarned === 0 && (noPointsReason === 'already' || noPointsReason === null) && (
                 <p className="mt-1 text-sm text-ink-2">
                   Punti già assegnati oggi per questo cruciverba.
                 </p>

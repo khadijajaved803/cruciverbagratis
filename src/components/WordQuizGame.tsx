@@ -56,7 +56,9 @@ export const WordQuizGame: React.FC<{ date?: Date }> = ({ date }) => {
     if (isToday) {
       const earned = addPoints('quiz', points, dateKey);
       setPointsEarned(earned);
-      setStreak(touchStreak(dateKey));
+      // La serie avanza solo se il giocatore ha risposto giusto ad almeno
+      // una domanda: un quiz fallito (0 su 5) non è una vittoria.
+      setStreak(correct > 0 ? touchStreak(dateKey) : null);
     } else {
       setPointsEarned(null);
       setStreak(null);

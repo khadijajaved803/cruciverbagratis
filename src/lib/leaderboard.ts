@@ -71,31 +71,59 @@ export async function submitScore(
   points: number,
   date: string,
 ): Promise<{ ok: boolean; kept?: number; error?: string }> {
-  try {
-    const res = await fetch(`${LEADERBOARD_API_URL}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname, gameId, points, date }),
-    });
-    let data: { ok?: boolean; kept?: number; error?: string } = {};
+  // Un invio è idempotente (il Worker tiene solo il miglior punteggio), così
+  // un errore di rete può essere ritentato una volta senza rischi.
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      data = (await res.json()) as typeof data;
+      const res = await fetch(`${LEADERBOARD_API_URL}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname, gameId, points, date }),
+        signal: AbortSignal.timeout(8000),
+      });
+      let data: { ok?: boolean; kept?: number; error?: string } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
+      if (!res.ok || !data.ok) {
+        return {
+          ok: false,
+          error:
+            typeof data.error === 'string'
+              ? data.error
+              : 'Non si riesce a pubblicare il punteggio. Riprova.',
+        };
+      }
+      return { ok: true, kept: data.kept };
     } catch {
-      data = {};
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
     }
-    if (!res.ok || !data.ok) {
-      return {
-        ok: false,
-        error:
-          typeof data.error === 'string'
-            ? data.error
-            : 'Non si riesce a pubblicare il punteggio. Riprova.',
-      };
-    }
-    return { ok: true, kept: data.kept };
-  } catch {
-    return { ok: false, error: 'Non si riesce a pubblicare il punteggio. Riprova.' };
   }
+  return { ok: false, error: 'Non si riesce a pubblicare il punteggio. Riprova.' };
+}
+
+// Una lettura con timeout e ripetizioni: prima una richiesta lenta o fallita
+// lasciava la pagina bloccata su "Caricamento..." senza rimedio. Ora un
+// errore transitorio diventa una ripetizione invisibile.
+async function fetchWithRetry(url: string, attempts = 3): Promise<Response> {
+  let lastError: unknown = new Error('leaderboard unavailable');
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error('leaderboard unavailable');
+      return res;
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
 }
 
 export async function fetchLeaderboard(
@@ -110,8 +138,7 @@ export async function fetchLeaderboard(
   const params = new URLSearchParams({ scope });
   if (game) params.set('game', game);
   if (scope === 'today' && date) params.set('date', date);
-  const res = await fetch(`${LEADERBOARD_API_URL}/leaderboard?${params.toString()}`);
-  if (!res.ok) throw new Error('leaderboard unavailable');
+  const res = await fetchWithRetry(`${LEADERBOARD_API_URL}/leaderboard?${params.toString()}`);
   return (await res.json()) as LeaderboardResponse;
 }
 

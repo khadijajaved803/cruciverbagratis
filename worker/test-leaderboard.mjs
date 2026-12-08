@@ -137,9 +137,10 @@ check('Mario oggi: 150 + 80 = 230, con dettaglio per gioco', mario && mario.poin
 check('Mario 230 primo, Anna 160 seconda', r.data.entries[0].nickname === 'Mario' && r.data.entries[1].nickname === 'Anna', JSON.stringify(r.data.entries.map((e) => e.nickname)));
 const luigi = r.data.entries.find((e) => e.nickname === 'Luigi');
 check('Luigi oggi: 10 + 20 + 30 = 60, con i tre giochi nuovi', luigi && luigi.points === 60 && luigi.games['catena-di-parole'] === 10 && luigi.games['cinque-indizi'] === 20 && luigi.games['quattro-gruppi'] === 30, JSON.stringify(luigi));
-check('cache di 60 secondi', (r.headers.get('Cache-Control') || '').includes('max-age=60'), r.headers.get('Cache-Control'));
+check('cache di oggi: 5 secondi', (r.headers.get('Cache-Control') || '').includes('max-age=5'), r.headers.get('Cache-Control'));
 
 r = await call('GET', '/leaderboard?scope=all', undefined, '1.1.1.1');
+check('cache di sempre: 60 secondi', (r.headers.get('Cache-Control') || '').includes('max-age=60'), r.headers.get('Cache-Control'));
 const marioAll = r.data.entries.find((e) => e.nickname === 'Mario');
 check('sempre: Mario impiccato = miglior tra oggi e ieri (155)', marioAll && marioAll.games.impiccato === 155 && marioAll.points === 235, JSON.stringify(marioAll));
 
