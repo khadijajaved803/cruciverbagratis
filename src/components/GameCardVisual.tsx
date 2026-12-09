@@ -27,10 +27,12 @@ export type GameVisualKind =
  *  fine e ricomincia. Con movimento ridotto resta sempre all'ultimo passo.
  *  Come l'eroe (HeroCrossword): con Google Translate attivo il DOM viene
  *  mutato (nodi di testo avvolti) e i re-render a intervalli combatterebbero
- *  quel DOM mutato — in particolare QuizVisual e CluesVisual inseriscono e
- *  rimuovono l'icona Check davanti al testo a ogni ciclo, e React
- *  crollerebbe con insertBefore/NotFoundError. In quel caso l'animazione
- *  resta ferma sullo stato finale, senza timer. */
+ *  quel DOM mutato — in particolare QuizVisual e CluesVisual inserivano e
+ *  rimuovevano l'icona Check davanti al testo a ogni ciclo, e React
+ *  crollava con insertBefore/NotFoundError. Ora il Check resta sempre nel
+ *  DOM e si nasconde solo con una classe (come nelle pagine di gioco), e
+ *  in più, quando la traduzione viene rilevata, l'animazione resta ferma
+ *  sullo stato finale, senza timer. */
 function useLoop(total: number, stepMs: number, holdMs: number): number {
   const [reduced] = useState(
     () =>
@@ -196,7 +198,13 @@ function QuizVisual() {
                 picked ? 'bg-white text-ink' : 'bg-white/20 text-white'
               }`}
             >
-              {picked && <Check size={13} className="text-correct" />}
+              {/* Il Check resta sempre nel DOM e si nasconde con una
+                  classe (come in WordSearchGame / CinqueIndiziGame): con
+                  Google Translate attivo il nodo di testo accanto viene
+                  avvolto in <font> e staccato dallo span, e un
+                  inserimento/rimozione condizionale del Check farebbe
+                  crollare React con insertBefore/NotFoundError. */}
+              <Check size={13} className={picked ? 'text-correct' : 'hidden'} />
               {opt}
             </span>
           );
@@ -349,7 +357,11 @@ function CluesVisual() {
                 picked ? 'bg-white text-ink' : 'bg-white/20 text-white'
               }`}
             >
-              {picked && <Check size={13} className="text-correct" />}
+              {/* Come in QuizVisual sopra: il Check resta sempre nel DOM e
+                  si nasconde con una classe, mai inserito/rimosso, per non
+                  far crollare React con insertBefore/NotFoundError quando
+                  Google Translate avvolge il testo in <font>. */}
+              <Check size={13} className={picked ? 'text-correct' : 'hidden'} />
               {opt}
             </span>
           );

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { isGoogleTranslateActive } from '../lib/translate';
 
 export const SITE_URL = 'https://cruciverbaonlinegratis.com';
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
@@ -379,7 +380,12 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
   useEffect(() => {
     document.title = title;
-    document.documentElement.lang = 'it';
+    // Non sovrascrivere lang quando Google Translate è attivo: lo ha
+    // impostato sulla lingua di destinazione e riscriverlo a 'it'
+    // cancellerebbe il segnale della traduzione attiva.
+    if (!isGoogleTranslateActive()) {
+      document.documentElement.lang = 'it';
+    }
 
     const setMeta = (selector: string, attr: string, value: string) => {
       let el = document.querySelector(selector) as HTMLMetaElement | null;

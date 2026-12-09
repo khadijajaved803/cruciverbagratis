@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="content-language" content="it" />
     <script>
-      document.documentElement.setAttribute('lang', 'it');
-      document.documentElement.lang = 'it';
+      // Non sovrascrivere lang se Google Translate lo ha già cambiato
+      // (altrimenti si cancella il segnale della traduzione attiva). In un
+      // caricamento normale lang è 'it' e viene solo confermato.
+      if (
+        !document.documentElement.classList.contains('translated-ltr') &&
+        !document.documentElement.classList.contains('translated-rtl') &&
+        (!document.documentElement.lang || document.documentElement.lang === 'it')
+      ) {
+        document.documentElement.setAttribute('lang', 'it');
+        document.documentElement.lang = 'it';
+      }
     </script>
     <title>Cruciverba online gratis | Cruciverba Gratis</title>
     <meta name="description" content="Cruciverba online gratis: il cruciverba del giorno in italiano, da giocare nel browser senza app e senza registrazione. Facile, medio e difficile, ogni giorno." />
