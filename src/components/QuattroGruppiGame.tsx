@@ -34,13 +34,13 @@ interface SavedGruppi {
   status: Status;
 }
 
-function loadDaily(key: string): SavedGruppi {
+function loadDaily(key: string, resetIfFinished = false): SavedGruppi {
   const empty: SavedGruppi = { found: [], selected: [], mistakes: 0, status: 'playing' };
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return empty;
     const s = JSON.parse(raw) as Partial<SavedGruppi>;
-    return {
+    const saved: SavedGruppi = {
       found: Array.isArray(s.found)
         ? s.found.filter((n) => typeof n === 'number' && n >= 0 && n < 4)
         : [],
@@ -51,6 +51,22 @@ function loadDaily(key: string): SavedGruppi {
           : 0,
       status: s.status === 'done' || s.status === 'closed' ? s.status : 'playing',
     };
+    // Regola (solo al caricamento della pagina, resetIfFinished): una
+    // partita già chiusa (tutti i gruppi trovati oppure errori finiti)
+    // non si mostra come già fatta, ma si ricomincia da zero, rigiocabile
+    // senza punti: i punti della partita chiusa sono già stati assegnati
+    // (anche con gli errori finiti si prendono i punti dei gruppi
+    // trovati), e la dedupe di addPoints copre la rivincita. Una partita
+    // incompleta si ripristina come prima.
+    if (resetIfFinished && (saved.status === 'done' || saved.status === 'closed')) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+      return empty;
+    }
+    return saved;
   } catch {
     return empty;
   }
@@ -83,7 +99,7 @@ export const QuattroGruppiGame: React.FC<{ date?: Date }> = ({ date }) => {
   const { set, words } = useMemo(() => pickDailyGruppiSet(gameDate), [gameDate]);
   const trapWords = useMemo(() => set.groups.map((g) => g.trap), [set]);
 
-  const initial = useMemo(() => loadDaily(storageKey), [storageKey]);
+  const initial = useMemo(() => loadDaily(storageKey, true), [storageKey]);
   const [found, setFound] = useState<number[]>(initial.found);
   const [selected, setSelected] = useState<string[]>(initial.selected);
   const [mistakes, setMistakes] = useState(initial.mistakes);

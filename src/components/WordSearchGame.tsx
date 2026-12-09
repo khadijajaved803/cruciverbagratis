@@ -293,7 +293,11 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
                     : 'border-ink/20 text-ink'
                 }`}
               >
-                {isFound && <Check size={14} className="text-correct" />}
+                {/* Il Check resta sempre nel DOM e si nasconde con una
+                  classe: con Google Translate attivo inserire e rimuovere
+                  l'icona davanti al testo (nodo avvolto da Translate)
+                  farebbe crollare React con insertBefore/NotFoundError. */}
+                <Check size={14} className={isFound ? 'text-correct' : 'hidden'} />
                 {w}
               </li>
             );

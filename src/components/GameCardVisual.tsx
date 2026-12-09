@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
+import { isGoogleTranslateActive } from '../lib/translate';
 
 // Piccole anteprime animate per le carte dei giochi in home: ogni gioco ha
 // la sua animazione (le lettere che si compilano, la parola che si trova,
@@ -23,23 +24,30 @@ export type GameVisualKind =
   | 'groups';
 
 /** Ciclo di passi: avanza di un passo ogni stepMs, resta fermo holdMs alla
- *  fine e ricomincia. Con movimento ridotto resta sempre all'ultimo passo. */
+ *  fine e ricomincia. Con movimento ridotto resta sempre all'ultimo passo.
+ *  Come l'eroe (HeroCrossword): con Google Translate attivo il DOM viene
+ *  mutato (nodi di testo avvolti) e i re-render a intervalli combatterebbero
+ *  quel DOM mutato — in particolare QuizVisual e CluesVisual inseriscono e
+ *  rimuovono l'icona Check davanti al testo a ogni ciclo, e React
+ *  crollerebbe con insertBefore/NotFoundError. In quel caso l'animazione
+ *  resta ferma sullo stato finale, senza timer. */
 function useLoop(total: number, stepMs: number, holdMs: number): number {
   const [reduced] = useState(
     () =>
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
+  const [translated] = useState(() => isGoogleTranslateActive());
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || translated) return;
     const delay = step < total ? stepMs : holdMs;
     const id = window.setTimeout(() => {
       setStep((s) => (s >= total ? 0 : s + 1));
     }, delay);
     return () => window.clearTimeout(id);
-  }, [step, reduced, total, stepMs, holdMs]);
-  return reduced ? total : step;
+  }, [step, reduced, translated, total, stepMs, holdMs]);
+  return reduced || translated ? total : step;
 }
 
 // Cruciverba: SOLE in orizzontale e LUNA in verticale si incrociano.

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { isGoogleTranslateActive } from '../lib/translate';
 
 // A small animated preview crossword for the homepage hero, in the spirit of
 // the competitors' homepages (Cruciverba Lab leads with the grid itself).
@@ -78,17 +79,23 @@ export const HeroCrossword: React.FC<HeroCrosswordProps> = ({ onPlay }) => {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [step, setStep] = useState(0);
+  // Con Google Translate attivo il DOM della griglia viene mutato da
+  // Google Translate (avvolge i nodi di testo): i re-render a intervalli
+  // dell'animazione combatterebbero quel DOM mutato e React crollerebbe
+  // con insertBefore/NotFoundError. In quel caso la griglia viene resa
+  // statica, già completa (stato finale dell'animazione), senza timer.
+  const [translated] = useState(() => isGoogleTranslateActive());
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || translated) return;
     const delay = step < TOTAL ? 170 : 2800;
     const id = window.setTimeout(() => {
       setStep((s) => (s >= TOTAL ? 0 : s + 1));
     }, delay);
     return () => window.clearTimeout(id);
-  }, [step, reduced]);
+  }, [step, reduced, translated]);
 
-  const shown = reduced ? TOTAL : step;
+  const shown = reduced || translated ? TOTAL : step;
   const activeWord = shown < TOTAL ? FILL[shown].word : -1;
 
   const fillIndex = new Map<string, number>();

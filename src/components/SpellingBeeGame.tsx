@@ -75,11 +75,25 @@ export const SpellingBeeGame: React.FC<{ date?: Date }> = ({ date }) => {
   const validRef = useRef<Set<string> | null>(null);
   const [found, setFound] = useState<FoundWord[]>(() => {
     const saved = loadDaily(storageKey);
-    return saved.found.map((w) => ({
+    const mapped = saved.found.map((w) => ({
       word: w,
       points: wordPoints(w, letters),
       pangram: isPangram(w, letters),
     }));
+    // Regola (solo al caricamento della pagina): se il traguardo era già
+    // raggiunto nel salvataggio, non si mostra la partita come già fatta
+    // ma si ricomincia da zero, rigiocabile senza punti (la dedupe di
+    // addPoints copre la rivincita). Sotto il traguardo le parole trovate
+    // si ripristinano come prima.
+    if (mapped.reduce((s, f) => s + f.points, 0) >= set.target) {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // ignore
+      }
+      return [];
+    }
+    return mapped;
   });
   const [current, setCurrent] = useState('');
   const [message, setMessage] = useState<string | null>(null);

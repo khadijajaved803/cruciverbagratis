@@ -196,3 +196,31 @@ export function storeLevel(level: Level): void {
     // storage unavailable; the game page just opens on Medio
   }
 }
+
+/** Pulizia una tantum dei salvataggi lasciati dalla vecchia anteprima
+ *  "Gioca domani", che scriveva lo schema di domani sotto la chiave del
+ *  giorno vero (cg-<id>): un salvataggio per uno schema datato nel futuro
+ *  può venire solo da quell'anteprima, perché uno schema vero si può
+ *  giocare solo dal giorno della sua data in poi. Le partite di oggi e
+ *  dell'archivio (date passate o di oggi) non vengono mai toccate. La
+ *  funzione è idempotente e viene chiamata a ogni caricamento della
+ *  pagina, ma scansiona lo storage solo la prima volta. */
+let previewLeakCleaned = false;
+export function cleanPreviewLeakSaves(): void {
+  if (previewLeakCleaned) return;
+  previewLeakCleaned = true;
+  try {
+    const today = dateStr(new Date());
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k) keys.push(k);
+    }
+    for (const k of keys) {
+      const m = /^cg-(?:cruciverba|anziani|libero|inglese|bambini)-[a-z]+-(\d{4}-\d{2}-\d{2})$/.exec(k);
+      if (m && m[1] > today) localStorage.removeItem(k);
+    }
+  } catch {
+    // storage unavailable; nothing to clean
+  }
+}

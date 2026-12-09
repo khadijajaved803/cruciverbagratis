@@ -16,7 +16,7 @@ interface SavedDaily {
   startedAt: number | null;
 }
 
-function loadDaily(key: string): SavedDaily {
+function loadDaily(key: string, resetIfFinished = false): SavedDaily {
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
@@ -27,11 +27,25 @@ function loadDaily(key: string): SavedDaily {
           if (/^\d+$/.test(k) && typeof v === 'string' && /^[A-Z]$/.test(v)) cleanKey[k] = v;
         }
       }
-      return {
+      const saved: SavedDaily = {
         key: cleanKey,
         status: s.status === 'won' ? 'won' : 'playing',
         startedAt: typeof s.startedAt === 'number' ? s.startedAt : null,
       };
+      // Regola (solo al caricamento della pagina, resetIfFinished): uno
+      // schema già risolto non si mostra come già fatto, ma si ricomincia
+      // da una griglia vuota, rigiocabile senza punti (la dedupe di
+      // addPoints copre la rivincita). Uno schema incompleto si ripristina
+      // come prima.
+      if (resetIfFinished && saved.status === 'won') {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+        return { key: {}, status: 'playing', startedAt: null };
+      }
+      return saved;
     }
   } catch {
     // ignore
@@ -97,7 +111,7 @@ export const CryptogramGame: React.FC<{ date?: Date }> = ({ date }) => {
     return new Set(top);
   }, [puzzle, letterToNum]);
 
-  const saved = useMemo(() => loadDaily(storageKey), [storageKey]);
+  const saved = useMemo(() => loadDaily(storageKey, true), [storageKey]);
   const [key, setKey] = useState<Record<string, string>>(saved.key);
   const [status, setStatus] = useState<Status>(saved.status);
   const [startedAt, setStartedAt] = useState<number | null>(saved.startedAt);

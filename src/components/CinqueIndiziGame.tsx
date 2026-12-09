@@ -20,7 +20,7 @@ interface SavedIndizi {
   phase: Phase;
 }
 
-function loadDaily(key: string): SavedIndizi {
+function loadDaily(key: string, resetIfFinished = false): SavedIndizi {
   const empty: SavedIndizi = {
     picks: Array<boolean | null>(5).fill(null),
     pair: 0,
@@ -33,7 +33,7 @@ function loadDaily(key: string): SavedIndizi {
     const raw = localStorage.getItem(key);
     if (!raw) return empty;
     const s = JSON.parse(raw) as Partial<SavedIndizi>;
-    return {
+    const saved: SavedIndizi = {
       picks: Array.isArray(s.picks)
         ? Array.from({ length: 5 }, (_, i) => (s.picks?.[i] === true ? true : s.picks?.[i] === false ? false : null))
         : empty.picks,
@@ -47,6 +47,22 @@ function loadDaily(key: string): SavedIndizi {
       phase:
         s.phase === 'guess' || s.phase === 'done' || s.phase === 'closed' ? s.phase : 'pairs',
     };
+    // Regola (solo al caricamento della pagina, resetIfFinished): una
+    // partita già chiusa (parola indovinata oppure tentativi finiti) non
+    // si mostra come già fatta, ma si ricomincia da zero, rigiocabile
+    // senza punti: i punti della partita chiusa sono già stati assegnati
+    // (anche con i tentativi finiti si prendono i punti delle coppie), e
+    // la dedupe di addPoints copre la rivincita. Una partita incompleta
+    // si ripristina come prima.
+    if (resetIfFinished && (saved.phase === 'done' || saved.phase === 'closed')) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+      return empty;
+    }
+    return saved;
   } catch {
     return empty;
   }
@@ -81,7 +97,7 @@ export const CinqueIndiziGame: React.FC<{ date?: Date }> = ({ date }) => {
     [set, dateKey],
   );
 
-  const initial = useMemo(() => loadDaily(storageKey), [storageKey]);
+  const initial = useMemo(() => loadDaily(storageKey, true), [storageKey]);
   const [picks, setPicks] = useState<(boolean | null)[]>(initial.picks);
   const [pair, setPair] = useState(initial.pair);
   const [revealed, setRevealed] = useState(initial.revealed);
@@ -207,7 +223,12 @@ export const CinqueIndiziGame: React.FC<{ date?: Date }> = ({ date }) => {
                           : 'border-ink/15 bg-raised text-ink hover:border-ink/30'
                     }`}
                   >
-                    {showCorrect && <Check size={18} className="text-correct" />}
+                    {/* Il Check resta sempre nel DOM e si nasconde con una
+                      classe: con Google Translate attivo inserire e
+                      rimuovere l'icona davanti al testo (nodo avvolto da
+                      Translate) farebbe crollare React con
+                      insertBefore/NotFoundError. */}
+                    <Check size={18} className={showCorrect ? 'text-correct' : 'hidden'} />
                     {word}
                   </button>
                 );

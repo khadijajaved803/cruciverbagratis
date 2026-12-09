@@ -73,6 +73,9 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         {offset < 0 && (
           <span className="font-medium text-accent"> · Partita dell'archivio: non assegna punti.</span>
         )}
+        {offset > 0 && (
+          <span className="font-medium text-accent"> · Anteprima di domani: non assegna punti, e quello che fai qui non compare nel gioco di domani.</span>
+        )}
       </p>
       <p className="no-print mt-1 text-sm leading-relaxed text-ink-2">
         Tre livelli, un nuovo schema ogni giorno. Tocca una casella e scrivi, gratis e senza
@@ -107,6 +110,7 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
           nextLabel={offset === 0 ? undefined : 'Torna al gioco di oggi'}
           trackStreak={offset === 0}
           isArchive={offset < 0}
+          isPreview={offset > 0}
           level={level}
           threeColumn
         />

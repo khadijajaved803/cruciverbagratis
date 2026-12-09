@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import type { Puzzle, PuzzleWord } from '../data/puzzles';
 import { addPoints, getPoints } from '../lib/points';
-import type { Level } from '../lib/dailyPuzzle';
+import { cleanPreviewLeakSaves, type Level } from '../lib/dailyPuzzle';
 import { PublishScore } from './PublishScore';
 import { playSuccess, playTick } from '../lib/sound';
 
@@ -65,6 +65,11 @@ interface CrosswordGameProps {
   /** True when this is a past-day (archive) game: the completion panel says
    *  plainly that it awards no points. */
   isArchive?: boolean;
+  /** True when this is the "Gioca domani" preview of tomorrow's puzzle:
+   *  progress is saved under a preview-only key (cg-preview-<id>) that the
+   *  real day's game never reads, so nothing done in the preview leaks
+   *  into tomorrow's game. */
+  isPreview?: boolean;
   /** Label for the button shown after completion. Defaults to "Gioca domani". */
   nextLabel?: string;
   /** Cells of a hidden word: a small circled number is drawn on each. */
@@ -87,6 +92,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   onPlayTomorrow,
   trackStreak = true,
   isArchive = false,
+  isPreview = false,
   nextLabel,
   hiddenCells,
   largeText = false,
@@ -113,16 +119,26 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   // assegnati.
   const [noPointsReason, setNoPointsReason] = useState<'help' | 'precompleted' | 'already' | null>(null);
   // Vero se il cruciverba era già completo quando è stato caricato dal
-  // salvataggio (ad esempio risolto nell'anteprima "Gioca domani", che
-  // condivide partita e salvataggio del giorno vero, o rivelato prima di
-  // questo controllo): in quel caso l'apertura non assegna punti, perché
-  // il premio, se dovuto, è stato dato al momento del completamento dal vivo.
+  // salvataggio: in quel caso l'apertura non assegna punti, perché il
+  // premio, se dovuto, è stato dato al momento del completamento dal vivo.
+  // Di regola un salvataggio completo viene scartato al caricamento (vedi
+  // l'effetto di caricamento: griglia vuota, rigiocabile senza punti), così
+  // questo controllo è una rete di sicurezza e non dovrebbe più scattare
+  // da un caricamento; resta per ogni griglia completa che dovesse
+  // comunque arrivare fin qui. L'anteprima "Gioca domani" non può causare
+  // questo caso: salva sotto una chiave solo-anteprima che la partita del
+  // giorno vero non legge mai.
   const completeAtLoadRef = useRef(false);
   const [mobileTab, setMobileTab] = useState<Dir>('across');
   const startedAtRef = useRef<number>(Date.now());
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const storageKey = `cg-${puzzle.id}`;
+  // L'anteprima "Gioca domani" salva sotto una chiave solo-anteprima
+  // (cg-preview-<id>): la partita del giorno vero non la legge mai, così
+  // quello che si fa nell'anteprima non compare mai nel gioco di domani.
+  // La partita di oggi e quelle dell'archivio usano la chiave normale
+  // (cg-<id>) e si ripristinano come prima.
+  const storageKey = isPreview ? `cg-preview-${puzzle.id}` : `cg-${puzzle.id}`;
 
   const cellNumber = useMemo(() => {
     const map = new Map<string, number>();
@@ -161,6 +177,10 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
 
   // Load saved progress for this puzzle; reset when the puzzle changes.
   useEffect(() => {
+    // Rimuove i salvataggi lasciati dalla vecchia anteprima "Gioca domani"
+    // (schemi datati nel futuro sotto la chiave del giorno vero); agisce
+    // solo la prima volta per caricamento di pagina.
+    cleanPreviewLeakSaves();
     startedAtRef.current = Date.now();
     setCompleted(false);
     setPointsEarned(null);
@@ -175,16 +195,26 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
           letters: Record<string, string>;
           elapsed: number;
           usedHelp?: boolean;
+          savedAt?: number;
         };
-        const savedLetters = saved.letters ?? {};
-        setLetters(savedLetters);
-        setElapsed(saved.elapsed ?? 0);
-        startedAtRef.current = Date.now() - (saved.elapsed ?? 0) * 1000;
-        setUsedHelp(saved.usedHelp === true);
-        // Se il salvataggio è già completo, l'apertura non deve assegnare
-        // punti (vedi l'effetto di completamento): il premio, se dovuto,
-        // è stato dato quando la partita è stata completata dal vivo.
-        completeAtLoadRef.current =
+        // Difesa in più oltre alla chiave separata dell'anteprima: uno
+        // schema vero si può giocare solo dal giorno della sua data in
+        // poi, quindi un salvataggio scritto prima di quella data può
+        // venire solo da un'anteprima e va ignorato (griglia vuota).
+        // Non vale per l'anteprima stessa, che si gioca sempre prima
+        // della data dello schema.
+        const savedDay =
+          typeof saved.savedAt === 'number' ? dayKey(new Date(saved.savedAt)) : null;
+        const leaked = !isPreview && savedDay !== null && savedDay < dayKey(puzzleDate);
+        const savedLetters = leaked ? {} : (saved.letters ?? {});
+        const savedElapsed = leaked ? 0 : (saved.elapsed ?? 0);
+        // Se il salvataggio è già completo (tutte le lettere giuste, scritte
+        // o rivelate), quando si torna alla pagina NON si mostra lo schema
+        // pieno: si scarta il salvataggio e si ricomincia da una griglia
+        // vuota. La partita si può rigiocare, ma non assegna punti (la
+        // dedupe di addPoints — awarded[gioco] === data — copre la
+        // rivincita). Un salvataggio incompleto si ripristina come prima.
+        const wasComplete =
           puzzle.words.length > 0 &&
           puzzle.words.every((w) => {
             for (let i = 0; i < w.answer.length; i++) {
@@ -194,6 +224,26 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
             }
             return true;
           });
+        if (wasComplete) {
+          try {
+            localStorage.removeItem(storageKey);
+          } catch {
+            // storage unavailable; la griglia resta vuota comunque
+          }
+          setLetters({});
+          setElapsed(0);
+          startedAtRef.current = Date.now();
+          setUsedHelp(false);
+          completeAtLoadRef.current = false;
+        } else {
+          setLetters(savedLetters);
+          setElapsed(savedElapsed);
+          startedAtRef.current = Date.now() - savedElapsed * 1000;
+          setUsedHelp(!leaked && saved.usedHelp === true);
+          // Rete di sicurezza (vedi completeAtLoadRef): qui il salvataggio
+          // non è completo, quindi resta falso.
+          completeAtLoadRef.current = false;
+        }
       } else {
         setLetters({});
         setElapsed(0);
@@ -215,7 +265,7 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     } catch {
       setStreak(0);
     }
-  }, [puzzle, storageKey]);
+  }, [puzzle, puzzleDate, storageKey, isPreview]);
 
   // Timer.
   useEffect(() => {
@@ -230,7 +280,10 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
   // assegnare punti a un cruciverba rivelato e poi riaperto).
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ letters, elapsed, usedHelp }));
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ letters, elapsed, usedHelp, savedAt: Date.now() }),
+      );
     } catch {
       // storage unavailable; the game still works for the session
     }
@@ -257,10 +310,9 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
     const today = dayKey(puzzleDate);
     // Niente punti e niente serie se la partita è stata completata con un
     // aiuto (Suggerimento, Rivela, Rivela tutto) oppure se era già completa
-    // quando è stata aperta: ad esempio rivelata nell'anteprima "Gioca
-    // domani" (che condivide partita e salvataggio del giorno vero) o
-    // rivelata prima di questo controllo. I punti si guadagnano solo
-    // risolvendo di persona, dal vivo.
+    // quando è stata aperta: ad esempio risolta in una sessione vera
+    // precedente, o rivelata prima di questo controllo. I punti si
+    // guadagnano solo risolvendo di persona, dal vivo.
     if (usedHelp) {
       setPointsEarned(0);
       setNoPointsReason('help');

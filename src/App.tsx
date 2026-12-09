@@ -30,6 +30,7 @@ import { ContattiPage } from './pages/ContattiPage';
 import { DisclaimerPage } from './pages/DisclaimerPage';
 import { playClick } from './lib/sound';
 import { isGoogleTranslateActive } from './lib/translate';
+import { cleanPreviewLeakSaves } from './lib/dailyPuzzle';
 
 // Small site, twenty-six pages: pages are imported directly, one bundle, no
 // lazy loading and no loading flash. The prerender step writes static HTML
@@ -48,9 +49,30 @@ export default function App() {
   );
 
   useEffect(() => {
-    const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname));
+    const handlePopState = () => {
+      // Con Google Translate attivo, il ritorno (pulsante Indietro del
+      // browser o pulsante "Indietro" del sito, che chiama history.back())
+      // non può essere un re-render client-side: Google Translate ha
+      // mutato il DOM della pagina precedente e React, ricreando la
+      // pagina, tenta insertBefore su nodi che non sono più figli del
+      // loro genitore (NotFoundError) e la pagina crolla. Un caricamento
+      // completo ricarica la pagina pulita e Google Translate la
+      // ritraduce.
+      if (isGoogleTranslateActive()) {
+        window.location.reload();
+        return;
+      }
+      setCurrentPath(normalizePath(window.location.pathname));
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Pulizia una tantum dei salvataggi lasciati dalla vecchia anteprima
+  // "Gioca domani" (schemi di domani salvati sotto la chiave del giorno
+  // vero): agisce solo la prima volta per caricamento di pagina.
+  useEffect(() => {
+    cleanPreviewLeakSaves();
   }, []);
 
   // A soft click sound on every button and link, everywhere on the site.

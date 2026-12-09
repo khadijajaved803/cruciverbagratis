@@ -27,17 +27,33 @@ interface SavedDaily {
   status: Status;
 }
 
-function loadDaily(key: string): SavedDaily {
+function loadDaily(key: string, resetIfFinished = false): SavedDaily {
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
       const s = JSON.parse(raw) as Partial<SavedDaily>;
-      return {
+      const saved: SavedDaily = {
         guesses: Array.isArray(s.guesses)
           ? s.guesses.filter((g) => /^[A-Z]{5}$/.test(g)).slice(0, MAX_TRIES)
           : [],
         status: s.status === 'won' || s.status === 'lost' ? s.status : 'playing',
       };
+      // Regola (solo al caricamento della pagina, resetIfFinished): una
+      // partita già vinta non si mostra come già risolta, ma si ricomincia
+      // da una griglia vuota, rigiocabile senza punti (la dedupe di
+      // addPoints copre la rivincita). Una partita persa resta invece
+      // com'è: non ha assegnato punti e la risposta è mostrata, quindi
+      // azzerarla darebbe un secondo tentativo con la risposta già nota.
+      // Una partita incompleta si ripristina come prima.
+      if (resetIfFinished && saved.status === 'won') {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+        return { guesses: [], status: 'playing' };
+      }
+      return saved;
     }
   } catch {
     // ignore
@@ -89,12 +105,12 @@ export const WordleGame: React.FC<{ date?: Date }> = ({ date }) => {
   const answer = useMemo(() => pickDailyWord(gameDate, WORD_LEN, WORD_LEN, 'parola-del-giorno'), [gameDate]);
   const validSet = useMemo(() => new Set(FIVE_LETTER_WORDS), []);
 
-  const [guesses, setGuesses] = useState<string[]>(() => loadDaily(storageKey).guesses);
-  const [status, setStatus] = useState<Status>(() => loadDaily(storageKey).status);
+  const [guesses, setGuesses] = useState<string[]>(() => loadDaily(storageKey, true).guesses);
+  const [status, setStatus] = useState<Status>(() => loadDaily(storageKey, true).status);
   const [current, setCurrent] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [pointsEarned, setPointsEarned] = useState<number | null>(() =>
-    loadDaily(storageKey).status === 'won' ? 0 : null,
+    loadDaily(storageKey, true).status === 'won' ? 0 : null,
   );
   const [streak, setStreak] = useState<number | null>(null);
   const awardedRef = useRef(false);

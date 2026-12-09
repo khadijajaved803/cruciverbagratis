@@ -22,15 +22,31 @@ interface SavedDaily {
   status: Status;
 }
 
-function loadDaily(key: string): SavedDaily {
+function loadDaily(key: string, resetIfFinished = false): SavedDaily {
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
       const s = JSON.parse(raw) as Partial<SavedDaily>;
-      return {
+      const saved: SavedDaily = {
         guessed: Array.isArray(s.guessed) ? s.guessed.filter((g) => /^[A-Z]$/.test(g)) : [],
         status: s.status === 'won' || s.status === 'lost' ? s.status : 'playing',
       };
+      // Regola (solo al caricamento della pagina, resetIfFinished): una
+      // partita già vinta non si mostra come già risolta, ma si ricomincia
+      // da una griglia vuota, rigiocabile senza punti (la dedupe di
+      // addPoints copre la rivincita). Una partita persa resta invece
+      // com'è: non ha assegnato punti e la risposta è mostrata, quindi
+      // azzerarla darebbe un secondo tentativo con la risposta già nota.
+      // Una partita incompleta si ripristina come prima.
+      if (resetIfFinished && saved.status === 'won') {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+        return { guessed: [], status: 'playing' };
+      }
+      return saved;
     }
   } catch {
     // ignore
@@ -56,10 +72,10 @@ export const HangmanGame: React.FC<{ date?: Date }> = ({ date }) => {
 
   const [mode, setMode] = useState<Mode>('daily');
   const [word, setWord] = useState<DailyWord>(dailyWord);
-  const [guessed, setGuessed] = useState<string[]>(() => loadDaily(storageKey).guessed);
-  const [status, setStatus] = useState<Status>(() => loadDaily(storageKey).status);
+  const [guessed, setGuessed] = useState<string[]>(() => loadDaily(storageKey, true).guessed);
+  const [status, setStatus] = useState<Status>(() => loadDaily(storageKey, true).status);
   const [pointsEarned, setPointsEarned] = useState<number | null>(() =>
-    loadDaily(storageKey).status === 'won' ? 0 : null,
+    loadDaily(storageKey, true).status === 'won' ? 0 : null,
   );
   const [streak, setStreak] = useState<number | null>(null);
   const awardedRef = useRef(false);

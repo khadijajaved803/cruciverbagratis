@@ -20,7 +20,7 @@ interface SavedCatena {
   status: Status;
 }
 
-function loadDaily(key: string): SavedCatena {
+function loadDaily(key: string, resetIfFinished = false): SavedCatena {
   const empty: SavedCatena = {
     inputs: Array<string>(MIDDLE).fill(''),
     correct: Array<boolean>(MIDDLE).fill(false),
@@ -33,7 +33,7 @@ function loadDaily(key: string): SavedCatena {
     const raw = localStorage.getItem(key);
     if (!raw) return empty;
     const s = JSON.parse(raw) as Partial<SavedCatena>;
-    return {
+    const saved: SavedCatena = {
       inputs: Array.isArray(s.inputs)
         ? Array.from({ length: MIDDLE }, (_, i) => typeof s.inputs?.[i] === 'string' ? s.inputs[i] : '')
         : empty.inputs,
@@ -50,6 +50,19 @@ function loadDaily(key: string): SavedCatena {
       finishedSeconds: typeof s.finishedSeconds === 'number' ? s.finishedSeconds : null,
       status: s.status === 'done' ? 'done' : 'playing',
     };
+    // Regola (solo al caricamento della pagina, resetIfFinished): una
+    // catena già chiusa non si mostra come già fatta, ma si ricomincia da
+    // una griglia vuota, rigiocabile senza punti (la dedupe di addPoints
+    // copre la rivincita). Una catena incompleta si ripristina come prima.
+    if (resetIfFinished && saved.status === 'done') {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+      return empty;
+    }
+    return saved;
   } catch {
     return empty;
   }
@@ -81,7 +94,7 @@ export const CatenaGame: React.FC<{ date?: Date }> = ({ date }) => {
   const words = chain.words;
   const phrases = chain.phrases;
 
-  const initial = useMemo(() => loadDaily(storageKey), [storageKey]);
+  const initial = useMemo(() => loadDaily(storageKey, true), [storageKey]);
   const [inputs, setInputs] = useState<string[]>(initial.inputs);
   const [correct, setCorrect] = useState<boolean[]>(initial.correct);
   const [hints, setHints] = useState<number[]>(initial.hints);
