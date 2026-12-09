@@ -19,6 +19,7 @@ export const TerminiPage: React.FC<PageProps> = () => {
         title="Termini di utilizzo: condizioni d'uso del sito - Cruciverba Gratis"
         description="Termini di utilizzo: uso del sito gratuito, contenuti generati dagli utenti e limitazione di responsabilità del sito."
         canonicalPath="/termini/"
+        type="article"
         schemaJson={faqSchema(TERMINI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: TERMINI_H1 }} />

@@ -31,6 +31,7 @@ export const ImpiccatoPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Impiccato online gratis: gioco di parole in italiano, con indizi"
         description="Impiccato online gratis: indovina la parola nascosta con indizi, sei errori, punti e parola nuova ogni giorno."
         canonicalPath="/impiccato/"
+        type="article"
         schemaJson={faqSchema(IMPICCATO_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: IMPICCATO_H1 }} />

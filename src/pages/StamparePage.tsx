@@ -62,6 +62,7 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba da stampare: scarica PDF gratis con soluzioni facili"
         description="Cruciverba da stampare: scarica il PDF gratis, stampa schemi facili con le definizioni, soluzione a parte."
         canonicalPath="/cruciverba-da-stampare/"
+        type="article"
       schemaJson={faqSchema(STAMPARE_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: STAMPARE_H1 }} />

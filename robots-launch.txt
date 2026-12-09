@@ -1,0 +1,8 @@
+# Cruciverba Gratis — robots.txt per il lancio (DA ATTIVARE SOLO DOPO AVER COLLEGATO IL DOMINIO)
+# Per attivare: sostituire il contenuto di public/robots.txt con questo file, poi fare push.
+User-agent: *
+Allow: /
+# I cruciverba condivisi non si indicizzano, nemmeno dopo il lancio.
+Disallow: /condividi/
+
+Sitemap: https://cruciverbaonlinegratis.com/sitemap.xml

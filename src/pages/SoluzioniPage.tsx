@@ -20,6 +20,7 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Soluzioni cruciverba: parole crociate online gratis con soluzioni"
         description="Soluzioni cruciverba: cerca la risposta per definizione o per lettere, con esempi veri e il risolutore gratis."
         canonicalPath="/soluzioni-cruciverba/"
+        type="article"
       schemaJson={faqSchema(SOLUZIONI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: SOLUZIONI_H1 }} />

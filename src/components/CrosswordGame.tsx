@@ -583,9 +583,9 @@ export const CrosswordGame: React.FC<CrosswordGameProps> = ({
 
   const clueList = (words: PuzzleWord[], dir: Dir, scrollable = false, tall = false) => (
     <div>
-      <h3 className="mb-2 font-display text-base font-semibold text-ink">
+      <h2 className="mb-2 font-display text-base font-semibold text-ink">
         {dir === 'across' ? 'Orizzontali' : 'Verticali'}
-      </h3>
+      </h2>
       <ul
         className={`space-y-0.5 ${
           scrollable

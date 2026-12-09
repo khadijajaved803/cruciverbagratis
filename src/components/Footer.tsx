@@ -57,13 +57,17 @@ function FooterColumn({
       <ul className="mt-3 space-y-2">
         {links.map((link) => (
           <li key={`${heading}-${link.path}`}>
-            <button
-              type="button"
-              onClick={() => onNavigate(link.path)}
+            <a
+              href={link.path}
+              onClick={(e: React.MouseEvent) => {
+                // Link reale per il grafo interno, navigazione client-side.
+                e.preventDefault();
+                onNavigate(link.path);
+              }}
               className="text-sm text-ink-2 hover:text-ink"
             >
               {link.label}
-            </button>
+            </a>
           </li>
         ))}
       </ul>

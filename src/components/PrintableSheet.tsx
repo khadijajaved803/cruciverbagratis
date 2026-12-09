@@ -95,7 +95,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
   const renderClues = () => (
     <div className="mt-4 grid grid-cols-1 gap-6 text-[13px] leading-relaxed sm:grid-cols-2">
       <div>
-        <h3 className="font-display text-base font-semibold text-ink">Orizzontali</h3>
+        <h2 className="font-display text-base font-semibold text-ink">Orizzontali</h2>
         <ol className="mt-2 space-y-1">
           {across.map((w) => (
             <li key={w.number}>
@@ -106,7 +106,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
         </ol>
       </div>
       <div>
-        <h3 className="font-display text-base font-semibold text-ink">Verticali</h3>
+        <h2 className="font-display text-base font-semibold text-ink">Verticali</h2>
         <ol className="mt-2 space-y-1">
           {down.map((w) => (
             <li key={w.number}>
@@ -130,7 +130,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
 
       {hiddenCells && hiddenCells.length > 0 && (
         <div className="mt-6">
-          <h3 className="font-display text-base font-semibold text-ink">Parola nascosta</h3>
+          <h2 className="font-display text-base font-semibold text-ink">Parola nascosta</h2>
           <p className="mt-1 text-xs text-ink-2">
             Completa la griglia, poi ricopia qui le lettere delle caselle cerchiate, in ordine.
           </p>
@@ -154,7 +154,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
         <div className="mt-4">{renderGrid(true)}</div>
         <div className="mt-4 grid grid-cols-1 gap-6 text-[13px] leading-relaxed sm:grid-cols-2">
           <div>
-            <h3 className="font-display text-base font-semibold text-ink">Orizzontali</h3>
+            <h2 className="font-display text-base font-semibold text-ink">Orizzontali</h2>
             <ol className="mt-2 space-y-1">
               {across.map((w) => (
                 <li key={w.number}>
@@ -164,7 +164,7 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
             </ol>
           </div>
           <div>
-            <h3 className="font-display text-base font-semibold text-ink">Verticali</h3>
+            <h2 className="font-display text-base font-semibold text-ink">Verticali</h2>
             <ol className="mt-2 space-y-1">
               {down.map((w) => (
                 <li key={w.number}>

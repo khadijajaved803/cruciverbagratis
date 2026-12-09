@@ -28,6 +28,7 @@ import { ChiSiamoPage } from './pages/ChiSiamoPage';
 import { ContattiPage } from './pages/ContattiPage';
 import { DisclaimerPage } from './pages/DisclaimerPage';
 import { playClick } from './lib/sound';
+import { isGoogleTranslateActive } from './lib/translate';
 
 // Small site, twenty-six pages: pages are imported directly, one bundle, no
 // lazy loading and no loading flash. The prerender step writes static HTML
@@ -64,11 +65,19 @@ export default function App() {
 
   const handleNavigate = (path: string) => {
     const normalized = normalizePath(path);
-    if (normalized !== currentPath) {
-      window.history.pushState({}, '', normalized);
-      setCurrentPath(normalized);
-      window.scrollTo({ top: 0 });
+    if (normalized === currentPath) return;
+    // Con Google Translate attivo, la navigazione client-side (pushState)
+    // non viene intercettata e tradotta, e le mutazioni del DOM di Google
+    // Translate rompono React (schermo bianco / "this site can't be
+    // reached"): si fa un caricamento completo della pagina, che Google
+    // Translate intercetta e traduce.
+    if (isGoogleTranslateActive()) {
+      window.location.href = normalized;
+      return;
     }
+    window.history.pushState({}, '', normalized);
+    setCurrentPath(normalized);
+    window.scrollTo({ top: 0 });
   };
 
   const renderPage = () => {

@@ -48,7 +48,7 @@ function addDays(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
-async function call(method, path, body, ip = '1.2.3.4', origin = 'https://cruciverbagratis.online') {
+async function call(method, path, body, ip = '1.2.3.4', origin = 'https://cruciverbaonlinegratis.com') {
   const init = { method, headers: { 'cf-connecting-ip': ip } };
   if (origin) init.headers.Origin = origin;
   if (body !== undefined) {
@@ -174,11 +174,11 @@ r = await call('GET', '/leaderboard?scope=all&game=sudoku', undefined, '1.1.1.1'
 check('gioco non valido in lettura -> 400', r.status === 400, JSON.stringify(r.data));
 
 console.log('CORS e metodi');
-r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1', 'https://cruciverbagratis.online');
-check('origine consentita eco', r.headers.get('Access-Control-Allow-Origin') === 'https://cruciverbagratis.online', r.headers.get('Access-Control-Allow-Origin'));
+r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1', 'https://cruciverbaonlinegratis.com');
+check('origine consentita eco', r.headers.get('Access-Control-Allow-Origin') === 'https://cruciverbaonlinegratis.com', r.headers.get('Access-Control-Allow-Origin'));
 r = await call('GET', '/leaderboard?scope=today', undefined, '1.1.1.1', 'https://cattivo.example');
 check('origine non consentita: nessun eco', r.headers.get('Access-Control-Allow-Origin') === null, r.headers.get('Access-Control-Allow-Origin'));
-const opt = await worker.fetch(new Request('https://worker.example/submit', { method: 'OPTIONS', headers: { Origin: 'https://cruciverbagratis.online' } }), env, {});
+const opt = await worker.fetch(new Request('https://worker.example/submit', { method: 'OPTIONS', headers: { Origin: 'https://cruciverbaonlinegratis.com' } }), env, {});
 check('preflight OPTIONS -> 204', opt.status === 204, String(opt.status));
 r = await call('GET', '/submit', undefined, '1.1.1.1');
 check('GET /submit -> 405', r.status === 405, JSON.stringify(r.data));

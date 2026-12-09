@@ -19,6 +19,7 @@ export const PrivacyPage: React.FC<PageProps> = () => {
         title="Informativa privacy: trattamento dati personali - Cruciverba Gratis"
         description="Informativa privacy di Cruciverba Gratis: nessun dato personale, punti nel browser e classifica pubblica."
         canonicalPath="/privacy/"
+        type="article"
         schemaJson={faqSchema(PRIVACY_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: PRIVACY_H1 }} />

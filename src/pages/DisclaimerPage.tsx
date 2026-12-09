@@ -19,6 +19,7 @@ export const DisclaimerPage: React.FC<PageProps> = () => {
         title="Disclaimer: contenuti, errori e responsabilità | Cruciverba Gratis"
         description="Disclaimer di Cruciverba Gratis: contenuti di intrattenimento, possibili errori, nessuna affiliazione e link esterni"
         canonicalPath="/disclaimer/"
+        type="article"
         schemaJson={faqSchema(DISCLAIMER_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: DISCLAIMER_H1 }} />

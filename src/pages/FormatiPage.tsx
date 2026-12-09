@@ -45,6 +45,7 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Parole crociate a schema libero: crittografate, autodefiniti online"
         description="Parole crociate a schema libero: gioca gratis online, con senza schema, crittografate, sillabico e autodefiniti."
         canonicalPath="/cruciverba-schema-libero/"
+        type="article"
       schemaJson={faqSchema(FORMATI_FAQ)}
       />
       <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: FORMATI_H1 }} />

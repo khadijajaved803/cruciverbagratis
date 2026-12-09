@@ -20,6 +20,7 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Crea cruciverba online: generatore di cruciverba da stampare"
         description="Crea cruciverba online: scrivi parole e definizioni, la griglia si crea da sola, da giocare e da stampare gratis."
         canonicalPath="/crea-cruciverba-online/"
+        type="article"
       schemaJson={faqSchema(CREA_FAQ)}
       />
       <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: CREA_H1 }} />

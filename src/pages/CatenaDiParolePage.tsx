@@ -30,6 +30,7 @@ export const CatenaDiParolePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Catena di parole: parola finale di oggi, giochi e catene di parole"
         description="Catena di parole: il gioco gratis con 8 parole al giorno, modi di dire, punti, strategie e parola finale di oggi."
         canonicalPath="/catena-di-parole/"
+        type="article"
         schemaJson={faqSchema(CATENA_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: CATENA_H1 }} />

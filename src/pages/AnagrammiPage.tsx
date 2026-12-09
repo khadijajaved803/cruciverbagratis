@@ -32,6 +32,7 @@ export const AnagrammiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Anagrammi online gratis: gioca con gli anagrammi in italiano"
         description="Anagrammi online gratis: gioca con gli anagrammi in italiano e trova parole con lettere, senza registrazione."
         canonicalPath="/anagrammi/"
+        type="article"
         schemaJson={faqSchema(ANAGRAMMI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: ANAGRAMMI_H1 }} />

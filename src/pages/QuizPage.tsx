@@ -30,6 +30,7 @@ export const QuizPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Quiz di parole: indovina la parola del giorno, puzzle e giochi"
         description="Quiz di parole: ogni giorno 5 domande, indovina la parola dal significato, guadagna punti e continua la serie."
         canonicalPath="/quiz-di-parole/"
+        type="article"
         schemaJson={faqSchema(QUIZ_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: QUIZ_H1 }} />

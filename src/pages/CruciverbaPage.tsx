@@ -61,7 +61,7 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         title="Cruciverba online del giorno: parole crociate facili per adulti"
         description="Cruciverba online gratis: gioca online al cruciverba del giorno, facile, medio e difficile, senza registrazione."
         canonicalPath="/cruciverba/"
-        type="website"
+        type="article"
         schemaJson={faqSchema(CRUCIVERBA_FAQ)}
       />
 

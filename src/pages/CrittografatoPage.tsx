@@ -30,6 +30,7 @@ export const CrittografatoPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Parole crociate crittografate: il cruciverba crittografato gratis"
         description="Parole crociate crittografate gratis: il cruciverba crittografato nuovo ogni giorno, senza definizioni e punti."
         canonicalPath="/cruciverba-crittografato/"
+        type="article"
         schemaJson={faqSchema(CRITTO_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: CRITTO_H1 }} />

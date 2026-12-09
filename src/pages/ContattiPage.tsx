@@ -19,6 +19,7 @@ export const ContattiPage: React.FC<PageProps> = () => {
         title="Contatti: feedback, suggerimenti e aiuto | Cruciverba Gratis"
         description="Contatti Cruciverba Gratis: invia feedback, segnala un errore o proponi un nuovo gioco gratuito online."
         canonicalPath="/contatti/"
+        type="article"
         schemaJson={faqSchema(CONTATTI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: CONTATTI_H1 }} />

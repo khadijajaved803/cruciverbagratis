@@ -37,6 +37,7 @@ export const CrucipuzzlePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruci puzzle: crucipuzzle gratis e parole intrecciate per adulti"
         description="Cruci puzzle: cerca le parole nascoste nella griglia, online gratis e da stampare, per adulti e bambini."
         canonicalPath="/crucipuzzle/"
+        type="article"
       schemaJson={faqSchema(CRUCIPUZZLE_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: CRUCIPUZZLE_H1 }} />

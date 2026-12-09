@@ -34,6 +34,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
     onNavigate(path);
   };
 
+  // Link reali <a href> per il grafo interno indicizzabile: il click resta
+  // client-side (preventDefault + onNavigate), ma l'href è un URL vero e
+  // l'HTML prerenderizzato contiene link reali.
+  const goLink = (path: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    go(path);
+  };
+
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
@@ -48,9 +56,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => go('/')}
+          <a
+            href="/"
+            onClick={goLink('/')}
             className="flex items-center gap-2.5"
             aria-label="Cruciverba Gratis — home"
           >
@@ -63,14 +71,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             <span className="font-display text-[20px] font-semibold leading-none text-ink">
               Cruciverba <span className="text-accent">Gratis</span>
             </span>
-          </button>
+          </a>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigazione principale">
             {NAV_LINKS.map((link) => (
-              <button
+              <a
                 key={link.path}
-                type="button"
-                onClick={() => go(link.path)}
+                href={link.path}
+                onClick={goLink(link.path)}
+                aria-current={currentPath === link.path ? 'page' : undefined}
                 className={`rounded-full px-3.5 py-2 text-sm ${
                   currentPath === link.path
                     ? 'bg-ink font-medium text-paper'
@@ -78,15 +87,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 }`}
               >
                 {link.label}
-              </button>
+              </a>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
             <PointsBadge onNavigate={go} />
-            <button
-              type="button"
-              onClick={() => go('/classifica/')}
+            <a
+              href="/classifica/"
+              onClick={goLink('/classifica/')}
+              aria-current={currentPath === '/classifica/' ? 'page' : undefined}
               className={`rounded-full p-2.5 hover:bg-raised ${
                 currentPath === '/classifica/' ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'
               }`}
@@ -94,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               title="Classifica"
             >
               <Trophy size={20} />
-            </button>
+            </a>
             <button
               type="button"
               onClick={toggleSound}
@@ -105,13 +115,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
             >
               {soundOn ? <Volume2 size={20} /> : <VolumeX size={20} />}
             </button>
-            <button
-              type="button"
-              onClick={() => go('/cruciverba/')}
+            <a
+              href="/cruciverba/"
+              onClick={goLink('/cruciverba/')}
               className="hidden rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-dark sm:block"
             >
               Gioca gratis
-            </button>
+            </a>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -126,10 +136,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         {menuOpen && (
           <nav className="border-t border-ink/10 py-2 lg:hidden" aria-label="Menu">
             {NAV_LINKS.map((link) => (
-              <button
+              <a
                 key={link.path}
-                type="button"
-                onClick={() => go(link.path)}
+                href={link.path}
+                onClick={goLink(link.path)}
+                aria-current={currentPath === link.path ? 'page' : undefined}
                 className={`block w-full rounded-full px-3.5 py-2 text-left text-sm ${
                   currentPath === link.path
                     ? 'bg-ink font-medium text-paper'
@@ -137,15 +148,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 }`}
               >
                 {link.label}
-              </button>
+              </a>
             ))}
-            <button
-              type="button"
-              onClick={() => go('/cruciverba/')}
+            <a
+              href="/cruciverba/"
+              onClick={goLink('/cruciverba/')}
               className="mt-1 block w-full rounded-full bg-accent px-3 py-2.5 text-left text-sm font-semibold text-white"
             >
               Gioca gratis
-            </button>
+            </a>
             <button
               type="button"
               onClick={toggleSound}

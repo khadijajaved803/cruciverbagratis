@@ -225,7 +225,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         title="Cruciverba online gratis: parole crociate del giorno facili per adulti"
         description="Cruciverba online gratis: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
         canonicalPath="/"
-        type="website"
+        type="article"
       schemaJson={faqSchema(HOME_FAQ)}
       />
 

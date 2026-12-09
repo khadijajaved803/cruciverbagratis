@@ -45,6 +45,7 @@ export const AnzianiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba anziani: facilitati per anziani, con soluzioni online"
         description="Cruciverba anziani: gioca online gratis ogni giorno, schemi facili e soluzioni complete, da stampare in PDF."
         canonicalPath="/cruciverba-per-anziani/"
+        type="article"
       schemaJson={faqSchema(ANZIANI_FAQ)}
       />
       <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: ANZIANI_H1 }} />

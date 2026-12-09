@@ -31,6 +31,7 @@ export const BambiniPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Cruciverba per bambini: giochi facili da stampare online gratis"
         description="Cruciverba per bambini: parole corte e familiari, griglia piccola e definizioni semplici, online gratis, in PDF."
         canonicalPath="/cruciverba-per-bambini/"
+        type="article"
       schemaJson={faqSchema(BAMBINI_FAQ)}
       />
       <div className="article-content no-print" dangerouslySetInnerHTML={{ __html: BAMBINI_H1 }} />

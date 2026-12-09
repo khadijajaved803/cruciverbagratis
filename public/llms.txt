@@ -1,0 +1,40 @@
+# Cruciverba Gratis
+
+> Cruciverba Gratis è un sito italiano di giochi di parole gratuiti, senza account e senza limiti. Ogni giorno propone un nuovo cruciverba online (facile, medio e difficile), altri 10 giochi di parole, un cruciverba da stampare in PDF, un creatore di cruciverba da condividere e una classifica pubblica con soprannome.
+
+## Giochi del giorno
+
+- [Cruciverba online del giorno](https://cruciverbaonlinegratis.com/cruciverba/): Il cruciverba del giorno, gratis e senza account, in tre livelli (facile, medio, difficile), con timer, verifica, suggerimenti, stampa e PDF.
+- [Crucipuzzle](https://cruciverbaonlinegratis.com/crucipuzzle/): Il crucipuzzle (parole intrecciate) con griglia nuova a ogni partita, 10 parole da trovare e timer.
+- [Impiccato](https://cruciverbaonlinegratis.com/impiccato/): Il gioco dell'impiccato online, con una parola nuova ogni giorno e indizio.
+- [Anagrammi](https://cruciverbaonlinegratis.com/anagrammi/): Anagrammi online con una parola nuova ogni giorno, mescola e suggerimenti, più un risolutore di anagrammi.
+- [Quiz di parole](https://cruciverbaonlinegratis.com/quiz-di-parole/): Un quiz di parole nuovo ogni giorno, cinque domande con quattro risposte.
+- [Parola del giorno](https://cruciverbaonlinegratis.com/parola-del-giorno/): Il gioco della parola del giorno, cinque lettere e sei tentativi, in stile Wordle italiano.
+- [Sette lettere](https://cruciverbaonlinegratis.com/sette-lettere/): Il gioco delle sette lettere, trova più parole possibili con le lettere del giorno.
+- [Cruciverba crittografato](https://cruciverbaonlinegratis.com/cruciverba-crittografato/): Le parole crociate crittografate, ogni numero nasconde una lettera.
+- [Catena di parole](https://cruciverbaonlinegratis.com/catena-di-parole/): La catena di parole, otto parole legate da espressioni italiane.
+- [Cinque indizi](https://cruciverbaonlinegratis.com/cinque-indizi/): Cinque indizi per indovinare la parola nascosta, in stile ghigliottina.
+- [Quattro gruppi](https://cruciverbaonlinegratis.com/quattro-gruppi/): Quattro gruppi di parole, sedici parole da dividere in quattro gruppi di quattro.
+
+## Cruciverba per tutti
+
+- [Cruciverba online gratis](https://cruciverbaonlinegratis.com/): La pagina principale con il cruciverba del giorno, tutti gli 11 giochi e la classifica.
+- [Cruciverba per bambini](https://cruciverbaonlinegratis.com/cruciverba-per-bambini/): Cruciverba per bambini con temi (animali, cibo, scuola) e indizi con immagini.
+- [Cruciverba per anziani](https://cruciverbaonlinegratis.com/cruciverba-per-anziani/): Cruciverba per anziani con parole più semplici e caratteri grandi.
+- [Cruciverba da stampare](https://cruciverbaonlinegratis.com/cruciverba-da-stampare/): Cruciverba da stampare gratis in PDF, con griglia e soluzioni.
+- [Cruciverba a schema libero](https://cruciverbaonlinegratis.com/cruciverba-schema-libero/): Cruciverba a schema libero, la griglia senza simmetria fissa.
+- [Cruciverba in inglese](https://cruciverbaonlinegratis.com/cruciverba-in-inglese/): Cruciverba in inglese facile, con risposte in inglese e indizi in italiano.
+
+## Strumenti
+
+- [Soluzioni cruciverba](https://cruciverbaonlinegratis.com/soluzioni-cruciverba/): Il risolutore di cruciverba, trova le parole per schema di lettere.
+- [Crea cruciverba online](https://cruciverbaonlinegratis.com/crea-cruciverba-online/): Crea un cruciverba gratis e condividilo con un link, senza account e senza limiti.
+- [Classifica](https://cruciverbaonlinegratis.com/classifica/): La classifica dei giocatori di oggi e di sempre, con soprannome e senza account.
+
+## Informazioni
+
+- [Chi siamo](https://cruciverbaonlinegratis.com/chi-siamo/): Chi siamo e cosa offre Cruciverba Gratis.
+- [Contatti](https://cruciverbaonlinegratis.com/contatti/): Come contattarci e segnalare un errore.
+- [Privacy](https://cruciverbaonlinegratis.com/privacy/): L'informativa privacy, il sito non raccoglie dati personali e non richiede account.
+- [Termini di utilizzo](https://cruciverbaonlinegratis.com/termini/): I termini di utilizzo del sito.
+- [Disclaimer](https://cruciverbaonlinegratis.com/disclaimer/): Il disclaimer, i giochi sono solo per divertimento.

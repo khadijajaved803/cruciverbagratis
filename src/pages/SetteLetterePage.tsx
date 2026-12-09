@@ -30,6 +30,7 @@ export const SetteLetterePage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Apegramma online gratis: gioco di spelling bee in italiano"
         description="Apegramma online gratis: ogni giorno sette lettere, componi parole, trova il pangramma e guadagna punti."
         canonicalPath="/sette-lettere/"
+        type="article"
         schemaJson={faqSchema(SETTE_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: SETTE_H1 }} />

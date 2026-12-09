@@ -3,3 +3,5 @@ User-agent: *
 Disallow: /
 # I cruciverba condivisi non si indicizzano, nemmeno dopo il lancio.
 Disallow: /condividi/
+
+Sitemap: https://cruciverbaonlinegratis.com/sitemap.xml

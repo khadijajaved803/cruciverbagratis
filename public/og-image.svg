@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Cruciverba Gratis — cruciverba online gratis in italiano">
+  <!-- Og:image del sito, nei colori del sito: carta #FAF7F0, inchiostro
+       #1C1A17, rosso #B3272D. Niente gradienti, come da regola del sito. -->
+  <rect width="1200" height="630" fill="#FAF7F0"/>
+
+  <!-- Wordmark -->
+  <text x="80" y="212" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700" fill="#1C1A17">Cruciverba</text>
+  <text x="80" y="322" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700" fill="#B3272D">Gratis</text>
+  <rect x="80" y="356" width="110" height="7" fill="#B3272D"/>
+
+  <!-- Tagline -->
+  <text x="80" y="420" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#6B645A">Cruciverba online gratis in italiano</text>
+  <text x="80" y="464" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#6B645A">Il cruciverba del giorno e 11 giochi di parole,</text>
+  <text x="80" y="498" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#6B645A">gratis, senza app e senza registrazione.</text>
+
+  <text x="80" y="578" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#9A938A">cruciverbaonlinegratis.com</text>
+
+  <!-- Motivo cruciverba: griglia 5x5, "CRUCI" in orizzontale e verticale,
+       "INCRO" in orizzontale e verticale, blocco centrale nero. -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" text-anchor="middle" dominant-baseline="central">
+    <rect x="780" y="125" width="370" height="370" fill="#FFFFFF" stroke="#1C1A17" stroke-width="3"/>
+    <rect x="854" y="199" width="222" height="222" fill="#1C1A17"/>
+    <rect x="780" y="125" width="74" height="74" fill="#B3272D"/>
+    <g stroke="#1C1A17" stroke-width="1.5">
+      <line x1="854" y1="125" x2="854" y2="495"/>
+      <line x1="928" y1="125" x2="928" y2="495"/>
+      <line x1="1002" y1="125" x2="1002" y2="495"/>
+      <line x1="1076" y1="125" x2="1076" y2="495"/>
+      <line x1="780" y1="199" x2="1150" y2="199"/>
+      <line x1="780" y1="273" x2="1150" y2="273"/>
+      <line x1="780" y1="347" x2="1150" y2="347"/>
+      <line x1="780" y1="421" x2="1150" y2="421"/>
+    </g>
+    <!-- Riga 1: CRUCI -->
+    <text x="817" y="162" fill="#FFFFFF">C</text>
+    <text x="891" y="162" fill="#1C1A17">R</text>
+    <text x="965" y="162" fill="#1C1A17">U</text>
+    <text x="1039" y="162" fill="#1C1A17">C</text>
+    <text x="1113" y="162" fill="#1C1A17">I</text>
+    <!-- Riga 2: R ... N -->
+    <text x="817" y="236" fill="#1C1A17">R</text>
+    <text x="1113" y="236" fill="#1C1A17">N</text>
+    <!-- Riga 3: U ... C -->
+    <text x="817" y="310" fill="#1C1A17">U</text>
+    <text x="1113" y="310" fill="#1C1A17">C</text>
+    <!-- Riga 4: C ... R -->
+    <text x="817" y="384" fill="#1C1A17">C</text>
+    <text x="1113" y="384" fill="#1C1A17">R</text>
+    <!-- Riga 5: INCRO -->
+    <text x="817" y="458" fill="#1C1A17">I</text>
+    <text x="891" y="458" fill="#1C1A17">N</text>
+    <text x="965" y="458" fill="#1C1A17">C</text>
+    <text x="1039" y="458" fill="#1C1A17">R</text>
+    <text x="1113" y="458" fill="#1C1A17">O</text>
+  </g>
+  <!-- Numeri delle definizioni -->
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">
+    <text x="787" y="143" fill="#FFFFFF">1</text>
+    <text x="1083" y="143" fill="#1C1A17">2</text>
+    <text x="787" y="439" fill="#1C1A17">3</text>
+  </g>
+</svg>

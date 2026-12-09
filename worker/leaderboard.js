@@ -46,7 +46,7 @@ const GAME_MAX_POINTS = {
 
 const ALLOWED_ORIGINS = new Set([
   'https://cruciverbagratis.pages.dev',
-  'https://cruciverbagratis.online',
+  'https://cruciverbaonlinegratis.com',
 ]);
 
 const RATE_LIMIT_MAX = 20; // invii all'ora per IP

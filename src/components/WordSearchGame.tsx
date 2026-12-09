@@ -280,7 +280,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
       )}
 
       <div className="mt-5">
-        <h3 className="font-display text-base font-semibold text-ink">Parole da trovare</h3>
+        <h2 className="font-display text-base font-semibold text-ink">Parole da trovare</h2>
         <ul className="mt-2 flex flex-wrap gap-2">
           {hidden.map((w) => {
             const isFound = found.has(w);

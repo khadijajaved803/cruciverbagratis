@@ -30,6 +30,7 @@ export const ParolaDelGiornoPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Wordle italiano: parola del giorno gioco in 5 lettere, senza limiti"
         description="Wordle italiano: parola del giorno in 5 lettere, parole in italiano, senza limiti, infinito e al contrario, 6 lettere."
         canonicalPath="/parola-del-giorno/"
+        type="article"
         schemaJson={faqSchema(PAROLA_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: PAROLA_H1 }} />

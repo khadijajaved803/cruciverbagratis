@@ -30,6 +30,7 @@ export const QuattroGruppiPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Gruppi di parole: più gruppi, più parole | Cruciverba Gratis"
         description="Gruppi di parole: il gioco quotidiano gratis con 16 parole e 4 gruppi da trovare. Regole, colori, errori e punti."
         canonicalPath="/quattro-gruppi/"
+        type="article"
         schemaJson={faqSchema(GRUPPI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: GRUPPI_H1 }} />

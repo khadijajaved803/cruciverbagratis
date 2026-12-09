@@ -30,6 +30,7 @@ export const CinqueIndiziPage: React.FC<PageProps> = ({ onNavigate }) => {
         title="Ghigliottina gioco: gioca alla ghigliottina della puntata di oggi"
         description="Ghigliottina gioco ogni giorno: cinque indizi, tre tentativi e una parola nascosta da trovare, gratis."
         canonicalPath="/cinque-indizi/"
+        type="article"
         schemaJson={faqSchema(INDIZI_FAQ)}
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: INDIZI_H1 }} />
