@@ -90,6 +90,15 @@ export const HeroCrossword: React.FC<HeroCrosswordProps> = ({ onPlay }) => {
     if (reduced || translated) return;
     const delay = step < TOTAL ? 170 : 2800;
     const id = window.setTimeout(() => {
+      // Google Translate può attivarsi DOPO il mount (l'utente tocca
+      // "Traduci" nella barra di Chrome): in quel momento il DOM viene
+      // mutato e un altro setStep farebbe crollare React con
+      // insertBefore/NotFoundError. Se la traduzione è attiva ora, ci
+      // fermiamo senza aggiornare lo stato: nessun nuovo tick viene
+      // programmato e la griglia resta congelata così com'è, senza che
+      // React tocchi il DOM mutato. Il controllo al mount da solo non
+      // basta, perché la traduzione parte dopo.
+      if (isGoogleTranslateActive()) return;
       setStep((s) => (s >= TOTAL ? 0 : s + 1));
     }, delay);
     return () => window.clearTimeout(id);

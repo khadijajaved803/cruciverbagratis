@@ -43,6 +43,11 @@ function useLoop(total: number, stepMs: number, holdMs: number): number {
     if (reduced || translated) return;
     const delay = step < total ? stepMs : holdMs;
     const id = window.setTimeout(() => {
+      // Come l'eroe: Google Translate può attivarsi DOPO il mount. Se è
+      // attivo ora, ci fermiamo senza aggiornare lo stato (nessun nuovo
+      // tick, nessun re-render nel DOM mutato) invece di crollare con
+      // insertBefore/NotFoundError.
+      if (isGoogleTranslateActive()) return;
       setStep((s) => (s >= total ? 0 : s + 1));
     }, delay);
     return () => window.clearTimeout(id);
