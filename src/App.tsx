@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -158,7 +159,21 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased">
       <Header currentPath={currentPath} onNavigate={handleNavigate} />
-      <main className="flex-1">{renderPage()}</main>
+      <main className="flex-1">
+        {currentPath !== '/' && (
+          <div className="mx-auto max-w-[1200px] px-6 pt-4 lg:px-8">
+            <button
+              type="button"
+              onClick={() => window.history.back()}
+              className="flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-1.5 text-sm text-ink hover:bg-raised"
+              aria-label="Torna alla pagina precedente"
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> Indietro
+            </button>
+          </div>
+        )}
+        {renderPage()}
+      </main>
       <Footer onNavigate={handleNavigate} />
     </div>
   );
