@@ -27,7 +27,7 @@ export const QuattroGruppiPage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Gruppi di parole: più gruppi, più parole | Cruciverba Gratis"
+        title="Gruppi di parole: gioco gratis con 16 parole e 4 gruppi da trovare"
         description="Gruppi di parole: il gioco quotidiano gratis con 16 parole e 4 gruppi da trovare. Regole, colori, errori e punti."
         canonicalPath="/quattro-gruppi/"
         type="article"

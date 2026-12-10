@@ -17,7 +17,7 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Crea cruciverba online: generatore di cruciverba da stampare"
+        title="Crea cruciverba online gratis: generatore con parola nascosta"
         description="Crea cruciverba online: scrivi parole e definizioni, la griglia si crea da sola, da giocare e da stampare gratis."
         canonicalPath="/crea-cruciverba-online/"
         type="article"

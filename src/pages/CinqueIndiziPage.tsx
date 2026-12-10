@@ -28,7 +28,7 @@ export const CinqueIndiziPage: React.FC<PageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Ghigliottina gioco: gioca alla ghigliottina della puntata di oggi"
-        description="Ghigliottina gioco ogni giorno: cinque indizi, tre tentativi e una parola nascosta da trovare, gratis."
+        description="Ghigliottina gioco ogni giorno: cinque indizi, tre tentativi, una parola nascosta da trovare e punti, gratis."
         canonicalPath="/cinque-indizi/"
         type="article"
         schemaJson={faqSchema(INDIZI_FAQ)}

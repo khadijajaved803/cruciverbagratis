@@ -223,7 +223,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
       <SEOHead
         title="Cruciverba online gratis: parole crociate del giorno facili per adulti"
-        description="Cruciverba online gratis: gioca ogni giorno, facile, medio e difficile, senza app e senza registrazione."
+        description="Cruciverba online gratis: il cruciverba del giorno e 11 giochi di parole, senza app e senza registrazione."
         canonicalPath="/"
         type="article"
       schemaJson={faqSchema(HOME_FAQ)}

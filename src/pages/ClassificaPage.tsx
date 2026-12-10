@@ -442,7 +442,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Classifica cruciverba online: i migliori giocatori di oggi"
+        title="Classifica cruciverba online: i migliori giocatori di oggi e sempre"
         description="Classifica cruciverba online: i migliori giocatori di oggi e di sempre, gratis, senza account."
         canonicalPath="/classifica/"
         type="website"

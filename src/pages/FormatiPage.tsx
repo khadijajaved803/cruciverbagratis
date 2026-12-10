@@ -43,7 +43,7 @@ export const FormatiPage: React.FC<PageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Parole crociate a schema libero: crittografate, autodefiniti online"
-        description="Parole crociate a schema libero: gioca gratis online, con senza schema, crittografate, sillabico e autodefiniti."
+        description="Parole crociate a schema libero: gioca gratis online, senza schema, crittografate, sillabico e autodefiniti."
         canonicalPath="/cruciverba-schema-libero/"
         type="article"
       schemaJson={faqSchema(FORMATI_FAQ)}

@@ -17,7 +17,7 @@ export const ChiSiamoPage: React.FC<PageProps> = () => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Chi siamo: cruciverba gratis e giochi di parole online gratis"
-        description="Chi siamo: cruciverba gratis e giochi di parole online, nuovi ogni giorno, gratis e senza account."
+        description="Chi siamo: cruciverba gratis e giochi di parole online in italiano, nuovi ogni giorno, gratis e senza account."
         canonicalPath="/chi-siamo/"
         type="article"
         schemaJson={faqSchema(CHI_SIAMO_FAQ)}
