@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { isGoogleTranslateActive } from '../lib/translate';
 
 export const SITE_URL = 'https://cruciverbaonlinegratis.com';
-export const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
+export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 export const OG_IMAGE_ALT =
   'Cruciverba Gratis — cruciverba online gratis in italiano';
 
