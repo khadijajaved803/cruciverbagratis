@@ -58,7 +58,7 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6 lg:px-8">
       <SEOHead
-        title="Cruciverba online del giorno: parole crociate facili per adulti"
+        title="Cruciverba online del giorno: Parole crociate facili per adulti"
         description="Cruciverba online gratis: il cruciverba del giorno, facile, medio e difficile, con archivio di 30 giorni e stampa."
         canonicalPath="/cruciverba/"
         type="article"
