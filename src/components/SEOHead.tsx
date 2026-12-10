@@ -7,7 +7,7 @@ export const OG_IMAGE_ALT =
   'Cruciverba Gratis — cruciverba online gratis in italiano';
 
 const ORG_ID = `${SITE_URL}/#organization`;
-const LOGO_URL = `${SITE_URL}/favicon.svg`;
+const LOGO_URL = `${SITE_URL}/favicon.png`;
 const CONTACT_EMAIL = 'ammarjaved1703@gmail.com';
 
 interface SEOHeadProps {
