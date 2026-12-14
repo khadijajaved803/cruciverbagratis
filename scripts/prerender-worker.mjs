@@ -47,6 +47,10 @@ async function main() {
   const { window } = dom;
   stubMissingApis(window);
 
+  // Mark the prerender so date labels stay as placeholders instead of
+  // baking the build date into the HTML (see src/components/ClientDate.tsx).
+  window.__CRUCIVERBA_PRERENDER__ = true;
+
   // Let the bundle see this DOM through the usual globals.
   const globals = {
     window,

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { ClientDate } from '../components/ClientDate';
 import { HangmanGame } from '../components/HangmanGame';
 import { DailyArchive, formatItalianDate, pastArchiveDays } from '../components/DailyArchive';
 import { todayStr } from '../lib/dailyGame';
@@ -36,7 +37,7 @@ export const ImpiccatoPage: React.FC<PageProps> = ({ onNavigate }) => {
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: IMPICCATO_H1 }} />
       <p className="tnum mt-1 text-sm font-medium tracking-wide text-accent">
-        {dateLabel}
+        <ClientDate label={dateLabel} />
         {!isToday ? ' · partita dell\'archivio' : ''}
       </p>
       <p className="leading-relaxed text-ink-2">

@@ -17,7 +17,7 @@ export const PrivacyPage: React.FC<PageProps> = () => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Informativa privacy: trattamento dati personali - Cruciverba Gratis"
-        description="Informativa privacy di Cruciverba Gratis: nessun dato personale, punti nel browser e classifica pubblica."
+        description="Informativa privacy di Cruciverba Gratis: dati nel browser, classifica pubblica e annunci Google AdSense."
         canonicalPath="/privacy/"
         type="article"
         schemaJson={faqSchema(PRIVACY_FAQ)}

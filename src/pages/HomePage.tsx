@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, Gift, Printer, Star, Trophy, UserX } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
+import { ClientDate } from '../components/ClientDate';
 import { HOME_ARTICLE_HTML } from '../data/homeArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
@@ -236,7 +237,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               {HOME_H1_TEXT}
             </h1>
             <p className="mt-3 text-sm font-medium text-ink-2">
-              {`Cruciverba del giorno — ${dateLabel}`}
+              <ClientDate
+                label={`Cruciverba del giorno — ${dateLabel}`}
+                fallback="Cruciverba del giorno"
+              />
             </p>
             <p className="mt-3 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
               Il cruciverba del giorno ti aspetta. Ogni mattina un nuovo schema in italiano,

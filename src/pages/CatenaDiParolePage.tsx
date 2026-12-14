@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { ClientDate } from '../components/ClientDate';
 import { CatenaGame } from '../components/CatenaGame';
 import { DailyArchive, formatItalianDate, pastArchiveDays } from '../components/DailyArchive';
 import { todayStr } from '../lib/dailyGame';
@@ -35,7 +36,7 @@ export const CatenaDiParolePage: React.FC<PageProps> = ({ onNavigate }) => {
       />
       <div className="article-content" dangerouslySetInnerHTML={{ __html: CATENA_H1 }} />
       <p className="tnum mt-1 text-sm font-medium tracking-wide text-accent">
-        {dateLabel}
+        <ClientDate label={dateLabel} />
         {!isToday ? ' · partita dell\'archivio' : ''}
       </p>
       <p className="leading-relaxed text-ink-2">

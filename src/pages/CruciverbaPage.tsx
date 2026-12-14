@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SEOHead } from '../components/SEOHead';
+import { ClientDate } from '../components/ClientDate';
 import { CrosswordGame } from '../components/CrosswordGame';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PrintableSheet } from '../components/PrintableSheet';
@@ -69,7 +70,7 @@ export const CruciverbaPage: React.FC<CruciverbaPageProps> = () => {
         <h1>{CRUCIVERBA_H1_TEXT}</h1>
       </div>
       <p className="no-print mt-1 text-sm font-medium text-ink-2">
-        {dateLabel}
+        <ClientDate label={dateLabel} />
         {offset < 0 && (
           <span className="font-medium text-accent"> · Partita dell'archivio: non assegna punti.</span>
         )}
