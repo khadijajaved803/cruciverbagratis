@@ -21,12 +21,12 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
     () => splitArticleFaq(rest),
     [rest],
   );
-  // Vicine in ordine di pubblicazione (4 prima, 4 dopo): così la sezione
-  // smette di cambiare pochi giorni dopo la pubblicazione e la pagina
+  // Vicine in ordine di pubblicazione (2 prima, 2 dopo): così la sezione
+  // smette di cambiare due giorni dopo la pubblicazione e la pagina
   // indicizzata non viene più modificata a ogni nuova definizione.
   const index = CLUE_PAGES.findIndex((p) => p.slug === page.slug);
   const others = CLUE_PAGES.filter(
-    (_, i) => i !== index && Math.abs(i - index) <= 4,
+    (_, i) => i !== index && Math.abs(i - index) <= 2,
   );
 
   const crumbLink = (path: string) => (e: React.MouseEvent) => {
@@ -67,7 +67,7 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
           Altre definizioni risolte
         </h2>
         {others.length > 0 ? (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((p) => (
               <li key={p.slug}>
                 <a
@@ -83,9 +83,6 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
                       aria-hidden="true"
                       className="mt-0.5 h-5 w-5 shrink-0 text-accent transition group-hover:translate-x-1"
                     />
-                  </span>
-                  <span className="mt-1 block text-sm text-ink-2">
-                    Soluzione: {p.answer}
                   </span>
                   <span className="mt-2 block text-sm font-medium text-accent">
                     Vedi la soluzione
