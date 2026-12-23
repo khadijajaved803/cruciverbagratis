@@ -133,6 +133,66 @@ html {
   font-weight: 600;
 }
 
+/* Clue solution pages: the answer table is the centrepiece of the page,
+   bigger and in the site theme, same style on every clue page. */
+.clue-article table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 24px 0 32px;
+  font-size: 17px;
+  background: #FFFFFF;
+  border: 1px solid rgba(28, 26, 23, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(28, 26, 23, 0.10);
+}
+.clue-article th,
+.clue-article td {
+  border: none;
+  border-bottom: 1px solid rgba(28, 26, 23, 0.08);
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: middle;
+}
+.clue-article thead th {
+  background: #8E1F24;
+  color: #FAF7F0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.clue-article tbody tr:last-child td {
+  border-bottom: none;
+}
+.clue-article tbody tr:nth-child(even) {
+  background: #F3EFE6;
+}
+.clue-article tbody tr:hover {
+  background: #F7E9C8;
+}
+.clue-article td:first-child {
+  font-weight: 600;
+  color: #1C1A17;
+}
+.clue-article td:nth-child(2) {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8E1F24;
+  white-space: nowrap;
+}
+.clue-article td:nth-child(3) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clue-article td:nth-child(4) {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 16px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+
 /* On phones, wide article tables scroll sideways instead of breaking the page. */
 @media (max-width: 640px) {
   .article-content table {

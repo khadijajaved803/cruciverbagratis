@@ -59,7 +59,10 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
         <span className="text-ink">{page.clue}</span>
       </nav>
       <div className="article-content" dangerouslySetInnerHTML={{ __html: h1 }} />
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: body }} />
+      <div
+        className="article-content clue-article"
+        dangerouslySetInnerHTML={{ __html: body }}
+      />
       <FaqAccordion items={faq} sectionId={sectionId} />
 
       <section aria-label="Altre definizioni risolte" className="mt-12">
