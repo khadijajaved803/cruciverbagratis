@@ -9,6 +9,7 @@ import { AnzianiPage } from './pages/AnzianiPage';
 import { StamparePage } from './pages/StamparePage';
 import { SoluzioniPage } from './pages/SoluzioniPage';
 import { CluePage } from './pages/CluePage';
+import { DefinizioniPage } from './pages/DefinizioniPage';
 import { cluePageBySlug } from './data/cluePages';
 import { CreaPage } from './pages/CreaPage';
 import { CrucipuzzlePage } from './pages/CrucipuzzlePage';
@@ -106,6 +107,10 @@ export default function App() {
   };
 
   const renderPage = () => {
+    // Indice alfabetico di tutte le definizioni risolte.
+    if (currentPath === '/soluzioni-cruciverba/definizioni/') {
+      return <DefinizioniPage onNavigate={handleNavigate} />;
+    }
     // Pagine soluzione per singola definizione: /soluzioni-cruciverba/<slug>/
     // (la pagina hub esatta resta nel case qui sotto).
     if (

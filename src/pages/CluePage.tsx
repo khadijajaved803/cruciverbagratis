@@ -20,9 +20,13 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
     () => splitArticleFaq(rest),
     [rest],
   );
-  const others = CLUE_PAGES.filter((p) => p.slug !== page.slug)
-    .slice(-8)
-    .reverse();
+  // Vicine in ordine di pubblicazione (4 prima, 4 dopo): così la sezione
+  // smette di cambiare pochi giorni dopo la pubblicazione e la pagina
+  // indicizzata non viene più modificata a ogni nuova definizione.
+  const index = CLUE_PAGES.findIndex((p) => p.slug === page.slug);
+  const others = CLUE_PAGES.filter(
+    (_, i) => i !== index && Math.abs(i - index) <= 4,
+  );
 
   const crumbLink = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();

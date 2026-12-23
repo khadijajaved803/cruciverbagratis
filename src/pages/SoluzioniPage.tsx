@@ -53,7 +53,7 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
             numero di lettere e schema.
           </p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[...CLUE_PAGES].reverse().map((p) => (
+            {[...CLUE_PAGES].slice(-12).reverse().map((p) => (
               <li key={p.slug}>
                 <a
                   href={`/soluzioni-cruciverba/${p.slug}/`}
@@ -73,6 +73,18 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
               </li>
             ))}
           </ul>
+          <p className="mt-4">
+            <a
+              href="/soluzioni-cruciverba/definizioni/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/soluzioni-cruciverba/definizioni/');
+              }}
+              className="font-medium text-accent underline"
+            >
+              Tutte le definizioni in ordine alfabetico
+            </a>
+          </p>
         </section>
       )}
     </div>
