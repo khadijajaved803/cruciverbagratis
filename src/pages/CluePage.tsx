@@ -4,6 +4,7 @@ import { CLUE_PAGES, type CluePageData } from '../data/cluePages';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { ArrowRight } from 'lucide-react';
 
 interface PageProps {
   page: CluePageData;
@@ -72,13 +73,22 @@ export const CluePage: React.FC<PageProps> = ({ page, onNavigate }) => {
                 <a
                   href={`/soluzioni-cruciverba/${p.slug}/`}
                   onClick={crumbLink(`/soluzioni-cruciverba/${p.slug}/`)}
-                  className="block rounded-xl border border-ink/15 bg-surface px-5 py-4 transition hover:border-accent/40"
+                  className="group block rounded-xl border border-ink/15 bg-surface px-5 py-4 transition hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  <span className="block font-display text-[17px] font-semibold leading-snug text-ink">
-                    {p.clue}
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="font-display text-[17px] font-semibold leading-snug text-ink underline decoration-accent/40 decoration-2 underline-offset-4 group-hover:decoration-accent">
+                      {p.clue}
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-accent transition group-hover:translate-x-1"
+                    />
                   </span>
                   <span className="mt-1 block text-sm text-ink-2">
                     Soluzione: {p.answer}
+                  </span>
+                  <span className="mt-2 block text-sm font-medium text-accent">
+                    Vedi la soluzione
                   </span>
                 </a>
               </li>
