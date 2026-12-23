@@ -8,6 +8,8 @@ import { BambiniPage } from './pages/BambiniPage';
 import { AnzianiPage } from './pages/AnzianiPage';
 import { StamparePage } from './pages/StamparePage';
 import { SoluzioniPage } from './pages/SoluzioniPage';
+import { CluePage } from './pages/CluePage';
+import { cluePageBySlug } from './data/cluePages';
 import { CreaPage } from './pages/CreaPage';
 import { CrucipuzzlePage } from './pages/CrucipuzzlePage';
 import { FormatiPage } from './pages/FormatiPage';
@@ -104,6 +106,20 @@ export default function App() {
   };
 
   const renderPage = () => {
+    // Pagine soluzione per singola definizione: /soluzioni-cruciverba/<slug>/
+    // (la pagina hub esatta resta nel case qui sotto).
+    if (
+      currentPath.startsWith('/soluzioni-cruciverba/') &&
+      currentPath !== '/soluzioni-cruciverba/'
+    ) {
+      const slug = currentPath
+        .replace('/soluzioni-cruciverba/', '')
+        .replace(/\/$/, '');
+      const cluePage = cluePageBySlug(slug);
+      if (cluePage) {
+        return <CluePage page={cluePage} onNavigate={handleNavigate} />;
+      }
+    }
     switch (currentPath) {
       case '/':
         return <HomePage onNavigate={handleNavigate} />;

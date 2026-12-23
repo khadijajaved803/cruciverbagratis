@@ -285,6 +285,16 @@ function buildPageSchema(
   const crumbs: { name: string; item: string }[] = [
     { name: 'Home', item: `${SITE_URL}/` },
   ];
+  // Pagine definizione sotto la hub soluzioni: percorso a tre livelli.
+  if (
+    canonicalPath.startsWith('/soluzioni-cruciverba/') &&
+    canonicalPath !== '/soluzioni-cruciverba/'
+  ) {
+    crumbs.push({
+      name: 'Soluzioni cruciverba',
+      item: `${SITE_URL}/soluzioni-cruciverba/`,
+    });
+  }
   if (canonicalPath !== '/') {
     crumbs.push({ name: breadcrumbLabel(canonicalPath), item: canonical });
   }

@@ -5,6 +5,7 @@ import { SOLUZIONI_ARTICLE_HTML } from '../data/soluzioniArticle';
 import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { CLUE_PAGES } from '../data/cluePages';
 
 interface PageProps {
   onNavigate: (path: string) => void;
@@ -41,6 +42,39 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
       />
 
       <FaqAccordion items={SOLUZIONI_FAQ} sectionId={SOLUZIONI_FAQ_ID} />
+
+      {CLUE_PAGES.length > 0 && (
+        <section aria-label="Definizioni risolte una a una" className="mt-12">
+          <h2 className="font-display text-2xl font-semibold text-ink">
+            Definizioni risolte una a una
+          </h2>
+          <p className="mt-3 leading-relaxed text-ink-2">
+            Le definizioni più cercate, risolte una al giorno con risposta,
+            numero di lettere e schema.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[...CLUE_PAGES].reverse().map((p) => (
+              <li key={p.slug}>
+                <a
+                  href={`/soluzioni-cruciverba/${p.slug}/`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/soluzioni-cruciverba/${p.slug}/`);
+                  }}
+                  className="block rounded-xl border border-ink/15 bg-surface px-5 py-4 transition hover:border-accent/40"
+                >
+                  <span className="block font-display text-[17px] font-semibold leading-snug text-ink">
+                    {p.clue}
+                  </span>
+                  <span className="mt-1 block text-sm text-ink-2">
+                    Soluzione: {p.answer}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };
