@@ -8,7 +8,7 @@ type FooterLink = { label: string; path: string };
 
 const IMPORTANT_LINKS: FooterLink[] = [
   { label: 'Home', path: '/' },
-  { label: 'Cruciverba del giorno', path: '/cruciverba/' },
+  { label: 'Cruciverba del giorno', path: '/' },
   { label: 'Soluzioni', path: '/soluzioni-cruciverba/' },
   { label: 'Crea', path: '/crea-cruciverba-online/' },
   { label: 'Da stampare', path: '/cruciverba-da-stampare/' },
@@ -20,7 +20,7 @@ const IMPORTANT_LINKS: FooterLink[] = [
 ];
 
 const GAME_LINKS: FooterLink[] = [
-  { label: 'Cruciverba', path: '/cruciverba/' },
+  { label: 'Cruciverba', path: '/' },
   { label: 'Crucipuzzle', path: '/crucipuzzle/' },
   { label: 'Impiccato', path: '/impiccato/' },
   { label: 'Anagrammi', path: '/anagrammi/' },

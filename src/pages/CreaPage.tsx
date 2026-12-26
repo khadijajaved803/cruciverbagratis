@@ -44,7 +44,7 @@ export const CreaPage: React.FC<PageProps> = ({ onNavigate }) => {
       </div>
       <p className="no-print mt-10 text-sm leading-relaxed text-ink-3">
         Non hai ancora giocato? Torna al{' '}
-        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

@@ -29,7 +29,7 @@ export const SoluzioniPage: React.FC<PageProps> = ({ onNavigate }) => {
       <p className="leading-relaxed text-ink-2">
         Hai una parola a metà? Il risolutore qui sotto trova tutte le parole che entrano nello
         schema. La guida più giù spiega anche come cercare per definizione, e puoi giocare al{' '}
-        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

@@ -39,6 +39,7 @@ interface PageSchema {
 const PAGE_SCHEMA: Record<string, PageSchema> = {
   '/': {
     label: 'Home',
+    game: { name: 'Cruciverba', genre: 'Parole crociate' },
     howTo: {
       name: 'Come si gioca a un cruciverba online',
       steps: [
@@ -49,10 +50,6 @@ const PAGE_SCHEMA: Record<string, PageSchema> = {
         'Una volta terminato lo schema, con il tasto VERIFICA, potrai controllare se hai commesso qualche errore.',
       ],
     },
-  },
-  '/cruciverba/': {
-    label: 'Cruciverba',
-    game: { name: 'Cruciverba', genre: 'Parole crociate' },
   },
   '/cruciverba-per-bambini/': {
     label: 'Cruciverba per bambini',

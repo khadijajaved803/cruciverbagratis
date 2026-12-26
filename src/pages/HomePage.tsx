@@ -7,7 +7,10 @@ import { splitArticleH1 } from '../lib/articleH1';
 import { splitArticleFaq, faqSchema } from '../lib/articleFaq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { HeroCrossword } from '../components/HeroCrossword';
-import { LEVELS, puzzleFor, storeLevel, type Level } from '../lib/dailyPuzzle';
+import { LEVELS, addDays, puzzleFor, storeLevel, storedLevel, type Level } from '../lib/dailyPuzzle';
+import { CrosswordGame } from '../components/CrosswordGame';
+import { PrintableSheet } from '../components/PrintableSheet';
+import { DailyArchive, pastArchiveDays } from '../components/DailyArchive';
 import { GameCardVisual, type GameVisualKind } from '../components/GameCardVisual';
 import { getPoints, POINTS_EVENT, type GameId } from '../lib/points';
 import { todayStr } from '../lib/dailyGame';
@@ -35,7 +38,7 @@ const GAMES: {
     id: 'cruciverba',
     name: 'Cruciverba',
     desc: 'Il cruciverba del giorno, facile, medio e difficile.',
-    path: '/cruciverba/',
+    path: '/',
     gradient: 'linear-gradient(135deg, #B3272D, #8E1F24)',
     kind: 'crossword',
   },
@@ -204,6 +207,18 @@ const PointsSection: React.FC<{ onNavigate: (path: string) => void }> = ({ onNav
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const today = useMemo(() => new Date(), []);
+  const [level, setLevel] = useState<Level>(() => storedLevel() ?? 'medio');
+  const [offset, setOffset] = useState(0);
+  const puzzleDate = useMemo(() => addDays(today, offset), [today, offset]);
+  const puzzle = useMemo(() => puzzleFor(level, puzzleDate), [level, puzzleDate]);
+  const archiveDays = useMemo(() => pastArchiveDays(today), [today]);
+  const selectArchiveDay = (d: Date) => {
+    const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+    setOffset(Math.round((startOfDay(d).getTime() - startOfDay(today).getTime()) / 86400000));
+  };
+  const scrollToGame = () => {
+    document.getElementById('gioco')?.scrollIntoView({ behavior: 'smooth' });
+  };
   const dateLabel = today.toLocaleDateString('it-IT', {
     weekday: 'long',
     day: 'numeric',
@@ -211,9 +226,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
     year: 'numeric',
   });
 
-  const playLevel = (level: Level) => {
-    storeLevel(level);
-    onNavigate('/cruciverba/');
+  const playLevel = (l: Level) => {
+    storeLevel(l);
+    setLevel(l);
+    setOffset(0);
+    scrollToGame();
   };
 
   const scrollToHowTo = () => {
@@ -250,7 +267,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('/cruciverba/')}
+                onClick={scrollToGame}
                 className="flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-white hover:bg-accent-dark"
               >
                 Gioca ora <ArrowRight size={18} />
@@ -271,8 +288,66 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </button>
             </div>
           </div>
-          <HeroCrossword onPlay={() => onNavigate('/cruciverba/')} />
+          <HeroCrossword onPlay={scrollToGame} />
         </div>
+      </section>
+
+
+      <section id="gioco" aria-label="Gioca al cruciverba del giorno" className="no-print mt-8 scroll-mt-24">
+        <h2 className="font-display text-2xl font-semibold text-ink">Gioca al cruciverba del giorno</h2>
+        <p className="mt-1 text-sm font-medium text-ink-2">
+          <ClientDate label={puzzleDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
+          {offset < 0 && (
+            <span className="font-medium text-accent"> · Partita dell'archivio: non assegna punti.</span>
+          )}
+          {offset > 0 && (
+            <span className="font-medium text-accent"> · Anteprima di domani: non assegna punti, e quello che fai qui non compare nel gioco di domani.</span>
+          )}
+        </p>
+        <p className="tnum mt-2 text-[13px] text-ink-2">
+          {`Difficoltà: ${level} · ${puzzle.size} × ${puzzle.size} · ${puzzle.words.length} definizioni`}
+        </p>
+        <div className="mt-4 inline-flex rounded-lg border border-ink/15 bg-surface p-1" role="group" aria-label="Livello">
+          {LEVELS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => { setLevel(l.id); storeLevel(l.id); }}
+              aria-pressed={level === l.id}
+              className={`rounded-md px-4 py-1.5 text-sm ${
+                level === l.id ? 'bg-ink font-medium text-paper' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-4">
+          <CrosswordGame
+            puzzle={puzzle}
+            dateLabel={puzzleDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            puzzleDate={puzzleDate}
+            onPlayTomorrow={() => setOffset(offset === 0 ? 1 : 0)}
+            nextLabel={offset === 0 ? undefined : 'Torna al gioco di oggi'}
+            trackStreak={offset === 0}
+            isArchive={offset < 0}
+            isPreview={offset > 0}
+            level={level}
+            threeColumn
+          />
+        </div>
+        <div className="print-only">
+          <PrintableSheet
+            puzzle={puzzle}
+            title={`Cruciverba del giorno — ${puzzleDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} — ${LEVELS.find((l) => l.id === level)?.label ?? level}`}
+          />
+        </div>
+        <DailyArchive
+          days={archiveDays}
+          selectedDate={offset === 0 ? null : puzzleDate}
+          onSelect={selectArchiveDay}
+          onToday={() => setOffset(0)}
+        />
       </section>
 
       <section aria-label="Scegli il livello" className="mt-8">
@@ -337,7 +412,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <button
               key={game.id}
               type="button"
-              onClick={() => onNavigate(game.path)}
+              onClick={() => (game.id === 'cruciverba' ? scrollToGame() : onNavigate(game.path))}
               className="group overflow-hidden rounded-xl border border-ink/15 bg-surface text-left shadow-sm transition hover:border-ink/30 hover:shadow-md"
             >
               <span

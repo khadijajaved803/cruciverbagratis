@@ -133,7 +133,7 @@ export const StamparePage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <p className="no-print mt-12 leading-relaxed text-ink-2">
         Preferisci giocare sullo schermo? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

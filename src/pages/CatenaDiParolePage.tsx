@@ -28,8 +28,8 @@ export const CatenaDiParolePage: React.FC<PageProps> = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
-        title="Catena di parole: parola finale di oggi, giochi e catene di parole"
-        description="Catena di parole: il gioco gratis con 8 parole al giorno, modi di dire, punti, strategie e parola finale di oggi."
+        title="Catena di parole online: parola finale di oggi e catene di parole"
+        description="Catena di parole: il gioco gratis online con 8 parole al giorno, punti, strategie e parola finale di oggi."
         canonicalPath="/catena-di-parole/"
         type="article"
         schemaJson={faqSchema(CATENA_FAQ)}
@@ -64,7 +64,7 @@ export const CatenaDiParolePage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Preferisci le definizioni? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

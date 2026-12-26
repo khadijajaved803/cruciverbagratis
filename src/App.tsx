@@ -3,7 +3,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { CruciverbaPage } from './pages/CruciverbaPage';
 import { BambiniPage } from './pages/BambiniPage';
 import { AnzianiPage } from './pages/AnzianiPage';
 import { StamparePage } from './pages/StamparePage';
@@ -128,8 +127,6 @@ export default function App() {
     switch (currentPath) {
       case '/':
         return <HomePage onNavigate={handleNavigate} />;
-      case '/cruciverba/':
-        return <CruciverbaPage onNavigate={handleNavigate} />;
       case '/cruciverba-per-bambini/':
         return <BambiniPage onNavigate={handleNavigate} />;
       case '/cruciverba-per-anziani/':

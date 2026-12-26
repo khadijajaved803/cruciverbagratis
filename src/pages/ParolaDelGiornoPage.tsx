@@ -29,7 +29,7 @@ export const ParolaDelGiornoPage: React.FC<PageProps> = ({ onNavigate }) => {
     <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
       <SEOHead
         title="Wordle italiano: parola del giorno gioco in 5 lettere, senza limiti"
-        description="Wordle italiano: parola del giorno in 5 lettere, parole in italiano, senza limiti, infinito e al contrario, 6 lettere."
+        description="Wordle italiano: il gioco della parola del giorno in 5 lettere, gratis e senza limiti, con strategie e parole iniziali."
         canonicalPath="/parola-del-giorno/"
         type="article"
         schemaJson={faqSchema(PAROLA_FAQ)}
@@ -63,7 +63,7 @@ export const ParolaDelGiornoPage: React.FC<PageProps> = ({ onNavigate }) => {
 
       <p className="mt-12 leading-relaxed text-ink-2">
         Preferisci le definizioni? Gioca al{' '}
-        <button type="button" onClick={() => onNavigate('/cruciverba/')} className="text-accent underline">
+        <button type="button" onClick={() => onNavigate('/')} className="text-accent underline">
           cruciverba del giorno
         </button>
         .

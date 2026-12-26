@@ -654,7 +654,7 @@ export const ClassificaPage: React.FC<ClassificaPageProps> = ({ onNavigate }) =>
         Vuoi entrare in classifica? Gioca al{' '}
         <button
           type="button"
-          onClick={() => onNavigate('/cruciverba/')}
+          onClick={() => onNavigate('/')}
           className="text-accent underline"
         >
           cruciverba del giorno

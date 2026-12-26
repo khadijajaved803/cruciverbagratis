@@ -117,7 +117,7 @@ export const HeroCrossword: React.FC<HeroCrosswordProps> = ({ onPlay }) => {
 
   return (
     <a
-      href="/cruciverba/"
+      href="/#gioco"
       onClick={(e) => {
         e.preventDefault();
         onPlay();
