@@ -9,7 +9,6 @@ interface HeaderProps {
 }
 
 const NAV_LINKS: { label: string; path: string }[] = [
-  { label: 'Cruciverba', path: '/' },
   { label: 'Soluzioni', path: '/soluzioni-cruciverba/' },
   { label: 'Crea', path: '/crea-cruciverba-online/' },
   { label: 'Da stampare', path: '/cruciverba-da-stampare/' },
@@ -40,6 +39,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const goLink = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     go(path);
+  };
+
+  const goGioca = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    if (currentPath === '/') {
+      document.getElementById('gioco')?.scrollIntoView({ behavior: 'smooth' });
+      window.history.replaceState({}, '', '/#gioco');
+    } else {
+      onNavigate('/#gioco');
+    }
   };
 
   const toggleSound = () => {
@@ -116,8 +126,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               {soundOn ? <Volume2 size={20} /> : <VolumeX size={20} />}
             </button>
             <a
-              href="/"
-              onClick={goLink('/')}
+              href="/#gioco"
+              onClick={goGioca}
               className="hidden rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-dark sm:block"
             >
               Gioca gratis
@@ -151,8 +161,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
               </a>
             ))}
             <a
-              href="/"
-              onClick={goLink('/')}
+              href="/#gioco"
+              onClick={goGioca}
               className="mt-1 block w-full rounded-full bg-accent px-3 py-2.5 text-left text-sm font-semibold text-white"
             >
               Gioca gratis

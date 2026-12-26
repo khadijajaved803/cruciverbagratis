@@ -8,19 +8,17 @@ type FooterLink = { label: string; path: string };
 
 const IMPORTANT_LINKS: FooterLink[] = [
   { label: 'Home', path: '/' },
-  { label: 'Cruciverba del giorno', path: '/' },
   { label: 'Soluzioni', path: '/soluzioni-cruciverba/' },
   { label: 'Crea', path: '/crea-cruciverba-online/' },
   { label: 'Da stampare', path: '/cruciverba-da-stampare/' },
   { label: 'Bambini', path: '/cruciverba-per-bambini/' },
   { label: 'Anziani', path: '/cruciverba-per-anziani/' },
   { label: 'Inglese', path: '/cruciverba-in-inglese/' },
-  { label: 'Crucipuzzle', path: '/crucipuzzle/' },
   { label: 'Schema libero', path: '/cruciverba-schema-libero/' },
 ];
 
 const GAME_LINKS: FooterLink[] = [
-  { label: 'Cruciverba', path: '/' },
+  { label: 'Cruciverba del giorno', path: '/#gioco' },
   { label: 'Crucipuzzle', path: '/crucipuzzle/' },
   { label: 'Impiccato', path: '/impiccato/' },
   { label: 'Anagrammi', path: '/anagrammi/' },
@@ -53,8 +51,8 @@ function FooterColumn({
 }) {
   return (
     <nav aria-label={heading}>
-      <p className="font-display text-sm font-semibold text-ink">{heading}</p>
-      <ul className="mt-3 space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{heading}</p>
+      <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
           <li key={`${heading}-${link.path}`}>
             <a
@@ -64,7 +62,7 @@ function FooterColumn({
                 e.preventDefault();
                 onNavigate(link.path);
               }}
-              className="text-sm text-ink-2 hover:text-ink"
+              className="text-sm text-ink-2 transition-colors hover:text-accent"
             >
               {link.label}
             </a>
@@ -77,9 +75,9 @@ function FooterColumn({
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="border-t border-ink/10 bg-paper">
-      <div className="mx-auto max-w-[1200px] px-6 py-10 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t-2 border-accent/70 bg-paper">
+      <div className="mx-auto max-w-[1200px] px-6 py-12 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
               <img
@@ -116,9 +114,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             onNavigate={onNavigate}
           />
         </div>
-        <p className="mt-10 border-t border-ink/10 pt-6 text-xs text-ink-3">
-          Cruciverba Gratis — giochi di parole in italiano, gratis nel browser.
-        </p>
+        <div className="mt-12 flex flex-col gap-2 border-t border-ink/10 pt-6 text-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {new Date().getFullYear()} Cruciverba Gratis. Tutti i diritti riservati.</p>
+          <p>Giochi di parole in italiano, gratis nel browser, senza registrazione.</p>
+        </div>
       </div>
     </footer>
   );

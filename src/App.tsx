@@ -70,6 +70,18 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Arrivo diretto con ancora (es. /#gioco): scorri alla sezione.
+  useEffect(() => {
+    const id = window.location.hash.replace('#', '');
+    if (!id) return;
+    const t = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+    return () => window.clearTimeout(t);
+    // Solo al primo caricamento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Pulizia una tantum dei salvataggi lasciati dalla vecchia anteprima
   // "Gioca domani" (schemi di domani salvati sotto la chiave del giorno
   // vero): agisce solo la prima volta per caricamento di pagina.
@@ -89,20 +101,42 @@ export default function App() {
   }, []);
 
   const handleNavigate = (path: string) => {
-    const normalized = normalizePath(path);
-    if (normalized === currentPath) return;
+    const [pathPart, hashPart] = path.split('#');
+    const normalized = normalizePath(pathPart || '/');
+    const hash = hashPart ? `#${hashPart}` : '';
+    const scrollToHash = () => {
+      if (!hashPart) return false;
+      const el = document.getElementById(hashPart);
+      if (!el) return false;
+      el.scrollIntoView({ behavior: 'smooth' });
+      return true;
+    };
+    if (normalized === currentPath) {
+      if (hash) {
+        window.history.replaceState({}, '', `${normalized}${hash}`);
+        scrollToHash();
+      }
+      return;
+    }
     // Con Google Translate attivo, la navigazione client-side (pushState)
     // non viene intercettata e tradotta, e le mutazioni del DOM di Google
     // Translate rompono React (schermo bianco / "this site can't be
     // reached"): si fa un caricamento completo della pagina, che Google
     // Translate intercetta e traduce.
     if (isGoogleTranslateActive()) {
-      window.location.href = normalized;
+      window.location.href = `${normalized}${hash}`;
       return;
     }
-    window.history.pushState({}, '', normalized);
+    window.history.pushState({}, '', `${normalized}${hash}`);
     setCurrentPath(normalized);
-    window.scrollTo({ top: 0 });
+    if (hash) {
+      // La sezione esiste solo dopo il render della nuova pagina.
+      requestAnimationFrame(() => {
+        if (!scrollToHash()) window.setTimeout(scrollToHash, 50);
+      });
+    } else {
+      window.scrollTo({ top: 0 });
+    }
   };
 
   const renderPage = () => {
