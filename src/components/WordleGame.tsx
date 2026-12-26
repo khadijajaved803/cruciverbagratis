@@ -260,8 +260,7 @@ export const WordleGame: React.FC<{ date?: Date }> = ({ date }) => {
         </p>
       )}
 
-      {status === 'playing' && (
-        <div className="mt-5 hidden space-y-1.5 pointer-coarse:block" role="group" aria-label="Tastiera">
+      <div className="mt-5 space-y-1.5" role="group" aria-label="Tastiera">
           {KEY_ROWS.map((row) => (
             <div key={row} className="flex gap-1.5">
               {row.split('').map((ch) => {
@@ -271,8 +270,9 @@ export const WordleGame: React.FC<{ date?: Date }> = ({ date }) => {
                     key={ch}
                     type="button"
                     onClick={() => typeLetter(ch)}
+                    disabled={status !== 'playing'}
                     aria-label={`Lettera ${ch}`}
-                    className="h-12 flex-1 rounded-lg border text-base font-medium"
+                    className="h-12 min-w-0 flex-1 rounded-lg border text-base font-medium disabled:opacity-70"
                     style={
                       st
                         ? {
@@ -297,21 +297,22 @@ export const WordleGame: React.FC<{ date?: Date }> = ({ date }) => {
             <button
               type="button"
               onClick={submit}
-              className="h-12 flex-1 rounded-lg bg-accent text-base font-medium text-white hover:bg-accent-dark"
+              disabled={status !== 'playing'}
+              className="h-12 flex-1 rounded-lg bg-accent text-base font-medium text-white hover:bg-accent-dark disabled:opacity-50"
             >
-              Invia
+              Invio
             </button>
             <button
               type="button"
               onClick={backspace}
+              disabled={status !== 'playing'}
               aria-label="Cancella una lettera"
-              className="flex h-12 w-14 items-center justify-center rounded-lg border border-ink/15 bg-surface text-ink hover:bg-raised"
+              className="flex h-12 w-14 items-center justify-center rounded-lg border border-ink/15 bg-surface text-ink hover:bg-raised disabled:opacity-50"
             >
               <Delete size={20} />
             </button>
           </div>
-        </div>
-      )}
+      </div>
 
       {status === 'won' && (
         <div className="mt-5 rounded-xl border border-ink/15 bg-surface p-4">
